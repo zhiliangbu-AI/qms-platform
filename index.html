@@ -1,0 +1,2109 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>质启 QMS · 智能质量体系管理平台</title>
+  <style>
+:root{
+  --bg:#f4f7f9;
+  --surface:#ffffff;
+  --surface-2:#f8fafb;
+  --line:#e4eaee;
+  --line-strong:#d3dde3;
+  --text:#172b36;
+  --text-2:#607481;
+  --text-3:#90a1ab;
+  --primary:#0e7490;
+  --primary-dark:#0a5c73;
+  --primary-soft:#e6f4f7;
+  --teal:#0d9488;
+  --teal-soft:#e6f6f3;
+  --amber:#b45309;
+  --amber-soft:#fff5e6;
+  --red:#c0392b;
+  --red-soft:#fdeceb;
+  --green:#1e7d53;
+  --green-soft:#e8f6ef;
+  --purple:#6d5bd0;
+  --purple-soft:#f0edfd;
+  --blue:#2563a8;
+  --blue-soft:#eaf2fb;
+  --shadow:0 2px 10px rgba(21,51,64,.05);
+  --shadow-lg:0 18px 50px rgba(14,45,60,.18);
+  --radius:12px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{
+  background:var(--bg);color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;
+  font-size:14px;line-height:1.55;-webkit-font-smoothing:antialiased;
+}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+a{color:var(--primary);text-decoration:none}
+.hidden{display:none!important}
+
+/* ---------- shell（顶部导航版） ---------- */
+.topnav{
+  position:sticky;top:0;z-index:30;background:rgba(255,255,255,.97);backdrop-filter:blur(8px);
+  border-bottom:1px solid var(--line);display:flex;align-items:center;gap:16px;
+  padding:10px 22px;flex-wrap:wrap;box-shadow:0 1px 6px rgba(21,51,64,.04);
+}
+.brand{display:flex;align-items:center;gap:10px;flex:0 0 auto}
+.brand-mark{
+  width:34px;height:34px;border-radius:10px;display:grid;place-items:center;
+  background:linear-gradient(135deg,#0e7490,#0d9488);color:white;font-weight:800;font-size:18px;
+  box-shadow:0 4px 12px rgba(13,148,136,.22);
+}
+.brand-text{display:flex;flex-direction:column;line-height:1.2}
+.brand-text strong{font-size:15px;letter-spacing:.3px;white-space:nowrap}
+.brand-text span{font-size:10.5px;color:var(--text-3);white-space:nowrap}
+.nav{display:flex;align-items:center;gap:3px;flex-wrap:wrap;flex:1 1 420px;min-width:0}
+.nav-sep{width:1px;height:18px;background:var(--line-strong);margin:0 6px;flex:0 0 1px}
+.nav-item{
+  display:inline-flex;align-items:center;gap:7px;border:0;background:transparent;
+  padding:7px 11px;border-radius:8px;color:var(--text-2);transition:.15s;font-size:13px;white-space:nowrap;
+}
+.nav-item svg{width:15px;height:15px;flex:0 0 15px;opacity:.8}
+.nav-item:hover{background:var(--surface-2);color:var(--text)}
+.nav-item.active{background:var(--primary-soft);color:var(--primary-dark);font-weight:700}
+.nav-item .pill{font-size:10px;background:var(--red-soft);color:var(--red);border-radius:10px;padding:1px 7px;font-weight:700}
+.top-actions{margin-left:auto;display:flex;align-items:center;gap:10px}
+.global-search{position:relative;display:flex;align-items:center}
+.global-search svg{position:absolute;left:10px;width:15px;height:15px;color:var(--text-3)}
+.global-search input{
+  width:210px;border:1px solid var(--line);background:var(--surface-2);border-radius:8px;
+  padding:7px 10px 7px 32px;font-size:12.5px;outline:none;transition:.2s;
+}
+.global-search input:focus{width:280px;border-color:var(--primary);background:#fff;box-shadow:0 0 0 3px var(--primary-soft)}
+.avatar{width:30px;height:30px;border-radius:50%;background:var(--primary-soft);color:var(--primary-dark);display:grid;place-items:center;font-weight:700;font-size:12.5px;border:1px solid #cbe6ec}
+.crumbbar{max-width:1600px;margin:0 auto;width:100%;padding:14px 26px 0}
+.crumb{font-size:13px;color:var(--text-2)}
+.crumb b{color:var(--text);font-weight:650}
+.icon-btn{background:transparent;border:0;color:var(--text-2);padding:6px;display:grid;place-items:center;border-radius:7px}
+.icon-btn:hover{background:var(--surface-2)}
+.view{padding:18px 26px 40px;max-width:1600px;width:100%;margin:0 auto}
+.footbar{
+  max-width:1600px;margin:0 auto;width:100%;padding:12px 26px 20px;display:flex;align-items:center;gap:9px;
+  font-size:11.5px;color:var(--text-2);border-top:1px solid var(--line);
+}
+.footbar b{color:var(--text)}
+.demo-dot{width:8px;height:8px;border-radius:50%;background:var(--teal);box-shadow:0 0 0 4px var(--teal-soft);flex:0 0 8px}
+
+/* ---------- generic ---------- */
+.page-head{display:flex;align-items:flex-start;gap:16px;margin-bottom:18px;flex-wrap:wrap}
+.page-head h1{font-size:21px;margin:0 0 4px;letter-spacing:.2px}
+.page-head p{margin:0;color:var(--text-2);font-size:12.5px;max-width:760px}
+.page-head .spacer{flex:1}
+.eyebrow{font-size:11px;color:var(--primary);font-weight:700;letter-spacing:1.4px;text-transform:uppercase;margin-bottom:5px}
+.tagline{display:inline-flex;align-items:center;gap:6px;background:var(--teal-soft);color:var(--teal);padding:4px 10px;border-radius:20px;font-size:11px;font-weight:650}
+.section-title{font-size:14px;font-weight:700;margin:22px 0 12px;display:flex;align-items:center;gap:8px}
+.section-title::before{content:"";width:3px;height:14px;border-radius:2px;background:var(--primary)}
+.muted{color:var(--text-2)}
+.small{font-size:12px}
+.tiny{font-size:11px}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace}
+.right{text-align:right}
+.center{text-align:center}
+.nowrap{white-space:nowrap}
+.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.g23{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}
+.g32{grid-template-columns:minmax(0,1fr) minmax(0,2fr)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px}
+.card.tight{padding:14px}
+.card-head{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.card-head h3{margin:0;font-size:14px;font-weight:700}
+.card-head .sub{font-size:11.5px;color:var(--text-3);margin-top:2px}
+.card-head .spacer{flex:1}
+.divider{height:1px;background:var(--line);margin:14px 0}
+
+.btn{
+  border:1px solid var(--primary);background:var(--primary);color:#fff;border-radius:8px;
+  padding:8px 14px;font-size:12.5px;font-weight:600;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;transition:.15s;
+}
+.btn:hover{background:var(--primary-dark);border-color:var(--primary-dark)}
+.btn svg{width:15px;height:15px}
+.btn.ghost{background:#fff;color:var(--text-2);border-color:var(--line-strong)}
+.btn.ghost:hover{background:var(--surface-2);color:var(--text);border-color:var(--text-3)}
+.btn.soft{background:var(--primary-soft);color:var(--primary-dark);border-color:transparent}
+.btn.soft:hover{background:#d6eef3}
+.btn.teal{background:var(--teal);border-color:var(--teal)}
+.btn.danger{background:#fff;color:var(--red);border-color:#f0c9c5}
+.btn.danger:hover{background:var(--red-soft)}
+.btn-sm{padding:5px 10px;font-size:11.5px;border-radius:6px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+
+.badge{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:650;white-space:nowrap}
+.badge.gray{background:#eef1f3;color:#63727c}
+.badge.blue{background:var(--blue-soft);color:var(--blue)}
+.badge.teal{background:var(--teal-soft);color:var(--teal)}
+.badge.green{background:var(--green-soft);color:var(--green)}
+.badge.amber{background:var(--amber-soft);color:var(--amber)}
+.badge.red{background:var(--red-soft);color:var(--red)}
+.badge.purple{background:var(--purple-soft);color:var(--purple)}
+.dot{width:7px;height:7px;border-radius:50%;display:inline-block;background:currentColor}
+
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:16px;overflow-x:auto}
+.tab{border:0;background:transparent;padding:9px 14px;font-size:13px;color:var(--text-2);border-bottom:2px solid transparent;white-space:nowrap}
+.tab:hover{color:var(--text)}
+.tab.active{color:var(--primary);border-bottom-color:var(--primary);font-weight:700}
+
+/* ---------- table ---------- */
+.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:10px;background:#fff}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th{background:var(--surface-2);text-align:left;padding:10px 12px;font-size:11.5px;color:var(--text-2);font-weight:650;border-bottom:1px solid var(--line);white-space:nowrap;position:sticky;top:0}
+td{padding:10px 12px;border-bottom:1px solid #f0f3f5;vertical-align:middle}
+tbody tr:hover{background:#fbfdfd}
+tbody tr:last-child td{border-bottom:0}
+td .sub{display:block;font-size:11px;color:var(--text-3);margin-top:2px}
+.table-actions{display:flex;gap:6px;flex-wrap:wrap}
+.empty{padding:34px;text-align:center;color:var(--text-3);font-size:12.5px}
+
+/* ---------- forms ---------- */
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.field{display:flex;flex-direction:column;gap:5px;min-width:0}
+.field.full{grid-column:1/-1}
+.field label{font-size:11.5px;color:var(--text-2);font-weight:600}
+.field input,.field select,.field textarea{
+  border:1px solid var(--line-strong);border-radius:7px;padding:8px 10px;background:#fff;font-size:12.5px;outline:none;width:100%;
+}
+.field textarea{min-height:78px;resize:vertical}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-soft)}
+.inline-form{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.filter-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.filter-bar select,.filter-bar input{border:1px solid var(--line);border-radius:7px;padding:7px 9px;background:#fff;font-size:12px;outline:none}
+.check-item{display:flex;align-items:flex-start;gap:9px;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;font-size:12.5px}
+.check-item input{margin-top:3px;accent-color:var(--primary)}
+.check-item.done{background:var(--green-soft);border-color:#cce8d9}
+
+/* ---------- dashboard ---------- */
+.kpi{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:16px 17px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.kpi::after{content:"";position:absolute;right:-20px;top:-20px;width:80px;height:80px;border-radius:50%;background:var(--primary-soft);opacity:.55}
+.kpi .k-label{font-size:12px;color:var(--text-2);display:flex;align-items:center;gap:7px}
+.kpi .k-value{font-size:29px;font-weight:750;margin:6px 0 2px;letter-spacing:-.5px}
+.kpi .k-foot{font-size:11px;color:var(--text-3);position:relative;z-index:1}
+.kpi .k-foot b{color:var(--green)}
+.kpi.warn::after{background:var(--amber-soft)}
+.kpi.warn .k-value{color:var(--amber)}
+.kpi.danger::after{background:var(--red-soft)}
+.kpi.danger .k-value{color:var(--red)}
+.target{display:flex;flex-direction:column;gap:6px;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2)}
+.target .t-top{display:flex;justify-content:space-between;align-items:baseline}
+.target .t-num{font-size:19px;font-weight:750;color:var(--teal)}
+.target .t-name{font-size:12px;color:var(--text-2)}
+.progress{height:6px;border-radius:6px;background:#e6ecef;overflow:hidden}
+.progress i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,var(--primary),var(--teal))}
+.todo-item{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px dashed var(--line)}
+.todo-item:last-child{border-bottom:0}
+.todo-item .todo-icon{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;font-size:12px;font-weight:700;flex:0 0 28px}
+.todo-item .todo-main{flex:1;min-width:0}
+.todo-item .todo-main b{font-size:12.5px;font-weight:650}
+.todo-item .todo-meta{font-size:11px;color:var(--text-3)}
+
+/* ---------- agent map ---------- */
+.cluster{position:relative;overflow:hidden}
+.cluster::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--cluster-color,var(--primary))}
+.cluster .cluster-head{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.cluster .cluster-no{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font-size:12px;font-weight:800;background:var(--cluster-soft,var(--primary-soft));color:var(--cluster-color,var(--primary))}
+.cluster h3{margin:0;font-size:14px}
+.cluster .cluster-sub{font-size:11px;color:var(--text-3)}
+.agent-chip{
+  display:flex;align-items:center;gap:8px;width:100%;text-align:left;border:1px solid var(--line);background:var(--surface-2);
+  border-radius:8px;padding:8px 10px;font-size:12px;margin-bottom:7px;transition:.15s;
+}
+.agent-chip:hover{border-color:var(--cluster-color,var(--primary));background:#fff;transform:translateX(2px)}
+.agent-chip .mini-dot{width:6px;height:6px;border-radius:50%;background:var(--cluster-color,var(--primary));flex:0 0 6px}
+.agent-chip .arrow{margin-left:auto;color:var(--text-3);font-size:14px}
+.agent-chip small{display:block;color:var(--text-3);font-size:10.5px;margin-top:1px}
+
+/* ---------- charts ---------- */
+.chart-box{width:100%;overflow:hidden}
+.chart-box svg{width:100%;height:auto;display:block;stroke-width:0}
+.chart-legend{display:flex;gap:14px;flex-wrap:wrap;font-size:11px;color:var(--text-2);margin-top:8px}
+.chart-legend i{width:9px;height:9px;border-radius:2px;display:inline-block;margin-right:5px}
+
+/* ---------- chat ---------- */
+.chat-window{height:400px;overflow-y:auto;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.msg{max-width:82%;padding:9px 12px;border-radius:10px;font-size:12.5px;line-height:1.6}
+.msg.user{align-self:flex-end;background:var(--primary);color:#fff;border-bottom-right-radius:3px}
+.msg.bot{align-self:flex-start;background:#fff;border:1px solid var(--line);border-bottom-left-radius:3px}
+.msg .cite{font-size:10.5px;color:var(--text-3);margin-top:6px;padding-top:6px;border-top:1px dashed var(--line)}
+.chat-input{display:flex;gap:8px;margin-top:10px}
+.chat-input input{flex:1;border:1px solid var(--line-strong);border-radius:8px;padding:9px 11px;outline:none;font-size:12.5px}
+.chat-input input:focus{border-color:var(--primary)}
+
+/* ---------- modal & toast ---------- */
+.modal-layer{position:fixed;inset:0;background:rgba(15,35,45,.45);display:grid;place-items:center;z-index:100;padding:20px;backdrop-filter:blur(2px)}
+.modal{background:#fff;border-radius:14px;width:min(860px,100%);max-height:88vh;overflow:auto;box-shadow:var(--shadow-lg)}
+.modal-head{display:flex;align-items:center;gap:12px;padding:16px 20px;border-bottom:1px solid var(--line);position:sticky;top:0;background:#fff;z-index:1}
+.modal-head h3{margin:0;font-size:15px}
+.modal-head .spacer{flex:1}
+.modal-body{padding:20px}
+.modal-foot{display:flex;justify-content:flex-end;gap:8px;padding:14px 20px;border-top:1px solid var(--line);position:sticky;bottom:0;background:#fff}
+.toast-stack{position:fixed;right:22px;bottom:22px;z-index:200;display:flex;flex-direction:column;gap:8px}
+.toast{background:#17333f;color:#fff;padding:10px 15px;border-radius:9px;font-size:12.5px;box-shadow:var(--shadow-lg);animation:toastIn .2s ease-out;max-width:360px}
+.toast.success{background:#12664f}
+.toast.warn{background:#9a5b12}
+@keyframes toastIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* ---------- roadmap ---------- */
+.phase{border:1px solid var(--line);border-radius:11px;padding:16px;background:#fff;position:relative;overflow:hidden}
+.phase::before{content:"";height:3px;position:absolute;left:0;right:0;top:0;background:var(--phase-color,var(--primary))}
+.phase .phase-year{font-size:11px;color:var(--phase-color,var(--primary));font-weight:750;letter-spacing:1px}
+.phase h3{margin:5px 0 8px;font-size:16px}
+.phase p{margin:0;font-size:12.5px;color:var(--text-2);line-height:1.8}
+.arch-row{display:flex;gap:10px;align-items:stretch;flex-wrap:wrap}
+.arch-layer{flex:1;min-width:130px;border:1px solid var(--line);border-radius:10px;padding:12px;background:var(--surface-2);text-align:center}
+.arch-layer b{display:block;font-size:12.5px;margin-bottom:6px}
+.arch-layer span{font-size:11px;color:var(--text-2);display:block;line-height:1.7}
+.arch-arrow{align-self:center;color:var(--text-3);font-size:18px}
+.note{border-left:3px solid var(--amber);background:var(--amber-soft);padding:10px 13px;border-radius:0 8px 8px 0;font-size:12px;color:#7a4b0d;line-height:1.7}
+.note.blue{border-color:var(--primary);background:var(--primary-soft);color:#0b5769}
+
+@media(max-width:1180px){
+  .g4{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .g23,.g32{grid-template-columns:1fr}
+}
+@media(max-width:880px){
+  .global-search input{width:140px}
+  .global-search input:focus{width:170px}
+  .view{padding:16px 14px 36px}
+  .crumbbar{padding:12px 14px 0}
+  .topnav{padding:10px 14px}
+  .brand-text span{display:none}
+  .g3,.g2{grid-template-columns:1fr}
+  .form-grid{grid-template-columns:1fr}
+}
+tbody tr.clickable{cursor:pointer}
+tbody tr.clickable td:first-child{position:relative}
+tbody tr.clickable:hover{box-shadow:inset 2px 0 0 var(--primary)}
+
+  </style>
+</head>
+<body>
+  <header class="topnav" id="topnav">
+    <div class="brand">
+      <div class="brand-mark">Q</div>
+      <div class="brand-text">
+        <strong>质启 QMS</strong>
+        <span>智能质量体系管理平台</span>
+      </div>
+    </div>
+    <nav class="nav" id="nav"></nav>
+    <div class="top-actions">
+      <div class="global-search">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+        <input id="globalSearch" type="search" placeholder="搜索文件 / 偏差 / 供应商 / 知识库…" autocomplete="off">
+      </div>
+      <button class="btn ghost btn-sm" data-act="reset-data" title="恢复演示数据">重置数据</button>
+      <div class="avatar" title="演示账号：质量管理员">质</div>
+    </div>
+  </header>
+  <div class="crumbbar"><div class="crumb" id="crumb"></div></div>
+
+  <main class="view" id="view"></main>
+
+  <footer class="footbar">
+    <span class="demo-dot"></span>
+    <span><b>演示模式</b> · 数据保存在当前浏览器 · 智启新程，以智能守护质量</span>
+    <span style="flex:1"></span>
+    <span class="tiny muted">2026 H2 试点突破 → 2027 规模推广 → 2028 生态协同</span>
+  </footer>
+
+  <div class="toast-stack" id="toastStack"></div>
+  <div class="modal-layer hidden" id="modalLayer"></div>
+
+  <script>
+/* 演示数据：全部为虚构内容，仅用于平台功能演示。 */
+const CLUSTERS = [
+  {
+    id: 'reg', no: '01', name: '法规与体系', sub: '法规跟踪 · 文件生命周期 · 记录合规',
+    color: '#0e7490', soft: '#e6f4f7', route: 'regulatory',
+    agents: [
+      { id: 'reg-intel', name: '法规情报 Agent', desc: '追踪 NMPA / FDA / ISO 13485 更新并评估影响' },
+      { id: 'doc-agent', name: '体系文件 Agent', desc: 'SOP 起草修订、版本管理与一键归档' },
+      { id: 'compliance', name: '合规审核 Agent', desc: 'ALCOA+ 记录检查，偏差记录实时提醒' },
+      { id: 'data-integrity', name: '数据完整性 Agent', desc: '审计追踪与数据完整性风险自检' }
+    ]
+  },
+  {
+    id: 'lab', no: '02', name: '检验与数据', sub: '原始记录 · SPC · OOS/OOT · 稳定性',
+    color: '#0d9488', soft: '#e6f6f3', route: 'inspection',
+    agents: [
+      { id: 'lab-entry', name: '检验数据 Agent', desc: '检验记录 OCR 与结构化录入，原始记录即时电子化' },
+      { id: 'spc', name: '质量分析 Agent', desc: 'SPC 与 QC 七大工具自动出图，异常趋势提醒' },
+      { id: 'oos', name: 'OOS / OOT Agent', desc: '超标 / 超趋势智能判定，调查路径一键生成' },
+      { id: 'stability', name: '稳定性研究 Agent', desc: '长期稳定性数据分析，趋势与货架期预警' }
+    ]
+  },
+  {
+    id: 'improve', no: '03', name: '问题与改进', sub: '偏差 · CAPA · 不合格品 · 变更',
+    color: '#b45309', soft: '#fff5e6', route: 'improvement',
+    agents: [
+      { id: 'deviation', name: '偏差管理 Agent', desc: '偏差报告智能分类分级，调查路径与方案推荐' },
+      { id: 'capa', name: 'CAPA Agent', desc: '纠正预防措施智能生成，执行跟踪与有效性验证' },
+      { id: 'nc', name: '不合格品 Agent', desc: '处置建议：隔离 / 返工 / 报废智能判定' },
+      { id: 'change', name: '变更控制 Agent', desc: '变更影响分析自动化，任务智能分解与跟踪' }
+    ]
+  },
+  {
+    id: 'supply', no: '04', name: '供应与市场', sub: '供应商 · 投诉 · 警戒 · 不良事件',
+    color: '#6d5bd0', soft: '#f0edfd', route: 'supply',
+    agents: [
+      { id: 'supplier', name: '供应商质量 Agent', desc: '绩效趋势与风险评估，现场审计计划智能生成' },
+      { id: 'complaint', name: '投诉管理 Agent', desc: '投诉智能分类与风险升级，预警工单自动派发' },
+      { id: 'signal', name: '警戒监测 Agent', desc: '信号智能监测与评价，个例报告在线生成' },
+      { id: 'ae', name: '不良事件 Agent', desc: '不良事件智能研判，报告要素完整性与一致性校验' }
+    ]
+  },
+  {
+    id: 'audit', no: '05', name: '审计与知识', sub: '内审 · 培训 · 问答 · 报告',
+    color: '#2563a8', soft: '#eaf2fb', route: 'audit',
+    agents: [
+      { id: 'internal-audit', name: '内审 Agent', desc: '审计计划与检查表自动生成，发现整改闭环跟踪' },
+      { id: 'training', name: '培训 Agent', desc: '培训需求识别与课件生成，题库与档案自动更新' },
+      { id: 'qa', name: '智能问答 Agent', desc: '基于知识库的 SOP / RAG 问答，体系文件秒级响应' },
+      { id: 'report', name: '质量报告 Agent', desc: '质量周报 / 月报自动汇总，多维度对比与亮点提炼' }
+    ]
+  },
+  {
+    id: 'decision', no: '06', name: '决策与生态', sub: '质量驾驶舱 · 智能质量大脑',
+    color: '#1e7d53', soft: '#e8f6ef', route: 'decision',
+    agents: [
+      { id: 'dashboard', name: '质量仪表盘', desc: '关键质量指标实时汇聚与多维下钻' },
+      { id: 'brain', name: '智能质量大脑', desc: '跨域风险研判与资源优先级建议' },
+      { id: 'kpi', name: '效率目标追踪', desc: '文件编制 / 录入差错 / 报告产出 / 审计准备' }
+    ]
+  }
+];
+
+const NAV_GROUPS = [
+  { label: '总览', items: [
+    { route: 'agents', name: 'Agent 中心', icon: 'M12 2a4 4 0 110 8 4 4 0 010-8zm-7 20a7 7 0 0114 0M5 10v4m-2-2h4m12-2v4m-2-2h4' }
+  ]},
+  { label: '质量业务域', items: [
+    { route: 'regulatory', name: '法规与体系', icon: 'M6 3h9l4 4v14H6V3zm9 0v5h4M9 12h7M9 16h7' },
+    { route: 'inspection', name: '检验与数据', icon: 'M4 19V9m5 10V5m5 14v-7m5 7V7' },
+    { route: 'improvement', name: '问题与改进', icon: 'M12 3l9 16H3l9-16zm0 6v5m0 3v.5' }
+  ]},
+  { label: '协同与知识域', items: [
+    { route: 'supply', name: '供应与市场', icon: 'M3 7l9-4 9 4-9 4-9-4zm0 0v10l9 4 9-4V7M12 11v10' },
+    { route: 'audit', name: '审计与知识', icon: 'M9 5H5v14h14V5h-4M9 3h6v4H9V3zm3 8v5m0 3v.5' },
+    { route: 'decision', name: '质量决策', icon: 'M4 20V10m5 10V4m5 16v-6m5 6V8' }
+  ]}
+];
+
+const SEED = {
+  regulations: [
+    { id:'REG-001', title:'药品生产质量管理规范（修订草案）', source:'NMPA', date:'2026-11-18', level:'高', impact:'需更新无菌操作与数据完整性章节，涉及 6 份 SOP', status:'待评估', owner:'法规事务', due:'2026-12-12' },
+    { id:'REG-002', title:'ISO 13485:2016 新版应用指南', source:'ISO', date:'2026-10-30', level:'中', impact:'风险管理条款细化，需补充设计变更记录', status:'评估中', owner:'体系部', due:'2026-12-20' },
+    { id:'REG-003', title:'FDA 21 CFR Part 11 电子记录合规问答', source:'FDA', date:'2026-11-05', level:'中', impact:'电子签名与审计追踪要求需复核', status:'已转化', owner:'IT / QA', due:'2026-12-08' },
+    { id:'REG-004', title:'医疗器械不良事件监测年度报告要求', source:'NMPA', date:'2026-09-22', level:'高', impact:'个例报告时限缩短，警戒流程需调整', status:'已转化', owner:'警戒部', due:'2026-11-30' },
+    { id:'REG-005', title:'中国药典 2026 版微生物限度标准更新', source:'药典委', date:'2026-08-15', level:'低', impact:'检验方法需做方法学确认', status:'已关闭', owner:'QC', due:'2026-10-31' }
+  ],
+  docs: [
+    { id:'SOP-QA-001', title:'偏差管理标准操作规程', dept:'质量保证部', version:'V3.2', status:'受控', updated:'2026-10-12', owner:'张工' },
+    { id:'SOP-QC-014', title:'OOS/OOT 结果调查规程', dept:'质量控制部', version:'V2.1', status:'受控', updated:'2026-09-28', owner:'李工' },
+    { id:'SOP-QA-020', title:'CAPA 管理与有效性验证规程', dept:'质量保证部', version:'V2.0', status:'修订中', updated:'2026-11-20', owner:'张工' },
+    { id:'SOP-PUR-007', title:'供应商准入与绩效评价规程', dept:'采购部', version:'V1.4', status:'受控', updated:'2026-07-16', owner:'王工' },
+    { id:'SOP-QA-033', title:'数据完整性与审计追踪管理规程', dept:'质量保证部', version:'V1.0', status:'草稿', updated:'2026-12-01', owner:'张工' },
+    { id:'SOP-RD-009', title:'设计变更控制规程', dept:'研发部', version:'V2.3', status:'受控', updated:'2026-08-05', owner:'陈工' }
+  ],
+  complianceItems: [
+    { id:'ALCOA-1', item:'可归属（Attributable）', detail:'每条记录可追溯到操作者与时间', checked:true },
+    { id:'ALCOA-2', item:'清晰可读（Legible）', detail:'记录清晰、持久、可辨认', checked:true },
+    { id:'ALCOA-3', item:'同步记录（Contemporaneous）', detail:'操作发生时即时记录', checked:false },
+    { id:'ALCOA-4', item:'原始真实（Original）', detail:'保留原始记录或经验证的真实副本', checked:true },
+    { id:'ALCOA-5', item:'准确（Accurate）', detail:'无差错，必要时有更正痕迹', checked:false },
+    { id:'ALCOA-6', item:'完整（Complete）', detail:'含所有数据与相关元数据', checked:true },
+    { id:'ALCOA-7', item:'一致（Consistent）', detail:'按时间顺序、格式统一', checked:true },
+    { id:'ALCOA-8', item:'持久（Enduring）', detail:'保存期限内可读可用', checked:true },
+    { id:'ALCOA-9', item:'可获得（Available）', detail:'审计与检查时可及时调取', checked:true }
+  ],
+  inspections: [
+    { id:'INSP-26001', sample:'Batch-261101', item:'含量测定', unit:'%', lower:95, upper:105, values:[99.2,98.8,100.1,99.6,97.9,99.4,100.3,98.7,99.8,99.1], date:'2026-11-03', analyst:'李工', result:'合格' },
+    { id:'INSP-26002', sample:'Batch-261105', item:'溶出度', unit:'%', lower:80, upper:100, values:[88.4,87.9,89.1,88.6,88.2,89.4,88.8,87.7,88.9,88.3], date:'2026-11-05', analyst:'李工', result:'合格' },
+    { id:'INSP-26003', sample:'Batch-261108', item:'有关物质', unit:'%', lower:0, upper:2.0, values:[0.31,0.28,0.35,0.33,0.29,0.36,0.30,0.34,0.32,0.31], date:'2026-11-08', analyst:'赵工', result:'合格' },
+    { id:'INSP-26004', sample:'Batch-261112', item:'含量测定', unit:'%', lower:95, upper:105, values:[98.9,99.3,99.1,98.7,99.5,99.0,98.8,99.2,99.4,93.8], date:'2026-11-12', analyst:'李工', result:'OOS' },
+    { id:'INSP-26005', sample:'Batch-261120', item:'水分', unit:'%', lower:3.0, upper:5.0, values:[4.02,4.11,4.05,3.98,4.08,4.13,4.00,4.06,4.09,4.04], date:'2026-11-20', analyst:'赵工', result:'合格' },
+    { id:'INSP-26006', sample:'Batch-261125', item:'溶出度', unit:'%', lower:80, upper:100, values:[81.2,82.5,81.8,80.9,82.1,81.5,82.3,81.0,81.7,82.0], date:'2026-11-25', analyst:'李工', result:'OOT' },
+    { id:'INSP-26007', sample:'Batch-261128', item:'含量测定', unit:'%', lower:95, upper:105, values:[99.8,100.2,99.6,100.4,99.9,100.1,99.7,100.3,99.5,100.0], date:'2026-11-28', analyst:'李工', result:'合格' }
+  ],
+  stability: [
+    { id:'STB-01', product:'产品 A（片剂）', batch:'Batch-260301', values:[99.8,99.6,99.3,99.0,98.7,98.2], points:['0月','3月','6月','9月','12月','18月'], spec:'≥ 90.0%', status:'正常' },
+    { id:'STB-02', product:'产品 B（胶囊）', batch:'Batch-260502', values:[99.5,98.7,97.6,96.1,94.4,92.0], points:['0月','3月','6月','9月','12月','18月'], spec:'≥ 90.0%', status:'关注' },
+    { id:'STB-03', product:'产品 C（注射剂）', batch:'Batch-260701', values:[100.1,99.8,99.6,99.4,99.1,98.8], points:['0月','3月','6月','9月','12月','18月'], spec:'≥ 95.0%', status:'正常' }
+  ],
+  deviations: [
+    { id:'DEV-2026-041', title:'灌装线无菌检查取样环境偏差', source:'生产现场', level:'重大', status:'调查中', date:'2026-12-01', owner:'张工', description:'灌装过程中 A 级区粒子计数器报警，取样点浓度超出行动限，已暂停批次放行。' },
+    { id:'DEV-2026-040', title:'Batch-261112 含量测定 OOS', source:'QC 实验室', level:'主要', status:'待调查', date:'2026-11-12', owner:'李工', description:'第 10 个平行样结果 93.8%，低于 95.0% 标准下限，其余结果正常。' },
+    { id:'DEV-2026-039', title:'原料仓库温度记录缺失 2 小时', source:'仓储', level:'次要', status:'已关闭', date:'2026-10-23', owner:'王工', description:'温控系统网络中断，10:00-12:00 温度记录缺失，已人工补录并评估。' },
+    { id:'DEV-2026-038', title:'标签打印批次号错误', source:'包装', level:'主要', status:'CAPA 中', date:'2026-10-08', owner:'陈工', description:'包装线打印模板配置错误，导致 300 盒标签批号错误，已隔离。' }
+  ],
+  capas: [
+    { id:'CAPA-2026-018', devId:'DEV-2026-041', action:'修订 A 级区环境监测频次并开展人员再培训', owner:'张工', due:'2026-12-20', status:'执行中', effectiveness:'' },
+    { id:'CAPA-2026-017', devId:'DEV-2026-040', action:'增加进样前系统适用性确认与平行样复核规则', owner:'李工', due:'2026-12-15', status:'待验证', effectiveness:'' },
+    { id:'CAPA-2026-016', devId:'DEV-2026-038', action:'标签打印模板双人复核并上线批号自动校验', owner:'陈工', due:'2026-11-30', status:'已关闭', effectiveness:'连续 30 天无同类问题，验证通过' },
+    { id:'CAPA-2026-015', devId:'DEV-2026-039', action:'温控系统增加本地缓存与断网报警', owner:'IT 组', due:'2026-11-15', status:'已关闭', effectiveness:'模拟断网测试通过，验证通过' }
+  ],
+  nonconformities: [
+    { id:'NC-2026-075', item:' Batch-261112 成品含量不合格', qty:'1,200 盒', level:'主要', status:'隔离中', suggestion:'隔离待验 → 复测确认 → 评估影响 → 报废或让步接收', date:'2026-11-12' },
+    { id:'NC-2026-074', item:'外包装标签批号错误', qty:'300 盒', level:'主要', status:'返工中', suggestion:'隔离 → 重新贴标 → 全检确认 → 放行', date:'2026-10-08' },
+    { id:'NC-2026-073', item:'原料水分超标（供应商批次）', qty:'25 kg', level:'次要', status:'已关闭', suggestion:'退货处理并启动供应商绩效扣分', date:'2026-09-19' }
+  ],
+  changes: [
+    { id:'CHG-2026-032', title:'灌装机更换高效过滤器型号', type:'设备变更', status:'评估中', owner:'工程部', date:'2026-11-28', impact:'涉及 SOP-QA-001、验证方案、环境监测点位；需完成 IQ/OQ/PQ 再确认', tasks:'① 变更申请 ② 影响评估 ③ 验证方案 ④ 执行与记录 ⑤ 关闭与培训' },
+    { id:'CHG-2026-031', title:'LIMS 系统升级至 V4.2', type:'系统变更', status:'实施中', owner:'IT 组', date:'2026-11-10', impact:'涉及电子记录与审计追踪、接口 3 个、权限矩阵；需 CSV 验证', tasks:'① 需求确认 ② 风险评估 ③ 验证 ④ 数据迁移 ⑤ 上线与培训' },
+    { id:'CHG-2026-030', title:'原料供应商切换（辅料 A）', type:'供应商变更', status:'已关闭', owner:'采购部', date:'2026-09-05', impact:'需完成小试、稳定性对比与供应商现场审计', tasks:'① 供应商评估 ② 样品检验 ③ 工艺验证 ④ 文件更新' }
+  ],
+  suppliers: [
+    { id:'SUP-001', name:'华康原料有限公司', category:'关键原料', quality:92, delivery:88, response:90, risk:'低', auditDate:'2026-09-12' },
+    { id:'SUP-002', name:'瑞泰辅料科技', category:'辅料', quality:78, delivery:82, response:75, risk:'中', auditDate:'2026-08-20' },
+    { id:'SUP-003', name:'恒信包材集团', category:'内包材', quality:88, delivery:91, response:86, risk:'低', auditDate:'2026-10-08' },
+    { id:'SUP-004', name:'新源生物科技', category:'关键原料', quality:64, delivery:70, response:62, risk:'高', auditDate:'2026-06-15' },
+    { id:'SUP-005', name:'安捷检测仪器', category:'设备服务', quality:85, delivery:80, response:92, risk:'低', auditDate:'2026-07-30' }
+  ],
+  complaints: [
+    { id:'CMP-2026-112', product:'产品 A', customer:'华东区域', category:'外观缺陷', level:'中', status:'处理中', date:'2026-11-28', owner:'市场部', note:'外盒压痕，批量待评估' },
+    { id:'CMP-2026-111', product:'产品 B', customer:'华南区域', category:'疗效质疑', level:'高', status:'升级调查', date:'2026-11-19', owner:'医学部', note:'已启动不良反应关联性评价' },
+    { id:'CMP-2026-110', product:'产品 C', customer:'华北区域', category:'包装破损', level:'低', status:'已关闭', date:'2026-10-30', owner:'市场部', note:'物流原因，已赔付' },
+    { id:'CMP-2026-109', product:'产品 A', customer:'西南区域', category:'标签疑问', level:'中', status:'待派单', date:'2026-12-02', owner:'—', note:'批号印刷位置变更引起疑问' }
+  ],
+  signals: [
+    { id:'SIG-2026-023', source:'投诉 + 文献', description:'产品 B 与胃肠道不适的聚集性信号（3 例）', date:'2026-11-22', assessment:'需进一步评价', status:'待评价' },
+    { id:'SIG-2026-022', source:'监管通报', description:'同类产品批次召回信息，涉及有关物质限度', date:'2026-11-05', assessment:'无直接影响', status:'已评价' },
+    { id:'SIG-2026-021', source:'内部检测', description:'产品 C 有关物质呈现缓慢上升趋势', date:'2026-10-18', assessment:'纳入趋势监测', status:'监测中' }
+  ],
+  adverseEvents: [
+    { id:'AE-2026-087', case:'CN-2026-0871', product:'产品 B', event:'恶心、头晕', completeness:'完整', consistency:'一致', status:'已上报', date:'2026-11-20' },
+    { id:'AE-2026-086', case:'CN-2026-0865', product:'产品 A', event:'皮疹', completeness:'缺报告人信息', consistency:'待核验', status:'补充中', date:'2026-11-14' },
+    { id:'AE-2026-085', case:'CN-2026-0852', product:'产品 C', event:'注射部位疼痛', completeness:'完整', consistency:'一致', status:'已上报', date:'2026-10-29' }
+  ],
+  audits: [
+    { id:'AUD-2026-014', title:'2026 年度 GMP 内审（生产与 QC）', scope:'生产车间、QC 实验室、数据仓库', date:'2026-11-18', status:'整改中', findings:7, closed:4 },
+    { id:'AUD-2026-013', title:'供应商现场审计（新源生物）', scope:'原料生产、变更控制、检验能力', date:'2026-10-22', status:'已完成', findings:5, closed:5 },
+    { id:'AUD-2026-012', title:'数据完整性专项内审', scope:'LIMS、色谱数据系统、纸质记录', date:'2026-09-15', status:'已完成', findings:3, closed:3 }
+  ],
+  auditChecklist: [
+    { id:'CHK-01', clause:'ISO 13485 7.5.1', item:'生产控制：作业指导书是否现行有效', result:'符合' },
+    { id:'CHK-02', clause:'GMP 第 84 条', item:'批生产记录是否完整、同步', result:'观察项' },
+    { id:'CHK-03', clause:'ISO 13485 7.6', item:'监视测量设备校准状态与标识', result:'符合' },
+    { id:'CHK-04', clause:'GMP 第 223 条', item:'偏差调查是否含根因与影响评估', result:'不符合' },
+    { id:'CHK-05', clause:'21 CFR 11.10', item:'电子记录审计追踪是否开启且复核', result:'符合' },
+    { id:'CHK-06', clause:'GMP 第 144 条', item:'供应商绩效评价是否定期执行', result:'观察项' }
+  ],
+  trainings: [
+    { id:'TRN-001', role:'QC 检验员', course:'OOS/OOT 调查与判定', hours:2, status:'已完成', due:'2026-11-30', score:92 },
+    { id:'TRN-002', role:'生产操作员', course:'A 级区无菌操作规范', hours:3, status:'进行中', due:'2026-12-15', score:0 },
+    { id:'TRN-003', role:'QA 工程师', course:'数据完整性与 ALCOA+', hours:2, status:'未开始', due:'2026-12-25', score:0 },
+    { id:'TRN-004', role:'采购 / 供应商管理员', course:'供应商质量风险管理', hours:1.5, status:'已完成', due:'2026-10-20', score:88 }
+  ],
+  kb: [
+    { id:'KB-01', title:'SOP-QC-014 OOS/OOT 结果调查规程', type:'SOP', tags:['OOS','OOT','调查','复测'], content:'检验结果超出质量标准（OOS）时，检验员应在 1 个工作日内报告 QC 负责人，启动实验室初步调查，内容包括：仪器状态、试剂批号、方法执行、计算过程、样品制备与人员操作。初步调查无法确认实验室原因时，应启动全面调查并评估对已放行批次的影响。复测须经 QA 批准，不得仅凭复测合格判定原结果无效。' },
+    { id:'KB-02', title:'SOP-QA-001 偏差管理规程', type:'SOP', tags:['偏差','分级','调查','5Why'], content:'偏差按影响程度分为次要、主要、重大三级。重大偏差须在 24 小时内上报 QA 负责人并成立调查小组。调查应使用 5Why、鱼骨图等工具识别根本原因，并在 30 个工作日内完成调查与 CAPA 制定。偏差关闭前须完成影响评估与有效性确认。' },
+    { id:'KB-03', title:'SOP-QA-020 CAPA 管理与有效性验证', type:'SOP', tags:['CAPA','有效性','验证','纠正措施'], content:'CAPA 应明确措施、责任人、完成期限与验证方式。纠正措施消除已发生问题的原因，预防措施消除潜在原因。有效性验证应在措施完成后 1-3 个月内执行，方式包括趋势数据对比、抽样检查与审计确认；验证不通过须重新分析原因。' },
+    { id:'KB-04', title:'数据完整性与 ALCOA+ 要求', type:'指南', tags:['数据完整性','ALCOA','审计追踪','电子记录'], content:'ALCOA+ 包括可归属、清晰可读、同步记录、原始真实、准确、完整、一致、持久、可获得。电子系统须开启审计追踪，禁止共享账号，关键数据修改需书面说明并经复核。纸质记录更正应划单线、签名日期并注明原因。' },
+    { id:'KB-05', title:'法规情报：2026 版药典微生物限度更新', type:'法规', tags:['药典','微生物','检验','标准'], content:'2026 版药典对部分剂型微生物限度检查方法进行了修订，QC 需在方法转移前完成方法学确认，并更新相应 SOP 与检验记录模板。变更执行前应完成变更控制评估。' },
+    { id:'KB-06', title:'供应商分级与现场审计周期', type:'指南', tags:['供应商','审计','风险','绩效'], content:'关键供应商每年至少一次现场审计；高风险供应商每半年一次。绩效评价维度包括质量（40%）、交付（30%）、响应（30%），总分低于 70 分触发风险升级与整改要求。' }
+  ],
+  trends: [
+    { month:'1月', deviations:12, oos:3, capaOnTime:82, complaints:8 },
+    { month:'2月', deviations:10, oos:2, capaOnTime:85, complaints:6 },
+    { month:'3月', deviations:14, oos:4, capaOnTime:79, complaints:9 },
+    { month:'4月', deviations:11, oos:2, capaOnTime:88, complaints:7 },
+    { month:'5月', deviations:9, oos:3, capaOnTime:90, complaints:5 },
+    { month:'6月', deviations:13, oos:3, capaOnTime:84, complaints:8 },
+    { month:'7月', deviations:8, oos:1, capaOnTime:92, complaints:6 },
+    { month:'8月', deviations:10, oos:2, capaOnTime:90, complaints:5 },
+    { month:'9月', deviations:7, oos:2, capaOnTime:94, complaints:4 },
+    { month:'10月', deviations:9, oos:1, capaOnTime:91, complaints:5 },
+    { month:'11月', deviations:6, oos:2, capaOnTime:95, complaints:4 },
+    { month:'12月', deviations:4, oos:1, capaOnTime:96, complaints:3 }
+  ],
+  efficiencyTargets: [
+    { key:'doc', name:'文件编制', value:'-50%', current:38, note:'SOP 起草与修订工时下降' },
+    { key:'entry', name:'录入差错', value:'-80%', current:72, note:'检验原始记录结构化录入' },
+    { key:'report', name:'报告产出', value:'-60%', current:55, note:'周报/月报自动汇总' },
+    { key:'audit', name:'审计准备', value:'-40%', current:34, note:'检查表与证据自动归集' }
+  ]
+};
+
+  </script>
+  <script>
+/* 核心运行时：状态、持久化、通用组件与图表 */
+const STORE_KEY = 'qms_platform_demo_v1';
+const DEEP_COPY = (obj) => JSON.parse(JSON.stringify(obj));
+let state = loadState();
+
+const LEGACY_ROUTES = { dashboard:'agents', map:'agents', roadmap:'agents' };
+function normalizeRoute(r){ return LEGACY_ROUTES[r] || r; }
+function loadState(){
+  try {
+    const raw = localStorage.getItem(STORE_KEY);
+    if (raw) {
+      const saved = JSON.parse(raw);
+      return Object.assign({ route:'agents', tabs:{}, chat:[], agentRuns:{} }, DEEP_COPY(SEED), saved, { route: normalizeRoute(saved.route || 'agents') });
+    }
+  } catch(e) { /* 隐私模式下退化为内存态 */ }
+  return Object.assign({ route:'agents', tabs:{}, chat:[], agentRuns:{} }, DEEP_COPY(SEED));
+}
+function saveState(){
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch(e) { /* 忽略存储失败 */ }
+}
+function resetData(){
+  state = Object.assign({ route:state.route, tabs:{}, chat:[] }, DEEP_COPY(SEED));
+  saveState(); render(); toast('演示数据已恢复到初始状态', 'success');
+}
+
+/* ---------- 通用工具 ---------- */
+function esc(v){
+  return String(v == null ? '' : v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function uid(prefix){ return prefix + '-' + Date.now().toString(36).slice(-6) + Math.floor(Math.random()*900+100); }
+function today(){ const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function avg(arr){ return arr.length ? arr.reduce((a,b)=>a+b,0)/arr.length : 0; }
+function round(v,n=1){ const p=Math.pow(10,n); return Math.round(v*p)/p; }
+function pct(v){ return round(v,0) + '%'; }
+function levelBadge(level){
+  const map={'高':'red','重大':'red','中':'amber','主要':'amber','低':'green','次要':'green'};
+  return `<span class="badge ${map[level]||'gray'}">${esc(level||'—')}</span>`;
+}
+function statusBadge(s){
+  const map={
+    '待评估':'amber','评估中':'blue','已转化':'green','已关闭':'gray','受控':'green','修订中':'amber','草稿':'gray',
+    '合格':'green','OOS':'red','OOT':'amber','待调查':'amber','调查中':'blue','CAPA 中':'purple',
+    '待执行':'gray','执行中':'blue','待验证':'amber','隔离中':'red','返工中':'amber',
+    '低':'green','中':'amber','高':'red','处理中':'blue','升级调查':'red','待派单':'gray',
+    '待评价':'amber','已评价':'green','监测中':'blue','完整':'green','缺报告人信息':'red','待核验':'amber',
+    '一致':'green','已上报':'green','补充中':'amber','已完成':'green','进行中':'blue','未开始':'gray',
+    '整改中':'amber','符合':'green','观察项':'amber','不符合':'red','正常':'green','关注':'amber',
+    '实施中':'blue','正常':'green'
+  };
+  return `<span class="badge ${map[s]||'gray'}">${esc(s||'—')}</span>`;
+}
+function toast(msg, type=''){
+  const el=document.createElement('div');
+  el.className='toast ' + type; el.textContent=msg;
+  document.getElementById('toastStack').appendChild(el);
+  setTimeout(()=>{ el.style.opacity='0'; el.style.transform='translateY(6px)'; el.style.transition='.25s'; setTimeout(()=>el.remove(),260); }, 3200);
+}
+function openModal(title, body, footer=''){
+  const layer=document.getElementById('modalLayer');
+  layer.innerHTML=`<div class="modal" role="dialog" aria-modal="true">
+    <div class="modal-head"><h3>${title}</h3><div class="spacer"></div><button class="icon-btn" data-act="close-modal" title="关闭">
+      <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="modal-body">${body}</div>
+    ${footer?`<div class="modal-foot">${footer}</div>`:''}
+  </div>`;
+  layer.classList.remove('hidden');
+}
+function closeModal(){ const l=document.getElementById('modalLayer'); l.classList.add('hidden'); l.innerHTML=''; }
+function confirmAction(title, message, onConfirm){
+  openModal(title, `<p style="font-size:13px;line-height:1.8">${message}</p>`,
+    `<button class="btn ghost" data-act="close-modal">取消</button><button class="btn danger" data-act="confirm-action">确认执行</button>`);
+  window.__pendingConfirm = onConfirm;
+}
+
+/* ---------- SVG 图表（零外部依赖） ---------- */
+function lineChart(series, labels, opts={}){
+  const W=opts.width||720, H=opts.height||230, pad={l:42,r:14,t:16,b:28};
+  const all=series.flatMap(s=>s.data.map(Number)).filter(n=>isFinite(n));
+  let min=opts.min!==undefined?opts.min:Math.min(...all), max=opts.max!==undefined?opts.max:Math.max(...all);
+  if(min===max){ min-=1; max+=1; }
+  const span=max-min; min-=span*.12; max+=span*.12;
+  const iw=W-pad.l-pad.r, ih=H-pad.t-pad.b;
+  const X=i=>pad.l+(labels.length===1?iw/2:i*iw/(labels.length-1));
+  const Y=v=>pad.t+ih-(v-min)/(max-min)*ih;
+  let g='';
+  for(let i=0;i<=4;i++){
+    const y=pad.t+ih*i/4, v=max-(max-min)*i/4;
+    g+=`<line x1="${pad.l}" y1="${y}" x2="${W-pad.r}" y2="${y}" stroke="#e9eff2" stroke-width="1"/>
+        <text x="${pad.l-8}" y="${y+4}" text-anchor="end" font-size="10" fill="#90a1ab">${round(v,1)}</text>`;
+  }
+  labels.forEach((lb,i)=>{ if(labels.length<=12 || i%2===0) g+=`<text x="${X(i)}" y="${H-8}" text-anchor="middle" font-size="10" fill="#90a1ab">${esc(lb)}</text>`; });
+  series.forEach(s=>{
+    const pts=s.data.map((v,i)=>`${X(i)},${Y(v)}`).join(' ');
+    g+=`<polyline points="${pts}" fill="none" stroke="${s.color}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>`;
+    s.data.forEach((v,i)=>{ g+=`<circle cx="${X(i)}" cy="${Y(v)}" r="3" fill="#fff" stroke="${s.color}" stroke-width="2"/>`; });
+  });
+  const legend=opts.legend===false?'':`<div class="chart-legend">${series.map(s=>`<span><i style="background:${s.color}"></i>${esc(s.name)}</span>`).join('')}</div>`;
+  return `<div class="chart-box"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet">${g}</svg>${legend}</div>`;
+}
+function barChart(items, opts={}){
+  const W=opts.width||620, H=opts.height||220, pad={l:34,r:12,t:14,b:30};
+  const max=Math.max(...items.map(i=>Number(i.value)),1)*1.15;
+  const iw=W-pad.l-pad.r, ih=H-pad.t-pad.b, bw=Math.min(46,iw/items.length*.62);
+  let g=`<line x1="${pad.l}" y1="${pad.t+ih}" x2="${W-pad.r}" y2="${pad.t+ih}" stroke="#dbe4e9"/>`;
+  for(let k=0;k<=3;k++){
+    const y=pad.t+ih-ih*k/3;
+    g+=`<line x1="${pad.l}" y1="${y}" x2="${W-pad.r}" y2="${y}" stroke="#eff3f5"/><text x="${pad.l-7}" y="${y+4}" text-anchor="end" font-size="10" fill="#90a1ab">${Math.round(max*k/3)}</text>`;
+  }
+  items.forEach((it,i)=>{
+    const x=pad.l+iw*(i+.5)/items.length, h=Number(it.value)/max*ih, y=pad.t+ih-h;
+    g+=`<rect x="${x-bw/2}" y="${y}" width="${bw}" height="${h}" rx="4" fill="${it.color||'#0e7490'}" opacity=".9"/>
+        <text x="${x}" y="${y-5}" text-anchor="middle" font-size="10" fill="#607481">${esc(it.value)}</text>
+        <text x="${x}" y="${H-9}" text-anchor="middle" font-size="10" fill="#90a1ab">${esc(it.label)}</text>`;
+  });
+  return `<div class="chart-box"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet">${g}</svg></div>`;
+}
+function donutChart(segments, centerText=''){
+  const total=segments.reduce((a,b)=>a+Number(b.value),0)||1, R=62, r=40, cx=80, cy=80;
+  let acc=0, paths='';
+  const polar=(ang,rad)=>[cx+rad*Math.cos(ang),cy+rad*Math.sin(ang)];
+  segments.forEach(s=>{
+    const a0=acc/total*Math.PI*2-Math.PI/2; acc+=Number(s.value); const a1=acc/total*Math.PI*2-Math.PI/2;
+    const [x0,y0]=polar(a0,R),[x1,y1]=polar(a1,R),[x2,y2]=polar(a1,r),[x3,y3]=polar(a0,r);
+    const large=(a1-a0)>Math.PI?1:0;
+    paths+=`<path d="M${x0} ${y0} A${R} ${R} 0 ${large} 1 ${x1} ${y1} L${x2} ${y2} A${r} ${r} 0 ${large} 0 ${x3} ${y3} Z" fill="${s.color}"/>`;
+  });
+  return `<div style="display:flex;align-items:center;gap:18px;flex-wrap:wrap">
+    <svg viewBox="0 0 160 160" style="width:160px;height:160px;stroke-width:0">${paths}
+      <text x="80" y="76" text-anchor="middle" font-size="22" font-weight="700" fill="#172b36">${esc(centerText)}</text>
+      <text x="80" y="94" text-anchor="middle" font-size="10" fill="#90a1ab">总计</text></svg>
+    <div style="flex:1;min-width:140px">${segments.map(s=>`<div style="display:flex;align-items:center;gap:7px;font-size:12px;margin:6px 0">
+      <i style="width:9px;height:9px;border-radius:2px;background:${s.color};display:inline-block"></i>
+      <span style="flex:1;color:#607481">${esc(s.label)}</span><b>${s.value}</b></div>`).join('')}</div></div>`;
+}
+function sparkline(values, color='#0d9488'){
+  const W=120,H=32,min=Math.min(...values),max=Math.max(...values),span=max-min||1;
+  const pts=values.map((v,i)=>`${i*W/(values.length-1||1)},${H-4-(v-min)/span*(H-8)}`).join(' ');
+  return `<svg viewBox="0 0 ${W} ${H}" style="width:${W}px;height:${H}px;stroke-width:0"><polyline points="${pts}" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round"/></svg>`;
+}
+
+/* ---------- 导航与渲染 ---------- */
+function renderNav(){
+  const nav=document.getElementById('nav');
+  nav.innerHTML=NAV_GROUPS.map((g,gi)=>`
+    ${gi?'<span class="nav-sep"></span>':''}
+    ${g.items.map(it=>`<button class="nav-item ${state.route===it.route?'active':''}" data-act="navigate" data-route="${it.route}" title="${esc(g.label)} · ${esc(it.name)}">
+      <svg viewBox="0 0 24 24"><path d="${it.icon}"/></svg><span>${esc(it.name)}</span>
+      ${it.route==='improvement'?`<span class="pill">${state.deviations.filter(d=>d.status!=='已关闭').length}</span>`:''}
+    </button>`).join('')}`).join('');
+}
+function navigate(route, tab){
+  try{
+    state.route=route;
+    if(tab) state.tabs[route]=tab;
+    saveState();
+    render();
+    if(window.scrollTo) window.scrollTo({top:0,behavior:'smooth'});
+  }catch(err){ showFatal(err); }
+}
+function showFatal(err){
+  const view=document.getElementById('view');
+  if(view) view.innerHTML='<div class="card" style="border-left:4px solid #c0392b"><h3 style="margin:0 0 8px">页面渲染出错，已自动拦截</h3>'+
+    '<p class="small muted">'+esc(err&&err.message||String(err))+'</p>'+
+    '<p class="small muted">请点击右上角「重置数据」或强制刷新页面（Ctrl+F5）后重试。</p></div>';
+  if(typeof toast==='function') toast('页面渲染出错：'+(err&&err.message||err),'warn');
+}
+function setTab(route, tab){ state.tabs[route]=tab; saveState(); render(); }
+function currentTab(route, fallback){ return state.tabs[route] || fallback; }
+function render(){
+  try{
+    renderNav();
+    const item=NAV_GROUPS.flatMap(g=>g.items).find(i=>i.route===state.route) || NAV_GROUPS[0].items[0];
+    const crumbEl=document.getElementById('crumb');
+    if(crumbEl) crumbEl.innerHTML=`质量管理 <span style="color:#b6c3ca">/</span> <b>${esc(item.name)}</b>`;
+    const fn=(typeof VIEWS!=='undefined' && VIEWS[state.route]) ? VIEWS[state.route] : VIEWS.agents;
+    const viewEl=document.getElementById('view');
+    if(viewEl) viewEl.innerHTML=fn();
+  }catch(err){ showFatal(err); }
+}
+function pageHead(eyebrow,title,desc,extra=''){
+  return `<div class="page-head"><div><div class="eyebrow">${esc(eyebrow)}</div><h1>${esc(title)}</h1><p>${esc(desc)}</p></div><div class="spacer"></div>${extra}</div>`;
+}
+function tabBar(route, tabs, current){
+  return `<div class="tabs">${tabs.map((t,i)=>`<button class="tab ${current===t?'active':''}" data-act="tab" data-route="${route}" data-tab="${esc(t)}">${esc(t)}</button>`).join('')}</div>`;
+}
+function table(headers, rows){
+  if(!rows.length) return `<div class="empty">暂无记录，可通过上方表单新增。</div>`;
+  return `<div class="table-wrap"><table><thead><tr>${headers.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>`;
+}
+
+  </script>
+  <script>
+/* Agent 运行引擎：六大领域全部 Agent 的注册、运行与采纳入库 */
+const AGENTS = {};
+function registerAgent(def){ AGENTS[def.id] = def; }
+function f(name, label, opts={}){
+  return Object.assign({ name, label, type:'text' }, opts);
+}
+function sec(t, inner){ return `<div class="section-title" style="margin-top:16px">${t}</div>${inner}`; }
+function steps(items){
+  return items.map((s,i)=>`<div class="check-item" style="margin-bottom:7px"><span>${i+1}.</span><span>${esc(s)}</span></div>`).join('');
+}
+function kvRow(k,v){ return `<div class="row small"><span class="muted">${esc(k)}</span><b>${esc(v)}</b></div>`; }
+
+/* 可复用的判定/生成逻辑 */
+function saveInspection(d){
+  const values=String(d.values).split(/[,，\s]+/).map(Number).filter(n=>isFinite(n));
+  if(values.length<3) return {error:'请至少提供 3 个实测值'};
+  const lower=Number(d.lower), upper=Number(d.upper), mean=avg(values);
+  const oos=values.some(v=>v<lower||v>upper);
+  const oot=!oos && values.some(v=>Math.abs(v-mean)/mean>0.02);
+  const rec={id:uid('INSP-'+new Date().getFullYear().toString().slice(2)),sample:d.sample,item:d.item,unit:'%',lower,upper,values,date:today(),analyst:d.analyst||'—',result:oos?'OOS':oot?'OOT':'合格'};
+  state.inspections.unshift(rec);
+  return {rec, mean, oos, oot};
+}
+function createDeviation(d, level, source){
+  const id=uid('DEV-'+new Date().getFullYear()+'-');
+  state.deviations.unshift({id,title:d.title||d.item||'未命名偏差',source:source||d.source||'其他',level,status:'待调查',date:today(),owner:d.owner||'张工',description:d.description||d.desc||''});
+  return id;
+}
+function supplierRisk(q,dl,rp){
+  const score=Math.round(q*.4+dl*.3+rp*.3);
+  return {score, risk:score<70?'高':score<80?'中':'低'};
+}
+function brainInsights(){
+  const t=state.trends[state.trends.length-1];
+  const high=state.suppliers.filter(s=>s.risk==='高').length;
+  const open=state.deviations.filter(d=>d.status!=='已关闭').length;
+  const out=[];
+  if(open) out.push({lv:'red',t:`${open} 项在办偏差尚未闭环`,d:'优先完成重大偏差的调查与 CAPA 有效性验证，未闭环前相关批次暂缓放行。'});
+  if(high) out.push({lv:'amber',t:`${high} 家高风险供应商`,d:'触发风险升级：限定采购批次、启动专项现场审计并跟踪整改。'});
+  const bad=state.stability.find(s=>s.status==='关注');
+  if(bad) out.push({lv:'amber',t:`${bad.product} 稳定性呈下降趋势`,d:'建议增加 24 月考察点，复核包装阻隔性能与贮存条件。'});
+  out.push({lv:'green',t:`CAPA 按期完成率 ${t.capaOnTime}%`,d:'持续高于 90% 目标，建议将跨部门跟踪机制固化为标准流程。'});
+  return out;
+}
+
+/* ---------- 各 Agent 定义 ---------- */
+[
+{
+  id:'reg-intel', cluster:'reg', name:'法规情报 Agent',
+  desc:'追踪 NMPA / FDA / ISO 13485 更新，评估影响并生成转化任务',
+  fields:[ f('title','法规 / 指南名称',{required:true,full:true,placeholder:'如 无菌药品附录修订稿'}),
+    f('source','发布机构',{type:'select',options:['NMPA','FDA','ISO','药典委','其他'],value:'NMPA'}),
+    f('date','发布日期',{type:'date',value:today()}), f('owner','责任部门',{value:'法规事务'}) ],
+  run(d){
+    const lv=/无菌|召回|数据完整性|不良事件|重大/.test(d.title)?'高':/指南|问答|附录|原则/.test(d.title)?'中':'低';
+    const days=lv==='高'?3:lv==='中'?10:30;
+    const affected=state.docs.slice(0,3).map(x=>x.id+' '+x.title);
+    const acts=lv==='高'?['立即启动影响评估并通报管理层','识别受影响 SOP / 记录模板并发起变更','组织相关部门培训与考核','必要时启动偏差与风险评估']:
+      lv==='中'?['纳入季度法规评审计划','评估文件与流程影响并更新清单','跟踪正式稿发布']:
+      ['登记备案，纳入年度法规清单一并复核'];
+    const html=`<div class="row"><b>影响级别判定</b>${levelBadge(lv)}</div><p class="small muted">基于法规主题关键词与现行体系覆盖度评估。</p>`
+      +sec('可能影响文件',affected.map(a=>`<div class="check-item" style="margin-bottom:6px"><span>${esc(a)}</span></div>`).join(''))
+      +sec('建议行动项',steps(acts))
+      +sec('时限建议',kvRow('完成转化任务时限',`${days} 个工作日内`));
+    return {html, adopt:{label:'登记为法规情报任务'}};
+  },
+  adopt(d,extra){
+    state.regulations.unshift({id:uid('REG-'),title:d.title,source:d.source,date:d.date||today(),level:extra.level,impact:'由法规情报 Agent 自动评估生成，待人工确认',status:'待评估',owner:d.owner||'法规事务',due:today()});
+    return '法规情报任务已登记，进入影响评估队列';
+  },
+  runExtra(d){ return {level:/无菌|召回|数据完整性|不良事件|重大/.test(d.title)?'高':/指南|问答|附录|原则/.test(d.title)?'中':'低'}; }
+},
+{
+  id:'doc-agent', cluster:'reg', name:'体系文件 Agent',
+  desc:'按文件类型生成 SOP 起草大纲与初稿，辅助修订与归档',
+  fields:[ f('title','文件名称',{required:true,full:true}),
+    f('dept','归口部门',{type:'select',options:['质量保证部','质量控制部','生产部','研发部','采购部','IT 组'],value:'质量保证部'}),
+    f('type','文件类型',{type:'select',options:['管理规程','操作规程','记录模板','技术标准'],value:'管理规程'}),
+    f('basis','编制依据',{full:true,value:'现行 GMP、ISO 13485 及内部质量体系要求'}) ],
+  run(d){
+    const map={
+      '管理规程':['目的：规范管理要求，确保合规','适用范围：覆盖部门与活动','职责：归口 / 执行 / QA 分工','管理要求与流程','偏差与变更处理','记录与归档'],
+      '操作规程':['目的与适用设备 / 场景','操作前准备与检查','操作步骤（分步）','异常处置','清洁与维护','运行记录填写'],
+      '记录模板':['表头要素：编号 / 版本 / 日期 / 人员','填写要求与数据来源','复核与批准要求','更正规范（划线 + 签注）','保存期限与归档位置'],
+      '技术标准':['适用产品与规格','质量属性清单','检测方法与仪器','限度与判定规则','取样与复试规则']
+    };
+    const html=`<div class="row"><span class="badge blue">${esc(d.type)}</span><span class="badge gray">${esc(d.dept)}</span></div>`
+      +sec('起草大纲（可直接采纳为草稿）',steps(map[d.type]||map['管理规程']))
+      +sec('编制依据',`<p class="small muted">${esc(d.basis||'—')}</p>`)
+      +`<div class="note blue" style="margin-top:14px">采纳后将生成 V1.0 草稿并进入审阅流程；关键判定条款建议由 SME 与 QA 双重确认。</div>`;
+    return {html, adopt:{label:'保存为 SOP 草稿'}};
+  },
+  adopt(d){
+    state.docs.unshift({id:uid('SOP-'+(d.dept||'QA').slice(0,2)+'-'),title:d.title,dept:d.dept,version:'V1.0',status:'草稿',updated:today(),owner:'张工'});
+    return 'SOP 草稿已保存，状态：草稿';
+  }
+},
+{
+  id:'compliance', cluster:'reg', name:'合规审核 Agent',
+  desc:'对照 ALCOA+ 九项原则审核记录，输出结论与整改建议',
+  fields:[ f('scope','审核对象',{type:'select',options:['批生产记录','检验原始记录','培训记录','电子数据与审计追踪'],value:'批生产记录'}),
+    f('range','审核范围',{type:'select',options:['本月新增记录','本季度记录','指定批次'],value:'本月新增记录'}) ],
+  run(d){
+    const base=state.complianceItems;
+    const riskMap={'批生产记录':[2],'检验原始记录':[2,4],'培训记录':[5],'电子数据与审计追踪':[2,4]};
+    const riskIdx=riskMap[d.scope]||[];
+    const rows=base.map((it,i)=>({...it, ok:!riskIdx.includes(i)}));
+    const fail=rows.filter(r=>!r.ok);
+    const html=`<div class="row"><b>审核对象</b><span class="badge blue">${esc(d.scope)}</span><span class="badge gray">${esc(d.range)}</span></div>`
+      +sec('ALCOA+ 逐项检查',rows.map(r=>`<div class="check-item" style="margin-bottom:6px;${r.ok?'':'border-color:#f0c9c5;background:#fdeceb'}">
+        <span class="dot" style="color:${r.ok?'#1e7d53':'#c0392b'};margin-top:6px"></span><span><b>${esc(r.item)}</b><br><span class="tiny muted">${esc(r.detail)}</span></span></div>`).join(''))
+      +sec('审核结论',fail.length?`<div class="note">发现 ${fail.length} 项待整改：${fail.map(x=>x.item).join('、')}。建议补录说明、开展专项培训并在下月复核。</div>`
+        :'<div class="note blue">全部符合 ALCOA+ 要求，记录质量良好。</div>');
+    return {html};
+  }
+},
+{
+  id:'data-integrity', cluster:'reg', name:'数据完整性 Agent',
+  desc:'审计追踪与电子数据自检，识别高风险变更与共享账号',
+  fields:[ f('system','目标系统',{type:'select',options:['LIMS','色谱数据系统（CDS）','ERP','温湿度监控系统'],value:'LIMS'}),
+    f('period','检查周期',{type:'select',options:['近 7 天','近 30 天','本季度'],value:'近 30 天'}) ],
+  run(d){
+    const n={'近 7 天':12,'近 30 天':46,'本季度':138}[d.period]||30;
+    const html=`<div class="row"><b>${esc(d.system)} · ${esc(d.period)}</b><span class="badge green">审计追踪已开启</span></div>`
+      +sec('自检结果',kvRow('审计追踪覆盖率','100%')+kvRow('数据变更条数',String(n))+kvRow('共享账号','0（符合 21 CFR Part 11）')+kvRow('高风险变更','1 条（结果修改，待批审核复核）'))
+      +sec('建议',steps(['在批记录审核时逐条复核高风险数据变更','每季度抽查一次审计追踪并留存记录','对关键系统权限矩阵年度复核']));
+    return {html};
+  }
+},
+{
+  id:'lab-entry', cluster:'lab', name:'检验数据 Agent',
+  desc:'原始记录结构化录入与即时判定（OOS / OOT / 合格）',
+  fields:[ f('sample','样品编号',{required:true,placeholder:'Batch-261201'}), f('item','检验项目',{required:true,placeholder:'含量测定'}),
+    f('lower','标准下限',{type:'number',required:true,value:95}), f('upper','标准上限',{type:'number',required:true,value:105}),
+    f('values','实测值（逗号分隔）',{required:true,full:true,placeholder:'99.2,98.8,100.1,99.6'}),
+    f('analyst','检验人',{value:'李工'}) ],
+  run(d){
+    const values=String(d.values).split(/[,，\s]+/).map(Number).filter(n=>isFinite(n));
+    if(values.length<3) return {html:'<div class="note">请至少提供 3 个实测值。</div>'};
+    const lower=Number(d.lower),upper=Number(d.upper),mean=avg(values);
+    const oos=values.some(v=>v<lower||v>upper), oot=!oos&&values.some(v=>Math.abs(v-mean)/mean>0.02);
+    const html=`<div class="row"><b>${esc(d.sample)} · ${esc(d.item)}</b>${statusBadge(oos?'OOS':oot?'OOT':'合格')}<span class="badge gray">n=${values.length}</span></div>`
+      +sec('录入明细',`<table><thead><tr><th>#</th><th>实测值</th><th>判定</th></tr></thead><tbody>${
+        values.map((v,i)=>`<tr><td>${i+1}</td><td class="mono">${v}</td><td>${(v<lower||v>upper)?'<span class="badge red">超标准</span>':Math.abs(v-mean)/mean>0.02?'<span class="badge amber">超趋势</span>':'<span class="badge green">正常</span>'}</td></tr>`).join('')}</tbody></table>`)
+      +sec('汇总',kvRow('均值',String(round(mean,2)))+kvRow('判定结论',oos?'OOS，建议启动实验室调查':oot?'OOT，建议关注趋势并评估':'合格'))
+      +(oos||oot?sec('后续动作','<p class="small muted">采纳后将写入检验台账，并可在「OOS / OOT 调查」中一键创建偏差。</p>'):'');
+    return {html, adopt:{label:'写入检验台账'}};
+  },
+  adopt(d){
+    const r=saveInspection(d); if(r.error) return r.error;
+    return `已写入检验记录 ${r.rec.id}（${r.rec.result}）`;
+  }
+},
+{
+  id:'spc', cluster:'lab', name:'质量分析 Agent',
+  desc:'SPC 控制图自动绘制、过程能力计算与失控点识别',
+  fields:[ f('item','分析项目',{type:'select',options:[...new Set(state.inspections.map(r=>r.item))]}) ],
+  run(d){
+    const vals=state.inspections.filter(r=>r.item===d.item).flatMap(r=>r.values);
+    if(!vals.length) return {html:'<div class="note">该项目暂无检验数据。</div>'};
+    const mean=avg(vals), sd=Math.sqrt(vals.reduce((a,b)=>a+(b-mean)**2,0)/(vals.length-1||1));
+    const out=vals.filter(v=>Math.abs(v-mean)>3*sd);
+    const rec=state.inspections.find(r=>r.item===d.item);
+    const cp=sd?round((rec.upper-rec.lower)/(6*sd),2):'—';
+    const cpk=sd?round(Math.min((mean-rec.lower)/(3*sd),(rec.upper-mean)/(3*sd)),2):'—';
+    const html=`<div class="row"><b>${esc(d.item)}</b><span class="badge ${out.length?'red':'green'}">${out.length?out.length+' 个失控点':'过程受控'}</span></div>`
+      +sec('统计汇总',kvRow('样本数',String(vals.length))+kvRow('均值 X̄',String(round(mean,3)))+kvRow('标准差 σ',String(round(sd,4)))+kvRow('Cp / Cpk',`${cp} / ${cpk}`))
+      +sec('结论',`<p class="small muted">${cpk!=='—'&&cpk<1.33?'过程能力不足 1.33，建议分析均值偏移原因并收紧工艺控制。':'过程能力满足要求，保持现行控制策略。'}${out.length?' 存在失控点，建议按 OOS 流程调查。':''}</p>`)
+      +sec('后续',`<p class="small muted">完整控制图见「检验与数据 → SPC 质量分析」。</p>`);
+    return {html};
+  }
+},
+{
+  id:'oos', cluster:'lab', name:'OOS / OOT Agent',
+  desc:'超标 / 超趋势智能判定，一键生成五步调查路径',
+  fields:[ f('id','检验记录',{type:'select',options:state.inspections.filter(r=>r.result==='OOS'||r.result==='OOT').map(r=>[r.id,`${r.id} · ${r.sample} ${r.item}（${r.result}）`])}) ],
+  run(d){
+    const r=state.inspections.find(x=>x.id===d.id);
+    if(!r) return {html:'<div class="note">当前无 OOS / OOT 记录。</div>'};
+    const html=`<div class="row"><b>${esc(r.sample)} · ${esc(r.item)}</b>${statusBadge(r.result)}</div>`
+      +sec('异常数据',`<p class="small mono">${r.values.join(', ')}　<span class="muted">标准 ${r.lower} ~ ${r.upper}</span></p>`)
+      +sec('调查路径',steps(investigationPath('oos',`${r.sample} / ${r.item}`)));
+    return {html, adopt:{label:'创建偏差单'}};
+  },
+  adopt(d){
+    const r=state.inspections.find(x=>x.id===d.id); if(!r) return '未找到对应检验记录';
+    const id=createDeviation({title:`${r.sample} ${r.item} ${r.result} 调查`,source:'QC 实验室',owner:'李工',description:`检验记录 ${r.id} 判定为 ${r.result}，实测值 ${r.values.join(', ')}。`},r.result==='OOS'?'主要':'次要');
+    return '已创建偏差 '+id;
+  }
+},
+{
+  id:'stability', cluster:'lab', name:'稳定性研究 Agent',
+  desc:'稳定性趋势分析与货架期外推预警',
+  fields:[ f('id','稳定性批次',{type:'select',options:state.stability.map(s=>[s.id,`${s.product}（${s.batch}）`])}) ],
+  run(d){
+    const s=state.stability.find(x=>x.id===d.id); if(!s) return {html:'<div class="note">未找到批次。</div>'};
+    const slope=(s.values[s.values.length-1]-s.values[0])/18;
+    const limit=parseFloat(s.spec.replace(/[^\d.]/g,''));
+    const months=slope<0?round((s.values[0]-limit)/(-slope),1):'—';
+    const html=`<div class="row"><b>${esc(s.product)}</b>${statusBadge(s.status)}<span class="badge gray">${esc(s.batch)}</span></div>`
+      +sec('趋势分析',kvRow('18 月实测',s.values[s.values.length-1]+'%')+kvRow('下降斜率',round(slope,3)+'% / 月')+kvRow('货架期外推',months+' 个月（至规格下限）'))
+      +sec('建议',steps(s.status==='关注'?['增加 24 月考察点并提前送检','复核包装阻隔性能与贮存条件','必要时与法规部门沟通标签贮存声明']:['维持现行考察计划，按周期继续取样']));
+    return {html};
+  }
+},
+{
+  id:'deviation', cluster:'improve', name:'偏差管理 Agent',
+  desc:'偏差智能分类分级，生成调查路径与影响评估初稿',
+  fields:[ f('title','偏差标题',{required:true,full:true}),
+    f('source','来源',{type:'select',options:['生产现场','QC 实验室','仓储','包装','市场反馈','其他'],value:'生产现场'}),
+    f('owner','责任人',{value:'张工'}),
+    f('description','偏差描述',{type:'textarea',required:true,full:true}) ],
+  run(d){
+    const lv=smartLevel(d.description+' '+d.title);
+    const html=`<div class="row"><b>智能分级</b>${levelBadge(lv)}<span class="badge gray">${esc(d.source)}</span></div>
+      <p class="small muted">依据描述关键词与影响范围判定；重大偏差须 24 小时内上报。</p>`
+      +sec('调查路径',steps(investigationPath('dev',d.title)))
+      +sec('影响评估初稿',`<p class="small muted">受影响对象：${esc(d.description.slice(0,60))}…；建议评估产品质量影响、已放行批次与体系文件符合性，重大偏差需召回研判。</p>`);
+    return {html, adopt:{label:'登记偏差'}};
+  },
+  adopt(d,extra){
+    const id=createDeviation(d,extra.level,d.source);
+    return '偏差已登记 '+id+'（'+extra.level+'）';
+  },
+  runExtra(d){ return {level:smartLevel((d.description||'')+' '+(d.title||''))}; }
+},
+{
+  id:'capa', cluster:'improve', name:'CAPA Agent',
+  desc:'纠正预防措施智能生成、执行跟踪与有效性验证建议',
+  fields:[ f('devId','关联偏差',{type:'select',options:[['—','不关联']].concat(state.deviations.map(x=>[x.id,x.id+' '+x.title]))}),
+    f('problem','问题描述',{type:'textarea',required:true,full:true}),
+    f('owner','责任人',{value:'张工'}), f('due','完成期限',{type:'date',value:today()}) ],
+  run(d){
+    const p=d.problem||'';
+    const sys=/系统|软件|数据|记录/.test(p), person=/培训|操作|意识/.test(p), doc=/文件|SOP|规程/.test(p);
+    const corr=sys?'修订系统配置并开展数据专项核查':doc?'修订相关文件并重新发布培训':person?'开展专项培训与实操考核':'实施纠正并验证效果';
+    const prev=sys?'增加变更控制与权限复核机制':doc?'建立文件年度回顾机制':person?'将要求纳入岗位能力矩阵与年度培训计划':'纳入内审检查项定期跟踪';
+    const html=`<div class="row"><b>CAPA 建议</b>${d.devId&&d.devId!=='—'?`<span class="badge blue">关联 ${esc(d.devId)}</span>`:''}</div>`
+      +sec('纠正措施',steps([corr,'完成后 1 个月内开展首轮效果确认']))
+      +sec('预防措施',steps([prev,'纳入趋势监测，季度回顾']))
+      +sec('有效性验证方式',`<p class="small muted">趋势数据对比（连续 30 天无同类问题）＋ 抽样检查 ＋ 下次内审确认；验证不通过自动回退原因分析。</p>`);
+    return {html, adopt:{label:'创建 CAPA'}};
+  },
+  adopt(d){
+    state.capas.unshift({id:uid('CAPA-'+new Date().getFullYear()+'-'),devId:(d.devId==='—'?'—':d.devId),action:'纠正：'+(d.problem||'').slice(0,50)+'…；预防：机制固化与培训',owner:d.owner,due:d.due,status:'待执行',effectiveness:''});
+    const dev=state.deviations.find(x=>x.id===d.devId); if(dev&&dev.status!=='已关闭') dev.status='CAPA 中';
+    return 'CAPA 已创建并进入执行跟踪';
+  }
+},
+{
+  id:'nc', cluster:'improve', name:'不合格品 Agent',
+  desc:'隔离 / 返工 / 报废 / 让步接收处置建议与台账登记',
+  fields:[ f('item','不合格项描述',{required:true,full:true}), f('qty','数量',{value:'待评估'}),
+    f('level','等级',{type:'select',options:['次要','主要','重大'],value:'主要'}) ],
+  run(d){
+    const detail=d.level==='重大'?['立即隔离并冻结全部库存','启动批次影响评估与召回研判','QA 与管理层联合批准处置方案']:
+      ['隔离待验，防止非预期使用','复测 / 全检确认不合格范围','评估返工可行性；不可返工则报废','批准后更新台账并关联 CAPA'];
+    const html=`<div class="row"><b>处置建议</b>${levelBadge(d.level)}<span class="badge gray">${esc(d.qty||'—')}</span></div>`
+      +sec('处置流程',steps(detail))+`<div class="note" style="margin-top:12px">最终处置方式须经 QA 负责人批准并留痕。</div>`;
+    return {html, adopt:{label:'登记不合格品'}};
+  },
+  adopt(d){
+    state.nonconformities.unshift({id:uid('NC-'+new Date().getFullYear()+'-'),item:d.item,qty:d.qty||'待评估',level:d.level,status:'隔离中',suggestion:'由不合格品 Agent 生成：隔离 → 确认 → 处置批准 → 关闭',date:today()});
+    return '不合格品已登记并进入隔离待验';
+  }
+},
+{
+  id:'change', cluster:'improve', name:'变更控制 Agent',
+  desc:'变更影响分析自动化、验证任务智能分解与跟踪',
+  fields:[ f('title','变更标题',{required:true,full:true}),
+    f('type','变更类型',{type:'select',options:['设备变更','系统变更','供应商变更','工艺变更','文件变更'],value:'设备变更'}),
+    f('description','变更说明',{type:'textarea',required:true,full:true}) ],
+  run(d){
+    const extra=[];
+    if(d.type==='设备变更') extra.push('完成 IQ / OQ / PQ 再确认与校准');
+    if(d.type==='系统变更') extra.push('执行 CSV 验证、接口回归与权限矩阵复核');
+    if(d.type==='供应商变更') extra.push('完成供应商评估、样品检验与稳定性对比');
+    if(d.type==='工艺变更') extra.push('完成工艺验证与连续三批确认');
+    const html=`<div class="row"><b>影响分析</b><span class="badge blue">${esc(d.type)}</span></div>`
+      +sec('影响对象',`<div class="row"><span class="badge teal">体系文件</span><span class="badge amber">验证状态</span><span class="badge purple">人员培训</span><span class="badge gray">记录模板</span></div>`)
+      +sec('任务分解',steps(['① 变更申请与风险分级','② 影响评估（文件 / 验证 / 培训 / 供应商）'].concat(extra.length?[extra[0]]:[]).concat(['④ 执行与记录','⑤ 关闭评估与效果培训'])))
+      +`<div class="note blue" style="margin-top:12px">建议期限：影响评估 5 个工作日，整体关闭 30 个工作日内。</div>`;
+    return {html, adopt:{label:'创建变更单'}};
+  },
+  adopt(d){
+    state.changes.unshift({id:uid('CHG-'+new Date().getFullYear()+'-'),title:d.title,type:d.type,status:'评估中',owner:'工程部',date:today(),impact:'由变更控制 Agent 自动生成影响分析，待人工补充确认',tasks:'① 申请 ② 影响评估 ③ 验证 ④ 执行 ⑤ 关闭'});
+    return '变更单已创建，进入影响评估';
+  }
+},
+{
+  id:'supplier', cluster:'supply', name:'供应商质量 Agent',
+  desc:'绩效评分与风险评级、审计计划智能生成',
+  fields:[ f('name','供应商名称',{required:true,full:true}),
+    f('category','类别',{type:'select',options:['关键原料','辅料','原料','内包材','外包材','设备服务'],value:'原料'}),
+    f('quality','质量得分',{type:'number',value:80}), f('delivery','交付得分',{type:'number',value:80}), f('response','响应得分',{type:'number',value:80}) ],
+  run(d){
+    const r=supplierRisk(Number(d.quality),Number(d.delivery),Number(d.response));
+    const freq=r.risk==='高'?'每半年一次现场审计 + 飞行检查':r.risk==='中'?'每年一次现场审计 + 季度复盘':'每年一次现场审计';
+    const html=`<div class="row"><b>${esc(d.name)}</b><span class="badge teal">综合 ${r.score} 分</span>${levelBadge(r.risk)}</div>`
+      +sec('评分构成',kvRow('质量（40%）',String(d.quality))+kvRow('交付（30%）',String(d.delivery))+kvRow('响应（30%）',String(d.response)))
+      +sec('审计计划',kvRow('频次建议',freq))
+      +(r.risk!=='低'?sec('改进要求',steps(['限期提交整改计划与证据','下一批货物加严检验','连续两批合格后解除加严'])):'');
+    return {html, adopt:{label:'录入供应商'}};
+  },
+  adopt(d,extra){
+    state.suppliers.unshift({id:uid('SUP-'),name:d.name,category:d.category,quality:Number(d.quality),delivery:Number(d.delivery),response:Number(d.response),risk:extra.risk,auditDate:today()});
+    return '供应商已录入，风险等级：'+extra.risk;
+  },
+  runExtra(d){ return {risk:supplierRisk(Number(d.quality),Number(d.delivery),Number(d.response)).risk}; }
+},
+{
+  id:'complaint', cluster:'supply', name:'投诉管理 Agent',
+  desc:'投诉智能分类分级、风险升级与工单派发建议',
+  fields:[ f('product','涉及产品',{required:true}), f('customer','客户 / 区域',{placeholder:'华东区域'}),
+    f('category','投诉分类',{type:'select',options:['外观缺陷','疗效质疑','包装破损','标签疑问','疑似不良反应','其他'],value:'外观缺陷'}),
+    f('description','投诉描述',{type:'textarea',required:true,full:true}) ],
+  run(d){
+    const lv=/疗效|不良反应|伤害|住院/.test(d.description)?'高':/外观|包装|标签/.test(d.description)?'中':'低';
+    const upgrade=lv==='高';
+    const html=`<div class="row"><b>分类分级</b>${levelBadge(lv)}<span class="badge blue">${esc(d.category)}</span></div>`
+      +sec('处置建议',steps(upgrade?['立即升级至 QA 与医学部联合评估','开展不良反应关联性评价','评估是否触发警戒信号与上报']:['市场部受理并记录','质量部评估是否涉及批次质量问题','必要时发起偏差与 CAPA']))
+      +sec('工单派发',kvRow('建议责任部门',upgrade?'医学部 / QA':'市场部'))
+      +(upgrade?`<div class="note">命中高风险关键词，已建议风险升级并预警。</div>`:'');
+    return {html, adopt:{label:'登记投诉'}};
+  },
+  adopt(d,extra){
+    state.complaints.unshift({id:uid('CMP-'+new Date().getFullYear()+'-'),product:d.product,customer:d.customer||'—',category:d.category,level:extra.level,status:extra.level==='高'?'升级调查':'待派单',date:today(),owner:'—',note:d.description.slice(0,50)});
+    return '投诉已登记'+(extra.level==='高'?'，已触发风险升级':'');
+  },
+  runExtra(d){ return {level:/疗效|不良反应|伤害|住院/.test(d.description)?'高':/外观|包装|标签/.test(d.description)?'中':'低'}; }
+},
+{
+  id:'signal', cluster:'supply', name:'警戒监测 Agent',
+  desc:'信号智能监测、评价建议与个例报告生成',
+  fields:[ f('source','信号来源',{type:'select',options:['投诉聚集','文献检索','监管通报','内部检测','文献 + 投诉'],value:'投诉聚集'}),
+    f('description','信号描述',{type:'textarea',required:true,full:true}),
+    f('cases','涉及例数',{type:'number',value:3}) ],
+  run(d){
+    const n=Number(d.cases)||1;
+    const strength=n>=3?'较强':'一般';
+    const html=`<div class="row"><b>信号评价建议</b><span class="badge ${n>=3?'red':'amber'}">信号强度：${strength}</span><span class="badge gray">${n} 例</span></div>`
+      +sec('评价要点',steps(['核实每例的时空聚集性与因果关系','对比历史发生率的统计学显著性','评估说明书、质量标准与工艺的符合性','必要时开展专项调研或回顾性研究']))
+      +sec('下一步',steps(n>=3?['启动信号验证并通知医学部','形成评价报告提交管理层','持续监测并在月报中跟踪']:['纳入常规趋势监测，月度复核']));
+    return {html, adopt:{label:'登记信号'}};
+  },
+  adopt(d,extra){
+    state.signals.unshift({id:uid('SIG-'+new Date().getFullYear()+'-'),source:d.source,description:d.description,date:today(),assessment:'待评价（信号强度：'+(extra.strength)+'）',status:'待评价'});
+    return '警戒信号已登记，进入评价队列';
+  },
+  runExtra(d){ return {strength:(Number(d.cases)||1)>=3?'较强':'一般'}; }
+},
+{
+  id:'ae', cluster:'supply', name:'不良事件 Agent',
+  desc:'报告要素完整性与一致性校验，上报前阻断缺项',
+  fields:[ f('case','病例号',{required:true,placeholder:'CN-2026-0001'}), f('product','产品',{required:true}),
+    f('event','事件描述',{required:true,full:true}),
+    f('reporter','报告人信息',{type:'select',options:['完整','缺失'],value:'完整'}),
+    f('batch','产品批号',{type:'select',options:['完整','缺失'],value:'完整'}),
+    f('causality','关联性评价',{type:'select',options:['一致','待核验'],value:'一致'}) ],
+  run(d){
+    const checks=[['报告人信息',d.reporter],['产品与批号',d.batch],['事件描述与时间',d.event?'完整':'缺失'],['关联性评价',d.causality]];
+    const bad=checks.filter(c=>c[1]!=='完整'&&c[1]!=='一致');
+    const html=`<div class="row"><b>${esc(d.case)} · ${esc(d.product)}</b>${statusBadge(bad.length?'待核验':'完整')}</div>`
+      +sec('要素校验',checks.map(c=>`<div class="check-item" style="margin-bottom:6px;${(c[1]==='完整'||c[1]==='一致')?'':'border-color:#f0c9c5;background:#fdeceb'}">
+        <span class="dot" style="color:${(c[1]==='完整'||c[1]==='一致')?'#1e7d53':'#c0392b'};margin-top:6px"></span><span><b>${esc(c[0])}</b></span><span style="margin-left:auto">${esc(c[1])}</span></div>`).join(''))
+      +sec('结论',bad.length?'<div class="note">存在缺项，系统已阻断上报，补充后重试。</div>':'<div class="note blue">全部校验通过，可提交上报（时限按法规要求执行）。</div>');
+    return {html, adopt:{label:'登记不良事件'}};
+  },
+  adopt(d){
+    state.adverseEvents.unshift({id:uid('AE-'+new Date().getFullYear()+'-'),case:d.case,product:d.product,event:d.event,completeness:(d.reporter==='完整'&&d.batch==='完整')?'完整':'缺报告人信息',consistency:d.causality,status:d.causality==='一致'?'已上报':'补充中',date:today()});
+    return '不良事件已登记';
+  }
+},
+{
+  id:'internal-audit', cluster:'audit', name:'内审 Agent',
+  desc:'审计计划与检查表自动生成，发现项整改闭环跟踪',
+  fields:[ f('title','内审名称',{required:true,full:true}),
+    f('scope','审核范围',{full:true,placeholder:'如 生产车间、QC 实验室、数据仓库'}),
+    f('date','计划日期',{type:'date',value:today()}) ],
+  run(d){
+    const rows=state.auditChecklist;
+    const html=`<div class="row"><b>检查表草稿</b><span class="badge gray">${rows.length} 项</span></div>`
+      +sec('检查表',table(['条款','检查项','默认关注'],rows.map(c=>`<tr><td class="mono small">${esc(c.clause)}</td><td>${esc(c.item)}</td><td>${c.result==='不符合'?'<span class="badge red">重点</span>':'<span class="badge gray">常规</span>'}</td></tr>`)))
+      +sec('执行建议',steps(['提前 5 个工作日下发审核通知与检查表','首次会议明确范围与证据要求','现场审核每日输出发现项初稿','末次会议确认分级并约定整改期限']));
+    return {html, adopt:{label:'创建内审计划'}};
+  },
+  adopt(d){
+    state.audits.unshift({id:uid('AUD-'+new Date().getFullYear()+'-'),title:d.title,scope:d.scope,date:d.date,status:'计划中',findings:0,closed:0});
+    return '内审计划已创建，检查表随计划下发';
+  }
+},
+{
+  id:'training', cluster:'audit', name:'培训 Agent',
+  desc:'按岗位识别培训需求，生成课件大纲与考核题库',
+  fields:[ f('role','岗位',{type:'select',options:['QC 检验员','生产操作员','QA 工程师','采购 / 供应商管理员','研发工程师'],value:'QA 工程师'}),
+    f('course','课程名称',{required:true,full:true}), f('hours','学时',{type:'number',step:'0.5',value:2}) ],
+  run(d){
+    const html=`<div class="row"><span class="badge blue">${esc(d.role)}</span><span class="badge gray">${esc(d.hours)} 学时</span></div>`
+      +sec('课件大纲',steps(['一、培训目标：掌握核心要求并能独立执行','二、法规与体系依据：现行规范与内部 SOP','三、关键流程与记录要求：分步演示 + 案例','四、常见偏差与预防：基于历史偏差案例','五、实操演练与考核：情景题 + 随堂测验']))
+      +sec('题库（5 题）',steps([`1. 单选：执行「${d.course}」时发现异常应首先？`,'2. 多选：以下哪些属于关键记录要素？','3. 判断：记录更正可直接覆盖原内容。（ ）','4. 单选：偏差分级的主要依据是？','5. 简答：陈述本岗位活动的复核要求。']));
+    return {html, adopt:{label:'创建培训任务'}};
+  },
+  adopt(d){
+    state.trainings.unshift({id:uid('TRN-'),role:d.role,course:d.course,hours:Number(d.hours),status:'未开始',due:today(),score:0});
+    return '培训任务已创建，课件与题库已挂接';
+  }
+},
+{
+  id:'qa', cluster:'audit', name:'智能问答 Agent', jump:{route:'audit',tab:'智能问答'}, fields:[],
+  desc:'基于知识库的 SOP / RAG 问答，体系文件秒级响应'
+},
+{
+  id:'report', cluster:'audit', name:'质量报告 Agent',
+  desc:'周报 / 月报自动汇总，多维度对比与亮点提炼',
+  fields:[ f('period','报告周期',{type:'select',options:['本周','本月','本季度'],value:'本月'}) ],
+  run(d){
+    const period=d.period==='本周'?'本周':d.period==='本季度'?'本季度':'本月';
+    const html=`<pre style="white-space:pre-wrap;font-family:inherit;font-size:12.5px;line-height:1.8">${esc(reportText(period))}</pre>`;
+    return {html};
+  }
+},
+{
+  id:'brain', cluster:'decision', name:'智能质量大脑',
+  desc:'跨域风险研判与资源优先级建议',
+  fields:[],
+  run(){
+    const insights=brainInsights();
+    const html=`<div class="row"><span class="tagline">跨域研判 · 规则演示</span></div>`
+      +sec('当前优先事项',insights.map(i=>`<div class="todo-item"><span class="dot" style="color:${i.lv==='red'?'#c0392b':i.lv==='amber'?'#b45309':'#1e7d53'};margin-top:6px"></span>
+        <div class="todo-main"><b>${esc(i.t)}</b><div class="todo-meta">${esc(i.d)}</div></div></div>`).join(''))
+      +sec('资源建议','<p class="small muted">优先投入：高风险供应商专项审计与在办重大偏差闭环；其次：稳定性增加考察点与数据完整性季度复核。</p>');
+    return {html};
+  }
+},
+{
+  id:'kpi', cluster:'decision', name:'效率目标追踪 Agent',
+  desc:'文件编制 / 录入差错 / 报告产出 / 审计准备四项目标跟踪',
+  fields:[],
+  run(){
+    const html=sec('目标达成情况',state.efficiencyTargets.map(x=>`<div style="margin-bottom:12px"><div class="row small"><b>${esc(x.name)}</b><span style="flex:1"></span><span class="muted">目标 ${esc(x.value)}</span><b style="color:#0d9488">当前 ${x.current}%</b></div>
+      <div class="progress"><i style="width:${x.current}%"></i></div></div>`).join(''))
+      +sec('说明','<p class="small muted">目标口径：相对基线的效率提升；按月复盘并公示进展。</p>');
+    return {html};
+  }
+}
+].forEach(registerAgent);
+
+/* 采纳结果后的跳转目标：让用户立刻看到入库结果 */
+const ADOPT_TARGETS = {
+  'reg-intel':['regulatory','法规情报'],
+  'doc-agent':['regulatory','体系文件'],
+  'lab-entry':['inspection','检验数据录入'],
+  'oos':['improvement','偏差管理'],
+  'deviation':['improvement','偏差管理'],
+  'capa':['improvement','CAPA'],
+  'nc':['improvement','不合格品'],
+  'change':['improvement','变更控制'],
+  'supplier':['supply','供应商质量'],
+  'complaint':['supply','投诉管理'],
+  'signal':['supply','警戒监测'],
+  'ae':['supply','不良事件'],
+  'internal-audit':['audit','内审管理'],
+  'training':['audit','培训管理']
+};
+
+/* ---------- 多智能体协同流水线 ---------- */
+function runPipeline(desc){
+  const lv=smartLevel(desc);
+  const out=[];
+  out.push({c:'improve',t:'偏差管理 Agent',v:`判定等级：${lv}；`+investigationPath('dev',desc)[2]});
+  out.push({c:'improve',t:'CAPA Agent',v:'建议纠正措施：修订流程并专项培训；预防措施：纳入能力矩阵与年度回顾，30 日内完成有效性验证。'});
+  out.push({c:'reg',t:'体系文件 Agent',v:'识别受影响文件并生成修订清单，同步更新记录模板与版本。'});
+  out.push({c:'lab',t:'质量分析 Agent',v:'将事件纳入 SPC 趋势监测，输出月度过程能力对比。'});
+  out.push({c:'audit',t:'培训 Agent',v:'按岗位生成专项课件与题库，覆盖生产 / QC / QA 相关人员。'});
+  out.push({c:'decision',t:'智能质量大脑',v:'事件纳入质量指数与月度报告，跟踪闭环率与复发率。'});
+  return out.map((o,i)=>{
+    const cl=CLUSTERS.find(x=>x.id===o.c);
+    return `<div class="todo-item"><div class="todo-icon" style="color:${cl.color};background:${cl.soft}">${i+1}</div>
+      <div class="todo-main"><b>${esc(o.t)}</b><span class="badge" style="background:${cl.soft};color:${cl.color}">${esc(cl.name)}</span>
+      <div class="todo-meta" style="margin-top:4px">${esc(o.v)}</div></div></div>`;
+  }).join('');
+}
+
+  </script>
+  <script>
+/* 页面视图：所有业务页面的渲染逻辑 */
+const VIEWS = {};
+function btn(act, label, id, cls='ghost btn-sm', extra=''){
+  const attr = id ? (act==='navigate' ? `data-route="${esc(id)}"` : `data-id="${esc(id)}"`) : '';
+  return `<button class="btn ${cls}" data-act="${act}" ${attr} ${extra}>${label}</button>`;
+}
+function smallSelect(options, current, act, extra=''){
+  return `<select data-act="${act}" ${extra}>${options.map(o=>{
+    const v=Array.isArray(o)?o[0]:o, t=Array.isArray(o)?o[1]:o;
+    return `<option value="${esc(v)}" ${v===current?'selected':''}>${esc(t)}</option>`;
+  }).join('')}</select>`;
+}
+
+/* ---------------- 法规与体系 ---------------- */
+VIEWS.regulatory = function(){
+  const tab=currentTab('regulatory','法规情报');
+  let body='';
+  if(tab==='法规情报'){
+    const regs=state.regulations.filter(r=>(!window.__regLevel||r.level===window.__regLevel)&&(!window.__regStatus||r.status===window.__regStatus));
+    body=`<div class="filter-bar">${smallSelect([['','全部级别'],'高','中','低'],window.__regLevel||'','filter-reg-level')}
+      ${smallSelect([['','全部状态'],'待评估','评估中','已转化','已关闭'],window.__regStatus||'','filter-reg-status')}
+      <span class="small muted">共 ${regs.length} 条</span><div style="flex:1"></div>${btn('open-reg-form','＋ 新增法规','','soft btn-sm')}</div>
+      ${table(['法规编号','标题','来源 / 发布日期','级别','影响评估','状态 / 负责人','操作'],
+        regs.map(r=>`<tr class="clickable" data-act="detail" data-kind="reg" data-id="${r.id}" title="点击查看详情并可落实"><td class="mono small">${esc(r.id)}</td><td><b>${esc(r.title)}</b><span class="sub">截止 ${esc(r.due)}</span></td>
+        <td>${esc(r.source)}<span class="sub">${esc(r.date)}</span></td><td>${levelBadge(r.level)}</td>
+        <td class="small">${esc(r.impact)}</td><td>${statusBadge(r.status)}<span class="sub">${esc(r.owner)}</span></td>
+        <td><div class="table-actions">${btn('assess-reg','影响评估',r.id,'soft btn-sm')}${btn('transform-reg','转化任务',r.id,'ghost btn-sm')}</div></td></tr>`))}`;
+  } else if(tab==='体系文件'){
+    body=`<div class="filter-bar"><span class="small muted">文件全生命周期：起草 → 审核 → 批准 → 受控 → 修订 / 归档</span><div style="flex:1"></div>${btn('open-doc-form','AI 起草 SOP','','soft btn-sm')}</div>
+      ${table(['文件编号','文件名称','归口部门','版本','状态','更新日期','负责人','操作'],
+        state.docs.map(d=>`<tr class="clickable" data-act="detail" data-kind="doc" data-id="${d.id}" title="点击查看文件内容"><td class="mono small">${esc(d.id)}</td><td><b>${esc(d.title)}</b></td><td>${esc(d.dept)}</td><td class="mono">${esc(d.version)}</td>
+        <td>${statusBadge(d.status)}</td><td class="small">${esc(d.updated)}</td><td>${esc(d.owner)}</td>
+        <td><div class="table-actions">${btn('view-doc','查看',d.id,'soft btn-sm')}${d.status!=='草稿'?btn('revise-doc','发起修订',d.id,'ghost btn-sm'):''}</div></td></tr>`))}`;
+  } else if(tab==='合规审核'){
+    const done=state.complianceItems.filter(i=>i.checked).length;
+    body=`<div class="grid g32"><div class="card"><div class="card-head"><div><h3>ALCOA+ 记录合规自检</h3><div class="sub">每条记录经得起追溯</div></div><div class="spacer"></div><span class="badge ${done===state.complianceItems.length?'green':'amber'}">${done}/${state.complianceItems.length}</span></div>
+      <div class="progress" style="margin-bottom:12px"><i style="width:${done/state.complianceItems.length*100}%"></i></div>
+      ${state.complianceItems.map(i=>`<label class="check-item ${i.checked?'done':''}" style="margin-bottom:7px"><input type="checkbox" data-act="toggle-check" data-id="${i.id}" ${i.checked?'checked':''}>
+        <span><b>${esc(i.item)}</b><br><span class="tiny muted">${esc(i.detail)}</span></span></label>`).join('')}
+      <div class="row" style="margin-top:12px">${btn('run-compliance','智能审核并生成结论','','soft btn-sm')}</div></div>
+      <div class="card"><div class="card-head"><h3>审核要点提示</h3></div>
+        <p class="small muted">合规审核 Agent 对照 ALCOA+ 九项原则逐条检查记录，自动标记缺失项并给出整改建议。以下为常见高风险点：</p>
+        <div class="todo-item"><span class="dot" style="color:#c0392b"></span><div class="todo-main"><b>同步记录缺失</b><div class="todo-meta">补录记录须注明原因、时间与实际操作人</div></div></div>
+        <div class="todo-item"><span class="dot" style="color:#c0392b"></span><div class="todo-main"><b>电子审计追踪未复核</b><div class="todo-meta">关键数据修改应在批记录审核时逐条复核</div></div></div>
+        <div class="todo-item"><span class="dot" style="color:#b45309"></span><div class="todo-main"><b>原始记录未留存</b><div class="todo-meta">作废草稿不得覆盖原始数据</div></div></div>
+      </div></div>`;
+  } else {
+    const events=[
+      {id:'AUDIT-0921',time:'2026-11-12 09:42',user:'李工',obj:'INSP-26004 / 含量测定',action:'修改结果 93.8%',reason:'原始图谱复核确认',risk:'高'},
+      {id:'AUDIT-0920',time:'2026-11-10 14:15',user:'张工',obj:'SOP-QA-020 / V2.0',action:'批准发布',reason:'年度修订',risk:'低'},
+      {id:'AUDIT-0919',time:'2026-11-08 11:03',user:'王工',obj:'SUP-004 / 绩效评价',action:'评分由 72 改为 64',reason:'补充偏差数据',risk:'中'},
+      {id:'AUDIT-0918',time:'2026-11-05 16:28',user:'陈工',obj:'CHG-2026-032',action:'新增影响评估',reason:'变更流程要求',risk:'低'},
+      {id:'AUDIT-0917',time:'2026-11-02 08:55',user:'系统',obj:'Batch-261101 / 检验数据',action:'结构化录入 10 条',reason:'LIMS 接口同步',risk:'低'}
+    ];
+    body=`<div class="grid g4" style="margin-bottom:14px">
+      <div class="kpi"><div class="k-label">审计追踪覆盖率</div><div class="k-value">100%</div><div class="k-foot">关键系统均已开启</div></div>
+      <div class="kpi"><div class="k-label">本周期数据变更</div><div class="k-value">${events.length}</div><div class="k-foot">全部保留操作人与原因</div></div>
+      <div class="kpi warn"><div class="k-label">待复核变更</div><div class="k-value">${events.filter(e=>e.risk==='高').length}</div><div class="k-foot">需在批审核时确认</div></div>
+      <div class="kpi"><div class="k-label">共享账号</div><div class="k-value">0</div><div class="k-foot">符合 21 CFR Part 11</div></div></div>
+      ${table(['追踪 ID','时间','操作人','对象','操作','原因','风险'],
+        events.map(e=>`<tr><td class="mono small">${e.id}</td><td class="small">${esc(e.time)}</td><td>${esc(e.user)}</td><td class="small">${esc(e.obj)}</td>
+        <td class="small">${esc(e.action)}</td><td class="small muted">${esc(e.reason)}</td><td>${levelBadge(e.risk)}</td></tr>`))}`;
+  }
+  return pageHead('REGULATORY & QMS','法规与体系','法规情报追踪、SOP 全生命周期、ALCOA+ 合规审核与数据完整性自检。')
+    + tabBar('regulatory',['法规情报','体系文件','合规审核','数据完整性'],tab) + body;
+};
+
+/* ---------------- 检验与数据 ---------------- */
+VIEWS.inspection = function(){
+  const tab=currentTab('inspection','检验数据录入');
+  let body='';
+  if(tab==='检验数据录入'){
+    body=`<div class="card"><div class="card-head"><div><h3>检验原始记录录入</h3><div class="sub">结构化录入 + 自动判定：OOS 超标准 / OOT 超趋势</div></div><div class="spacer"></div><span class="tagline">录入差错目标 -80%</span></div>
+      <form data-form="inspection-form"><div class="form-grid">
+        <div class="field"><label>样品编号</label><input name="sample" placeholder="如 Batch-261201" required></div>
+        <div class="field"><label>检验项目</label><input name="item" placeholder="如 含量测定" required></div>
+        <div class="field"><label>标准下限</label><input name="lower" type="number" step="any" required></div>
+        <div class="field"><label>标准上限</label><input name="upper" type="number" step="any" required></div>
+        <div class="field"><label>检验人</label><input name="analyst" value="李工" required></div>
+        <div class="field"><label>实测值（逗号分隔，至少 3 个）</label><input name="values" placeholder="99.2,98.8,100.1" required></div>
+        <div class="field full"><button class="btn" type="submit">提交并智能判定</button></div>
+      </div></form></div>
+      <div class="section-title">近期检验记录</div>
+      ${table(['记录编号','样品 / 项目','标准范围','实测值（n）','均值','判定','日期','操作'],
+        state.inspections.slice().reverse().map(r=>`<tr class="clickable" data-act="detail" data-kind="insp" data-id="${r.id}" title="点击查看记录明细"><td class="mono small">${esc(r.id)}</td>
+        <td><b>${esc(r.sample)}</b><span class="sub">${esc(r.item)}</span></td><td class="small mono">${r.lower} ~ ${r.upper}${esc(r.unit||'')}</td>
+        <td class="small mono">${r.values.length}</td><td class="mono">${round(avg(r.values),2)}</td><td>${statusBadge(r.result)}</td><td class="small">${esc(r.date)}</td>
+        <td>${(r.result==='OOS'||r.result==='OOT')?btn('go-oos','调查路径',r.id,'soft btn-sm'):'—'}</td></tr>`))}`;
+  } else if(tab==='SPC 质量分析'){
+    const items=[...new Set(state.inspections.map(r=>r.item))];
+    const sel=window.__spcItem||items[0];
+    const recs=state.inspections.filter(r=>r.item===sel);
+    const vals=recs.flatMap(r=>r.values);
+    const mean=avg(vals), sd=Math.sqrt(vals.reduce((a,b)=>a+(b-mean)**2,0)/(vals.length-1||1));
+    const specRec=recs[0]||{lower:0,upper:100};
+    const spread=specRec.upper-specRec.lower;
+    const cp=sd?round(spread/(6*sd),2):'—';
+    const cpk=sd?round(Math.min((mean-specRec.lower)/(3*sd),(specRec.upper-mean)/(3*sd)),2):'—';
+    const ooc=vals.filter(v=>Math.abs(v-mean)>3*sd);
+    body=`<div class="filter-bar"><span class="small">分析项目：</span>${smallSelect(items,sel,'filter-spc')}
+      <span class="badge ${ooc.length?'red':'green'}">${ooc.length?ooc.length+' 个超限点':'过程受控'}</span></div>
+      <div class="grid g4" style="margin-bottom:14px">
+        <div class="kpi"><div class="k-label">均值 X̄</div><div class="k-value">${round(mean,2)}</div><div class="k-foot">n = ${vals.length}</div></div>
+        <div class="kpi"><div class="k-label">标准差 σ</div><div class="k-value">${round(sd,3)}</div><div class="k-foot">样本标准差</div></div>
+        <div class="kpi"><div class="k-label">Cp</div><div class="k-value">${cp}</div><div class="k-foot">${cp!=='—'&&cp>=1.33?'过程能力充足':'过程能力需关注'}</div></div>
+        <div class="kpi ${cpk!=='—'&&cpk<1.33?'warn':''}"><div class="k-label">Cpk</div><div class="k-value">${cpk}</div><div class="k-foot">${cpk!=='—'&&cpk<1.33?'建议分析偏移原因':'满足 ≥1.33 要求'}</div></div>
+      </div>
+      <div class="card">${lineChart([
+        {name:'实测值',color:'#0e7490',data:vals},
+        {name:'UCL (+3σ)',color:'#c0392b',data:vals.map(()=>round(mean+3*sd,2))},
+        {name:'CL (均值)',color:'#0d9488',data:vals.map(()=>round(mean,2))},
+        {name:'LCL (-3σ)',color:'#c0392b',data:vals.map(()=>round(mean-3*sd,2))}
+      ],vals.map((_,i)=>String(i+1)),{min:Math.min(...vals,mean-3*sd)-1,max:Math.max(...vals,mean+3*sd)+1,height:250})}
+      <div class="note" style="margin-top:10px">质量分析 Agent 自动绘制 SPC 控制图并识别三点外的失控信号；点击「OOS / OOT 调查」可将异常点转入调查流程。</div></div>`;
+  } else if(tab==='OOS / OOT 调查'){
+    const flagged=state.inspections.filter(r=>r.result==='OOS'||r.result==='OOT');
+    body=`<div class="card tight" style="margin-bottom:14px"><div class="row"><span class="tagline">OOS / OOT Agent</span>
+      <span class="small muted">超标 / 超趋势智能判定 → 调查路径一键生成 → 关联偏差与 CAPA</span></div></div>
+      ${table(['记录编号','样品 / 项目','异常值','标准','判定','日期','操作'],
+        flagged.map(r=>{const bad=r.values.filter(v=>v<r.lower||v>r.upper||Math.abs(v-avg(r.values))/avg(r.values)>0.02);
+        return `<tr class="clickable" data-act="detail" data-kind="insp" data-id="${r.id}" title="点击查看异常明细"><td class="mono small">${esc(r.id)}</td><td><b>${esc(r.sample)}</b><span class="sub">${esc(r.item)}</span></td>
+        <td class="mono" style="color:#c0392b">${bad.join(', ')}</td><td class="small mono">${r.lower} ~ ${r.upper}</td><td>${statusBadge(r.result)}</td><td class="small">${esc(r.date)}</td>
+        <td><div class="table-actions">${btn('go-oos','调查路径',r.id,'soft btn-sm')}${btn('oos-to-dev','创建偏差',r.id,'ghost btn-sm')}</div></td></tr>`;}))}`;
+  } else {
+    body=`<div class="grid g3">${state.stability.map(s=>{
+      const slope=(s.values[s.values.length-1]-s.values[0])/18;
+      const limit=parseFloat(s.spec.replace(/[^\d.]/g,''));
+      const months=slope<0?round((s.values[0]-limit)/(-slope),1):'—';
+      return `<div class="card"><div class="card-head"><div><h3>${esc(s.product)}</h3><div class="sub">${esc(s.batch)} · 规格 ${esc(s.spec)}</div></div><div class="spacer"></div>${statusBadge(s.status)}</div>
+        ${sparkline(s.values,s.status==='关注'?'#b45309':'#0d9488')}
+        <div class="divider"></div>
+        <div class="row small"><span class="muted">18 月实测</span><b>${s.values[s.values.length-1]}%</b><span style="flex:1"></span><span class="muted">趋势斜率</span><b>${round(slope,3)}%/月</b></div>
+        <div class="row small" style="margin-top:6px"><span class="muted">货架期外推</span><b>${months} 个月</b></div>
+        ${s.status==='关注'?`<div class="note" style="margin-top:10px">下降趋势明显，建议增加 24 月考察点并评估包装阻隔性能。</div>`:''}
+      </div>`;}).join('')}</div>
+      <div class="section-title">稳定性考察数据</div>
+      ${table(['编号','产品 / 批次','0月','3月','6月','9月','12月','18月','规格','状态'],
+        state.stability.map(s=>`<tr class="clickable" data-act="detail" data-kind="stb" data-id="${s.id}" title="点击查看稳定性分析"><td class="mono small">${s.id}</td><td><b>${esc(s.product)}</b><span class="sub">${esc(s.batch)}</span></td>
+        ${s.values.map(v=>`<td class="mono small">${v}%</td>`).join('')}<td class="small">${esc(s.spec)}</td><td>${statusBadge(s.status)}</td></tr>`))}`;
+  }
+  return pageHead('INSPECTION & DATA','检验与数据','检验记录自动结构化、SPC 一键分析、OOS/OOT 智能判定与稳定性趋势预警。')
+    + tabBar('inspection',['检验数据录入','SPC 质量分析','OOS / OOT 调查','稳定性研究'],tab) + body;
+};
+
+/* ---------------- 问题与改进 ---------------- */
+VIEWS.improvement = function(){
+  const tab=currentTab('improvement','偏差管理');
+  let body='';
+  if(tab==='偏差管理'){
+    body=`<div class="card"><div class="card-head"><div><h3>新建偏差</h3><div class="sub">智能分类分级：根据描述关键词自动判定等级</div></div></div>
+      <form data-form="deviation-form"><div class="form-grid">
+        <div class="field full"><label>偏差标题</label><input name="title" placeholder="如 灌装线环境监测超限" required></div>
+        <div class="field"><label>来源</label>${smallSelect(['生产现场','QC 实验室','仓储','包装','市场反馈','其他'],'生产现场','','name="source"')}</div>
+        <div class="field"><label>等级</label>${smallSelect([['auto','智能判定'],'次要','主要','重大'],'auto','','name="level"')}</div>
+        <div class="field full"><label>偏差描述</label><textarea name="description" placeholder="描述发生时间、地点、涉及批次与初始处置…" required></textarea></div>
+        <div class="field"><label>责任人</label><input name="owner" value="张工" required></div>
+        <div class="field full"><button class="btn" type="submit">提交偏差并生成调查路径</button></div>
+      </div></form></div>
+      <div class="section-title">偏差台账</div>
+      ${table(['偏差编号','标题','来源','等级','状态','日期 / 责任人','操作'],
+        state.deviations.map(d=>`<tr class="clickable" data-act="detail" data-kind="dev" data-id="${d.id}" title="点击查看详情并可落实"><td class="mono small">${esc(d.id)}</td><td><b>${esc(d.title)}</b><span class="sub">${esc(d.description.slice(0,44))}…</span></td>
+        <td>${esc(d.source)}</td><td>${levelBadge(d.level)}</td><td>${statusBadge(d.status)}</td><td class="small">${esc(d.date)}<span class="sub">${esc(d.owner)}</span></td>
+        <td><div class="table-actions">${btn('dev-investigate','调查路径',d.id,'soft btn-sm')}${d.status!=='已关闭'?btn('dev-to-capa','生成 CAPA',d.id,'ghost btn-sm'):''}${d.status!=='已关闭'?btn('dev-close','关闭',d.id,'ghost btn-sm'):''}</div></td></tr>`))}`;
+  } else if(tab==='CAPA'){
+    body=`<div class="filter-bar"><span class="small muted">纠正措施消除已发生原因，预防措施消除潜在原因；完成后须执行有效性验证。</span><div style="flex:1"></div>${btn('open-capa-form','＋ 新增 CAPA','','soft btn-sm')}</div>
+      ${table(['CAPA 编号','关联偏差','措施','责任人','期限','状态','有效性验证','操作'],
+        state.capas.map(c=>`<tr class="clickable" data-act="detail" data-kind="capa" data-id="${c.id}" title="点击查看详情并可落实"><td class="mono small">${esc(c.id)}</td><td class="mono small">${esc(c.devId)}</td>
+        <td><b>${esc(c.action)}</b></td><td>${esc(c.owner)}</td><td class="small">${esc(c.due)}</td><td>${statusBadge(c.status)}</td>
+        <td class="small muted">${esc(c.effectiveness||'待验证')}</td>
+        <td>${c.status!=='已关闭'?btn('verify-capa','有效性验证',c.id,'soft btn-sm'):'—'}</td></tr>`))}
+      <div class="note blue" style="margin-top:14px">CAPA Agent 根据偏差根因自动推荐措施、责任部门和验证方式，并跟踪逾期任务；有效性验证不通过时自动回退至原因分析。</div>`;
+  } else if(tab==='不合格品'){
+    body=`<div class="section-title">不合格品处置台账</div>
+      ${table(['编号','不合格项','数量','等级','状态','智能处置建议','日期','操作'],
+        state.nonconformities.map(n=>`<tr class="clickable" data-act="detail" data-kind="nc" data-id="${n.id}" title="点击查看处置建议"><td class="mono small">${esc(n.id)}</td><td><b>${esc(n.item)}</b></td><td>${esc(n.qty)}</td><td>${levelBadge(n.level)}</td>
+        <td>${statusBadge(n.status)}</td><td class="small">${esc(n.suggestion)}</td><td class="small">${esc(n.date)}</td>
+        <td>${btn('nc-advice','处置建议',n.id,'soft btn-sm')}</td></tr>`))}`;
+  } else {
+    body=`<div class="section-title">变更控制台账</div>
+      ${table(['变更编号','标题','类型','状态','申请人 / 日期','操作'],
+        state.changes.map(c=>`<tr class="clickable" data-act="detail" data-kind="change" data-id="${c.id}" title="点击查看影响分析"><td class="mono small">${esc(c.id)}</td><td><b>${esc(c.title)}</b><span class="sub">${esc(c.impact.slice(0,50))}…</span></td>
+        <td>${esc(c.type)}</td><td>${statusBadge(c.status)}</td><td>${esc(c.owner)}<span class="sub">${esc(c.date)}</span></td>
+        <td>${btn('change-impact','影响分析',c.id,'soft btn-sm')}</td></tr>`))}
+      <div class="grid g2" style="margin-top:14px">
+        <div class="card"><div class="card-head"><h3>变更影响维度</h3></div>
+          <div class="row"><span class="badge blue">体系文件</span><span class="badge teal">验证状态</span><span class="badge amber">设备 / 系统</span><span class="badge purple">人员培训</span><span class="badge gray">供应商</span></div>
+          <p class="small muted" style="margin-top:12px">变更控制 Agent 自动解析变更内容，输出受影响对象清单、验证要求与任务分解，并跟踪每个任务的完成状态。</p>
+        </div>
+        <div class="card"><div class="card-head"><h3>联动关系</h3></div>
+          <p class="small muted">偏差关闭后可触发 CAPA；CAPA 涉及文件修订时联动体系文件 Agent；重大变更触发内审计划更新。所有关联记录保留双向追溯链。</p>
+          <div class="tagline" style="margin-top:10px">全过程可追溯</div>
+        </div>
+      </div>`;
+  }
+  return pageHead('ISSUE & IMPROVEMENT','问题与改进','偏差、CAPA、不合格品与变更四大智能体协同，把每一次偏差变成改进的开始。')
+    + tabBar('improvement',['偏差管理','CAPA','不合格品','变更控制'],tab) + body;
+};
+
+/* ---------------- 供应与市场 ---------------- */
+VIEWS.supply = function(){
+  const tab=currentTab('supply','供应商质量');
+  let body='';
+  if(tab==='供应商质量'){
+    body=`<div class="filter-bar">${smallSelect([['','全部风险等级'],'低','中','高'],window.__supRisk||'','filter-sup-risk')}
+      <span class="small muted">评分维度：质量 40% · 交付 30% · 响应 30%</span><div style="flex:1"></div>${btn('open-supplier-form','＋ 新增供应商','','soft btn-sm')}</div>
+      ${table(['供应商','类别','质量','交付','响应','综合得分','风险','上次审计','操作'],
+        state.suppliers.filter(s=>!window.__supRisk||s.risk===window.__supRisk).map(s=>{
+          const score=Math.round(s.quality*.4+s.delivery*.3+s.response*.3);
+          return `<tr class="clickable" data-act="detail" data-kind="sup" data-id="${s.id}" title="点击查看详情并可落实"><td><b>${esc(s.name)}</b><span class="sub mono">${s.id}</span></td><td>${esc(s.category)}</td>
+          <td>${s.quality}</td><td>${s.delivery}</td><td>${s.response}</td>
+          <td><div class="row" style="gap:7px"><b>${score}</b><div class="progress" style="width:64px"><i style="width:${score}%"></i></div></div></td>
+          <td>${levelBadge(s.risk)}</td><td class="small">${esc(s.auditDate)}</td>
+          <td>${btn('audit-plan','生成审计计划',s.id,'soft btn-sm')}</td></tr>`;}))}`;
+  } else if(tab==='投诉管理'){
+    body=`<div class="section-title">投诉台账</div>
+      ${table(['投诉编号','产品 / 客户','分类','等级','状态','日期 / 负责人','备注','操作'],
+        state.complaints.map(c=>`<tr class="clickable" data-act="detail" data-kind="cmp" data-id="${c.id}" title="点击查看详情并可落实"><td class="mono small">${esc(c.id)}</td><td><b>${esc(c.product)}</b><span class="sub">${esc(c.customer)}</span></td>
+        <td>${esc(c.category)}</td><td>${levelBadge(c.level)}</td><td>${statusBadge(c.status)}</td><td class="small">${esc(c.date)}<span class="sub">${esc(c.owner)}</span></td>
+        <td class="small muted">${esc(c.note)}</td>
+        <td><div class="table-actions">${c.status==='待派单'?btn('dispatch-complaint','派发工单',c.id,'soft btn-sm'):''}${c.level!=='高'?btn('escalate-complaint','风险升级',c.id,'ghost btn-sm'):''}</div></td></tr>`))}
+      <div class="note blue" style="margin-top:14px">投诉管理 Agent 自动分类分级，命中疗效质疑、严重不良反应等关键词时触发风险升级，并生成预警工单派发至责任部门。</div>`;
+  } else if(tab==='警戒监测'){
+    body=`<div class="section-title">警戒信号监测</div>
+      ${table(['信号编号','来源','信号描述','发现日期','评价结论','状态','操作'],
+        state.signals.map(s=>`<tr class="clickable" data-act="detail" data-kind="sig" data-id="${s.id}" title="点击查看详情并可落实"><td class="mono small">${esc(s.id)}</td><td>${esc(s.source)}</td><td><b>${esc(s.description)}</b></td>
+        <td class="small">${esc(s.date)}</td><td class="small">${esc(s.assessment)}</td><td>${statusBadge(s.status)}</td>
+        <td><div class="table-actions">${btn('signal-report','生成个例报告',s.id,'soft btn-sm')}${s.status==='待评价'?btn('assess-signal','完成评价',s.id,'ghost btn-sm'):''}</div></td></tr>`))}`;
+  } else {
+    body=`<div class="section-title">不良事件报告</div>
+      ${table(['报告编号','病例号','产品','事件','完整性','一致性','状态','日期','操作'],
+        state.adverseEvents.map(a=>`<tr class="clickable" data-act="detail" data-kind="ae" data-id="${a.id}" title="点击查看详情并可落实"><td class="mono small">${esc(a.id)}</td><td class="mono small">${esc(a.case)}</td><td>${esc(a.product)}</td><td>${esc(a.event)}</td>
+        <td>${statusBadge(a.completeness)}</td><td>${statusBadge(a.consistency)}</td><td>${statusBadge(a.status)}</td><td class="small">${esc(a.date)}</td>
+        <td>${btn('check-ae','报告校验',a.id,'soft btn-sm')}</td></tr>`))}
+      <div class="note" style="margin-top:14px">不良事件 Agent 校验报告要素完整性与字段一致性（产品 / 批号 / 事件时间 / 报告人 / 关联性评价），缺项时自动提示补充并阻断上报。</div>`;
+  }
+  return pageHead('SUPPLY & MARKET','供应与市场','把质量视线延伸到供应链与市场端，实现智能跟踪与风险提前预警。')
+    + tabBar('supply',['供应商质量','投诉管理','警戒监测','不良事件'],tab) + body;
+};
+
+/* ---------------- 审计与知识 ---------------- */
+VIEWS.audit = function(){
+  const tab=currentTab('audit','内审管理');
+  let body='';
+  if(tab==='内审管理'){
+    body=`<div class="filter-bar"><span class="small muted">内审 Agent：审计计划与检查表自动生成，发现与整改闭环跟踪</span><div style="flex:1"></div>${btn('open-audit-form','＋ 新建内审','','soft btn-sm')}</div>
+      ${table(['内审编号','名称','范围','日期','发现项 / 已关闭','状态','操作'],
+        state.audits.map(a=>`<tr class="clickable" data-act="detail" data-kind="aud" data-id="${a.id}" title="点击生成检查表"><td class="mono small">${esc(a.id)}</td><td><b>${esc(a.title)}</b></td><td class="small">${esc(a.scope)}</td>
+        <td class="small">${esc(a.date)}</td><td>${a.findings} / ${a.closed}<div class="progress" style="width:90px;margin-top:4px"><i style="width:${a.closed/a.findings*100}%"></i></div></td>
+        <td>${statusBadge(a.status)}</td><td>${btn('audit-checklist','生成检查表',a.id,'soft btn-sm')}</td></tr>`))}
+      <div class="section-title">检查表模板（ISO 13485 / GMP / 21 CFR Part 11）</div>
+      ${table(['条款','检查项','结果'],state.auditChecklist.map(c=>`<tr><td class="mono small">${esc(c.clause)}</td><td>${esc(c.item)}</td><td>${statusBadge(c.result)}</td></tr>`))}`;
+  } else if(tab==='培训管理'){
+    body=`<div class="filter-bar"><span class="small muted">培训 Agent：按岗位识别需求、生成课件与题库、自动更新培训档案</span><div style="flex:1"></div>${btn('open-training-form','＋ 新增培训','','soft btn-sm')}</div>
+      ${table(['编号','岗位','课程','学时','状态','截止日期','成绩','操作'],
+        state.trainings.map(t=>`<tr class="clickable" data-act="detail" data-kind="trn" data-id="${t.id}" title="点击查看详情并可落实"><td class="mono small">${esc(t.id)}</td><td>${esc(t.role)}</td><td><b>${esc(t.course)}</b></td><td>${t.hours}h</td>
+        <td>${statusBadge(t.status)}</td><td class="small">${esc(t.due)}</td><td>${t.score?t.score+' 分':'—'}</td>
+        <td><div class="table-actions">${btn('gen-course','生成课件',t.id,'soft btn-sm')}${btn('gen-quiz','生成题库',t.id,'ghost btn-sm')}</div></td></tr>`))}`;
+  } else if(tab==='智能问答'){
+    body=`<div class="grid g32">
+      <div class="card"><div class="card-head"><h3>智能问答 Agent</h3><div class="spacer"></div><span class="tagline">秒级响应 · 有据可依</span></div>
+        <div class="chat-window" id="chatWindow">${state.chat.length?state.chat.map(m=>chatHtml(m)).join(''):chatHtml({role:'bot',text:'您好，我是质量体系智能问答助手。可询问 SOP 要求、偏差分级、OOS 调查、数据完整性、供应商审计等问题。',cite:'知识库：6 份 SOP / 指南 / 法规'})}</div>
+        <form class="chat-input" data-form="chat-form"><input name="q" id="chatInput" placeholder="输入问题，例如：OOS 结果如何调查？" autocomplete="off" required><button class="btn" type="submit">发送</button></form>
+        <div class="row" style="margin-top:10px"><span class="tiny muted">试试：</span>
+          ${['OOS 结果如何调查？','偏差怎么分级？','ALCOA+ 有哪些要求？','供应商审计周期是多久？'].map(q=>`<button class="btn ghost btn-sm" data-act="quick-q" data-q="${esc(q)}">${esc(q)}</button>`).join('')}</div>
+      </div>
+      <div class="card"><div class="card-head"><h3>知识库覆盖</h3></div>
+        ${state.kb.map(k=>`<div class="todo-item"><span class="badge ${k.type==='SOP'?'blue':k.type==='法规'?'amber':'teal'}">${esc(k.type)}</span>
+          <div class="todo-main"><b>${esc(k.title)}</b><div class="todo-meta">${esc(k.tags.slice(0,4).join(' · '))}</div></div></div>`).join('')}
+        <div class="note blue" style="margin-top:12px">当前演示版采用本地关键词检索。生产环境可接入企业知识库与大模型 RAG，保留引用来源与权限过滤。</div>
+      </div></div>`;
+  } else {
+    body=`<div class="row" style="margin-bottom:14px">${btn('gen-report-week','生成质量周报','','soft')}${btn('gen-report-month','生成质量月报','','')}
+      <span class="small muted">质量报告 Agent 自动汇总偏差、CAPA、检验、投诉与供应商数据，输出多维度对比与亮点提炼。</span></div>
+      <div class="grid g3">
+        <div class="kpi"><div class="k-label">本期偏差</div><div class="k-value">${state.deviations.filter(d=>d.date.slice(0,7)==='2026-11').length}</div><div class="k-foot">11 月新增，较上月 <b>↓ 33%</b></div></div>
+        <div class="kpi"><div class="k-label">CAPA 按期完成率</div><div class="k-value">${state.trends[state.trends.length-1].capaOnTime}%</div><div class="k-foot">目标 ≥ 90%</div></div>
+        <div class="kpi"><div class="k-label">客户投诉</div><div class="k-value">${state.trends[state.trends.length-1].complaints}</div><div class="k-foot">较上月 <b>↓ 25%</b></div></div>
+      </div>
+      <div class="section-title">报告产出效率</div>
+      <div class="card">${lineChart([{name:'报告产出效率达成（%）',color:'#0d9488',data:[18,22,30,35,41,47]}],['1月','2月','3月','4月','5月','6月'],{height:190})}
+      <p class="small muted">规划目标：报告产出时间降低 <b>-60%</b>；当前演示进度 ${state.efficiencyTargets[2].current}%。</p></div>`;
+  }
+  return pageHead('AUDIT & KNOWLEDGE','审计与知识','内审检查表、岗位培训、体系文件智能问答与质量报告自动生成。')
+    + tabBar('audit',['内审管理','培训管理','智能问答','质量报告'],tab) + body;
+};
+function chatHtml(m){
+  return `<div class="msg ${m.role}">${esc(m.text)}${m.cite?`<div class="cite">引用：${esc(m.cite)}</div>`:''}</div>`;
+}
+
+/* ---------------- 质量决策 ---------------- */
+VIEWS.decision = function(){
+  const t=state.trends[state.trends.length-1];
+  const highRisk=state.suppliers.filter(s=>s.risk==='高').length;
+  const openDev=state.deviations.filter(d=>d.status!=='已关闭').length;
+  const score=Math.max(0,Math.min(100,Math.round(t.capaOnTime*.5 + (100-openDev*5)*.2 + (100-highRisk*12)*.2 + (100-3)*.1)));
+  const insights=[
+    {lv:'red',t:'灌装线 A 级区环境偏差尚未关闭',d:'关联 CAPA-2026-018 执行中，建议优先完成人员再培训与监测频次修订后再评估放行。'},
+    {lv:'amber',t:'供应商新源生物质量评分低于阈值',d:'综合评分 64 分，建议触发风险升级、限定采购批次并安排专项现场审计。'},
+    {lv:'amber',t:'产品 B 有关物质存在缓慢上升趋势',d:'稳定性数据斜率 -0.44%/18月，建议增加 24 月考察点并复核包装阻隔性能。'},
+    {lv:'green',t:'CAPA 按期完成率持续改善',d:'由 1 月 82% 提升至 12 月 96%，可将跨部门跟踪机制固化为标准流程。'}
+  ];
+  return pageHead('QUALITY INTELLIGENCE','质量决策 · 智能质量大脑','跨域指标汇聚、风险研判与资源优先级建议——从被动响应走向主动预防。',btn('open-report','生成质量月报','','soft'))
+  + `<div class="grid g23">
+      <div class="card"><div class="card-head"><div><h3>综合质量指数</h3><div class="sub">CAPA 按时率 50% · 在办偏差 20% · 供应商风险 20% · 投诉 10%</div></div></div>
+        ${donutChart([{label:'健康',value:score,color:'#0d9488'},{label:'待改进',value:100-score,color:'#f0d9a8'}],String(score))}
+        <div class="note blue" style="margin-top:12px">${score>=85?'整体质量体系运行平稳，建议聚焦高风险供应商与在办重大偏差的闭环。':'存在需优先处置的质量风险，建议按下方洞察顺序推进。'}</div>
+      </div>
+      <div class="card"><div class="card-head"><h3>智能洞察与行动建议</h3><div class="spacer"></div><span class="tagline">规则研判演示</span></div>
+        ${insights.map(i=>`<div class="todo-item"><span class="dot" style="color:${i.lv==='red'?'#c0392b':i.lv==='amber'?'#b45309':'#1e7d53'};margin-top:6px"></span>
+          <div class="todo-main"><b>${esc(i.t)}</b><div class="todo-meta">${esc(i.d)}</div></div></div>`).join('')}
+      </div></div>
+    <div class="section-title">核心指标趋势</div>
+    <div class="grid g2">
+      <div class="card"><div class="card-head"><h3>偏差与 OOS 趋势</h3></div>
+        ${lineChart([{name:'偏差数',color:'#0e7490',data:state.trends.map(x=>x.deviations)},{name:'OOS 数',color:'#c0392b',data:state.trends.map(x=>x.oos)}],state.trends.map(x=>x.month),{height:210})}</div>
+      <div class="card"><div class="card-head"><h3>CAPA 按期完成率</h3></div>
+        ${lineChart([{name:'按期完成率 %',color:'#0d9488',data:state.trends.map(x=>x.capaOnTime)}],state.trends.map(x=>x.month),{height:210,min:70,max:100})}</div>
+    </div>
+    <div class="grid g2" style="margin-top:14px">
+      <div class="card"><div class="card-head"><h3>供应商风险分布</h3></div>
+        ${donutChart(['低','中','高'].map((lv,i)=>({label:lv+'风险',value:state.suppliers.filter(s=>s.risk===lv).length,color:['#1e7d53','#b45309','#c0392b'][i]})),String(state.suppliers.length))}</div>
+      <div class="card"><div class="card-head"><h3>效率目标追踪</h3></div>
+        ${state.efficiencyTargets.map(x=>`<div style="margin-bottom:12px"><div class="row small"><b>${esc(x.name)}</b><span style="flex:1"></span><span class="muted">目标 ${esc(x.value)}</span><b style="color:#0d9488">当前 ${x.current}%</b></div>
+        <div class="progress"><i style="width:${x.current}%"></i></div></div>`).join('')}
+      </div></div>`;
+};
+
+
+/* ---------------- Agent 中心（含能力地图） ---------------- */
+VIEWS.agents = function(){
+  const runs=state.agentRuns||{};
+  const total=Object.values(runs).reduce((a,b)=>a+b,0);
+  const registered=Object.keys(AGENTS).length;
+  const values=[
+    {n:'01',t:'合规更精准',d:'法规变更自动评估影响，每条记录经得起追溯',c:'#0e7490'},
+    {n:'02',t:'效率更倍增',d:'减少重复录入与文书工作，把时间留给判断',c:'#0d9488'},
+    {n:'03',t:'决策更前瞻',d:'跨域风险汇聚与趋势研判，从被动响应走向主动预防',c:'#b45309'}
+  ];
+  return pageHead('AGENT CENTER · CAPABILITY MAP','Agent 中心','质量全流程六大领域智能体地图与运行入口：选择 Agent → 输入业务信息 → 智能体运行并给出结论 → 一键采纳入库，形成可追溯的业务记录。')
+  + `<div class="grid g4">
+      <div class="kpi"><div class="k-label">已集成 Agent</div><div class="k-value">${registered}</div><div class="k-foot">覆盖六大领域全流程</div></div>
+      <div class="kpi"><div class="k-label">覆盖业务领域</div><div class="k-value">${CLUSTERS.length}</div><div class="k-foot">法规 · 检验 · 改进 · 供应 · 审计 · 决策</div></div>
+      <div class="kpi"><div class="k-label">累计运行次数</div><div class="k-value">${total}</div><div class="k-foot">含本次会话内的运行</div></div>
+      <div class="kpi"><div class="k-label">可采纳动作</div><div class="k-value">${Object.keys(AGENTS).filter(k=>AGENTS[k].adopt).length}</div><div class="k-foot">运行结果可直接入库</div></div>
+    </div>`
+  + `<div class="section-title">能力地图 · 六大领域</div>
+     <div class="grid g3">${CLUSTERS.map(c=>`<div class="card cluster" style="--cluster-color:${c.color};--cluster-soft:${c.soft}">
+      <div class="cluster-head"><div class="cluster-no">${c.no}</div><div><h3>${esc(c.name)}</h3><div class="cluster-sub">${esc(c.sub)}</div></div><div class="spacer"></div>
+      <button class="btn ghost btn-sm" data-act="navigate" data-route="${c.route}">业务模块</button></div>
+      ${c.agents.map(a=>`<button class="agent-chip" data-act="run-agent" data-agent-id="${esc(a.id)}" data-agent="${esc(a.name)}">
+        <span class="mini-dot"></span><span><b>${esc(a.name)}</b><small>${esc(a.desc)}</small></span><span class="arrow">›</span></button>`).join('')}
+    </div>`).join('')}</div>`
+  + `<div class="section-title">运行入口 · 按领域</div>`
+  + CLUSTERS.map(c=>{
+      const items=c.agents.map(a=>{
+        const def=AGENTS[a.id];
+        const n=runs[a.id]||0;
+        const action=def
+          ? `<span class="badge gray">运行 ${n} 次</span>${btn('run-agent','运行',a.id,'soft btn-sm')}`
+          : `<span class="badge teal">页面入口</span>${btn('navigate','打开',a.id==='dashboard'?'decision':c.route,'ghost btn-sm')}`;
+        return `<div class="todo-item"><span class="mini-dot" style="margin-top:8px;background:${c.color};display:inline-block;width:6px;height:6px;border-radius:50%"></span>
+          <div class="todo-main"><b>${esc(a.name)}</b><div class="todo-meta">${esc(a.desc)}</div></div><div class="row" style="gap:8px">${action}</div></div>`;
+      }).join('');
+      return `<div class="card tight cluster" style="--cluster-color:${c.color};--cluster-soft:${c.soft};margin-bottom:12px">${items}</div>`;
+    }).join('')
+  + `<div class="card" style="margin-top:4px"><div class="card-head"><div><h3>多智能体协同演示</h3><div class="sub">输入一个质量事件，六大领域 Agent 按流程接力处理</div></div></div>
+      <div class="inline-form"><input id="pipelineInput" style="flex:1;min-width:240px;border:1px solid var(--line-strong);border-radius:7px;padding:8px 10px;font-size:12.5px" placeholder="例如：灌装线无菌检查取样环境报警，A 级区粒子超标">
+      <button class="btn" data-act="run-pipeline">启动协同流水线</button></div></div>`
+  + `<div class="section-title">转型价值与落地节奏</div>
+     <div class="grid g3">${values.map(v=>`<div class="card" style="border-top:3px solid ${v.c}"><div class="eyebrow" style="color:${v.c}">${v.n}</div><h3 style="margin:4px 0 8px;font-size:16px">${esc(v.t)}</h3><p class="small muted" style="margin:0">${esc(v.d)}</p></div>`).join('')}</div>
+     <div class="note blue" style="margin-top:16px">落地顺序建议：2026 H2 先落地法规情报 / 检验数据 / 质量报告；2027 覆盖偏差、CAPA、供应商、培训；2028 打通质量与业务系统，形成智能质量大脑。效率目标：文件编制 -50% · 录入差错 -80% · 报告产出 -60% · 审计准备 -40%。</div>`
+  + `<div class="note" style="margin-top:12px">运行说明：Agent 的「运行」会弹出业务输入表单，运行结果可一键采纳为正式记录（偏差、CAPA、法规任务、培训任务等），全部写入对应业务模块并保持双向追溯。当前智能体为本地规则引擎演示，生产环境可无缝替换为大模型 / RAG 后端。</div>`;
+};
+
+  </script>
+  <script>
+/* 交互与规则引擎：所有按钮、表单与智能体演示逻辑 */
+function showFormModal(title, fields, submitAct, submitLabel='保存', extraAttr=''){
+  const body=`<form data-form="${submitAct}" ${extraAttr}><div class="form-grid">${fields.map(f=>{
+    const full=f.full?'full':'';
+    let input='';
+    if(f.type==='select') input=smallSelect(f.options,f.value||'', '', `name="${f.name}"`);
+    else if(f.type==='textarea') input=`<textarea name="${f.name}" ${f.required?'required':''} placeholder="${esc(f.placeholder||'')}">${esc(f.value||'')}</textarea>`;
+    else input=`<input name="${f.name}" type="${f.type||'text'}" value="${esc(f.value||'')}" ${f.required?'required':''} placeholder="${esc(f.placeholder||'')}" ${f.step?`step="${f.step}"`:''}>`;
+    return `<div class="field ${full}"><label>${esc(f.label)}</label>${input}</div>`;
+  }).join('')}</div><div class="row" style="margin-top:16px;justify-content:flex-end">
+    <button type="button" class="btn ghost" data-act="close-modal">取消</button>
+    <button type="submit" class="btn">${esc(submitLabel)}</button></div></form>`;
+  openModal(title, body);
+}
+function runAgent(agentId, data){
+  const def=AGENTS[agentId];
+  if(!def){
+    const c=CLUSTERS.find(x=>x.agents.some(a=>a.id===agentId));
+    if(c) navigate(c.route);
+    return;
+  }
+  if(def.jump){ navigate(def.jump.route, def.jump.tab); toast('已打开「'+def.name+'」工作界面','success'); return; }
+  if(!data){
+    if(!def.fields.length){ runAgent(agentId, {}); return; }
+    showFormModal(def.name+' · 运行', def.fields, 'agent-run', '运行 Agent', `data-agent="${esc(agentId)}"`);
+    return;
+  }
+  const extra=def.runExtra?def.runExtra(data):{};
+  state.agentRuns[agentId]=(state.agentRuns[agentId]||0)+1;
+  saveState(); render();
+  const r=def.run(data);
+  window.__lastAgent={id:agentId,data,extra};
+  openModal(def.name+' · 运行结果', r.html,
+    `<button class="btn ghost" data-act="close-modal">关闭</button>
+     <button class="btn ghost" data-act="run-agent" data-agent-id="${esc(agentId)}">重新运行</button>
+     ${r.adopt?`<button class="btn" data-act="adopt-agent">${esc(r.adopt.label)}</button>`:''}`);
+  toast(def.name+' 运行完成','success');
+}
+function smartLevel(desc){
+  if(/无菌|放行|召回|死亡|严重伤害|交叉污染|A级/.test(desc)) return '重大';
+  if(/OOS|超标|标签|偏差|温度|混淆|污染/.test(desc)) return '主要';
+  return '次要';
+}
+function investigationPath(kind, subject){
+  const common=[
+    `① 即时处置：确认 ${subject} 的当前状态，隔离受影响物料/批次并通知 QA`,
+    '② 事实收集：调取原始记录、设备日志、环境监测数据与人员访谈'
+  ];
+  if(kind==='oos') return common.concat([
+    '③ 实验室初步调查：仪器状态、试剂批号、方法执行、计算过程、样品制备',
+    '④ 根因分析：5Why / 鱼骨图定位根本原因，区分实验室原因与过程原因',
+    '⑤ 影响评估与结论：评估已放行批次与在制品，形成调查结论并关联 CAPA'
+  ]);
+  return common.concat([
+    '③ 根因分析：按 5Why 逐层追问，区分直接原因、系统原因与管理原因',
+    '④ 影响评估：评估对产品质量、已放行批次、体系文件与合规的影响范围',
+    '⑤ 措施与闭环：制定纠正预防措施、明确责任人与期限，验证有效性后关闭'
+  ]);
+}
+function kbAnswer(q){
+  const query=String(q||'').toLowerCase();
+  let best=null, score=0;
+  state.kb.forEach(k=>{
+    let s=0;
+    k.tags.forEach(t=>{ if(query.includes(t.toLowerCase())) s+=3; });
+    if(query.includes(k.title.toLowerCase().slice(0,8))) s+=4;
+    k.title.replace(/[《》、\s]/g,'').split('').forEach(ch=>{ if(ch.length&&query.includes(ch)) s+=.12; });
+    if(s>score){ score=s; best=k; }
+  });
+  if(!best||score<2.5) return {text:'未在当前知识库中检索到直接匹配内容。建议补充更具体的关键词（如 SOP 编号、OOS、偏差、ALCOA+），或由管理员扩充知识库后重试。',cite:'本地知识库检索'};
+  const text=best.content.length>230?best.content.slice(0,230)+'…':best.content;
+  return {text:`根据《${best.title}》：${text}`,cite:`${best.type} · ${best.title}`};
+}
+function reportText(period){
+  const dev=state.deviations.length, open=state.deviations.filter(d=>d.status!=='已关闭').length;
+  const capaDone=state.capas.filter(c=>c.status==='已关闭').length;
+  const oos=state.inspections.filter(r=>r.result==='OOS').length;
+  const high=state.suppliers.filter(s=>s.risk==='高').length;
+  const last=state.trends[state.trends.length-1];
+  return `${period}质量报告（自动生成草稿）\n\n一、总体概况\n本${period.includes('月')?'月':'周'}质量体系总体运行平稳。累计登记偏差 ${dev} 项，其中在办 ${open} 项；CAPA 已关闭 ${capaDone} 项；CAPA 按期完成率 ${last.capaOnTime}%。\n\n二、检验与数据\n共完成检验记录 ${state.inspections.length} 批次，发现 OOS ${oos} 项、OOT ${state.inspections.filter(r=>r.result==='OOT').length} 项，均已进入调查路径。SPC 分析显示主要监测项目过程能力满足要求。\n\n三、供应与市场\n纳入监控供应商 ${state.suppliers.length} 家，高风险 ${high} 家；投诉 ${state.complaints.length} 起，其中 1 起已升级调查。\n\n四、改进与亮点\n偏差数量由 1 月 12 项下降至 12 月 4 项；CAPA 按期完成率由 82% 提升至 96%。\n\n五、下阶段重点\n1. 完成 A 级区环境偏差关联 CAPA 的有效性验证；\n2. 对高风险供应商开展专项现场审计；\n3. 推进检验数据结构化录入以降低差错率。\n\n（本报告由质量报告 Agent 自动汇总，关键结论须经 QA 负责人复核后发布。）`;
+}
+
+/* 列表项点击详情：查看完整内容并可落实 */
+function openDetail(kind, id){
+  if(kind==='doc') return ACTIONS['view-doc']({dataset:{id}});
+  if(kind==='nc') return ACTIONS['nc-advice']({dataset:{id}});
+  if(kind==='change') return ACTIONS['change-impact']({dataset:{id}});
+  if(kind==='aud') return ACTIONS['audit-checklist']({dataset:{id}});
+  const close=`<button class="btn ghost" data-act="close-modal">关闭</button>`;
+  let title='', body='', footer=close;
+  if(kind==='reg'){
+    const r=state.regulations.find(x=>x.id===id); if(!r) return;
+    title=r.id+' · 法规详情';
+    body=`<div class="row"><b>${esc(r.title)}</b>${levelBadge(r.level)}${statusBadge(r.status)}</div><div class="divider"></div>`
+      +kvRow('来源',r.source)+kvRow('发布日期',r.date)+kvRow('负责人',r.owner)+kvRow('评估截止',r.due)
+      +`<div class="section-title">影响评估</div><p class="small muted">${esc(r.impact)}</p>`;
+    footer=close+`<button class="btn soft" data-act="assess-reg" data-id="${id}">影响评估</button><button class="btn" data-act="transform-reg" data-id="${id}">转化任务</button>`;
+  } else if(kind==='insp'){
+    const r=state.inspections.find(x=>x.id===id); if(!r) return;
+    const mean=avg(r.values);
+    title=r.id+' · 检验记录详情';
+    body=`<div class="row"><b>${esc(r.sample)} · ${esc(r.item)}</b>${statusBadge(r.result)}<span class="badge gray">n=${r.values.length}</span></div><div class="divider"></div>`
+      +kvRow('标准范围',`${r.lower} ~ ${r.upper}${r.unit||''}`)+kvRow('检验人',r.analyst)+kvRow('日期',r.date)+kvRow('均值',String(round(mean,2)))
+      +`<div class="section-title">实测值明细</div><table><thead><tr><th>#</th><th>实测值</th><th>判定</th></tr></thead><tbody>${
+        r.values.map((v,i)=>`<tr><td>${i+1}</td><td class="mono">${v}</td><td>${(v<r.lower||v>r.upper)?'<span class="badge red">超标准</span>':Math.abs(v-mean)/mean>0.02?'<span class="badge amber">超趋势</span>':'<span class="badge green">正常</span>'}</td></tr>`).join('')}</tbody></table>`;
+    if(r.result==='OOS'||r.result==='OOT') footer=close+`<button class="btn soft" data-act="go-oos" data-id="${id}">调查路径</button><button class="btn" data-act="oos-to-dev" data-id="${id}">创建偏差单</button>`;
+  } else if(kind==='stb'){
+    const s=state.stability.find(x=>x.id===id); if(!s) return;
+    const slope=(s.values[s.values.length-1]-s.values[0])/18;
+    title=s.id+' · 稳定性详情';
+    body=`<div class="row"><b>${esc(s.product)}</b>${statusBadge(s.status)}<span class="badge gray">${esc(s.batch)}</span></div><div class="divider"></div>`
+      +kvRow('规格',s.spec)+kvRow('下降斜率',round(slope,3)+'% / 月')+kvRow('考察点',s.points.join(' / '))
+      +`<div class="section-title">实测数据</div><p class="small mono">${s.values.map(v=>v+'%').join(' → ')}</p>`
+      +(s.status==='关注'?'<div class="note" style="margin-top:12px">下降趋势明显，建议增加 24 月考察点并评估包装阻隔性能。</div>':'');
+    footer=close+`<button class="btn" data-act="run-agent" data-agent-id="stability">运行稳定性 Agent</button>`;
+  } else if(kind==='dev'){
+    const d=state.deviations.find(x=>x.id===id); if(!d) return;
+    const related=state.capas.filter(c=>c.devId===d.id);
+    title=d.id+' · 偏差详情';
+    body=`<div class="row"><b>${esc(d.title)}</b>${levelBadge(d.level)}${statusBadge(d.status)}</div><div class="divider"></div>`
+      +kvRow('来源',d.source)+kvRow('责任人',d.owner)+kvRow('发生日期',d.date)
+      +`<div class="section-title">偏差描述</div><p class="small muted">${esc(d.description)}</p>`
+      +(related.length?`<div class="section-title">关联 CAPA</div>${related.map(c=>`<div class="check-item" style="margin-bottom:6px"><span class="mono tiny">${esc(c.id)}</span><span>${esc(c.action)}</span>${statusBadge(c.status)}</div>`).join('')}`:'')
+      +`<div class="note blue" style="margin-top:12px">落实路径：完成调查 → 生成 CAPA → 有效性验证后关闭偏差。</div>`;
+    footer=close+`<button class="btn soft" data-act="dev-investigate" data-id="${id}">调查路径</button>`
+      +(d.status!=='已关闭'?`<button class="btn ghost" data-act="dev-to-capa" data-id="${id}">生成 CAPA</button><button class="btn" data-act="dev-close" data-id="${id}">关闭偏差</button>`:'');
+  } else if(kind==='capa'){
+    const c=state.capas.find(x=>x.id===id); if(!c) return;
+    title=c.id+' · CAPA 详情';
+    body=`<div class="row"><b>CAPA</b>${statusBadge(c.status)}<span class="badge blue">关联 ${esc(c.devId)}</span></div><div class="divider"></div>`
+      +kvRow('责任人',c.owner)+kvRow('完成期限',c.due)
+      +`<div class="section-title">措施内容</div><p class="small muted">${esc(c.action)}</p>`
+      +`<div class="section-title">有效性验证</div><p class="small muted">${esc(c.effectiveness||'待验证：完成后 1-3 个月内以趋势对比、抽样检查与审计确认方式验证。')}</p>`;
+    footer=close+(c.status!=='已关闭'?`<button class="btn" data-act="verify-capa" data-id="${id}">执行有效性验证</button>`:'');
+  } else if(kind==='sup'){
+    const s=state.suppliers.find(x=>x.id===id); if(!s) return;
+    const score=Math.round(s.quality*.4+s.delivery*.3+s.response*.3);
+    title=s.name+' · 供应商详情';
+    body=`<div class="row"><b>${esc(s.name)}</b>${levelBadge(s.risk)}<span class="badge teal">综合 ${score} 分</span></div><div class="divider"></div>`
+      +kvRow('类别',s.category)+kvRow('质量得分（40%）',String(s.quality))+kvRow('交付得分（30%）',String(s.delivery))+kvRow('响应得分（30%）',String(s.response))+kvRow('上次审计',s.auditDate)
+      +(s.risk!=='低'?'<div class="note" style="margin-top:12px">风险供应商：建议限定采购批次并尽快安排现场审计。</div>':'');
+    footer=close+`<button class="btn" data-act="audit-plan" data-id="${id}">生成审计计划</button>`;
+  } else if(kind==='cmp'){
+    const c=state.complaints.find(x=>x.id===id); if(!c) return;
+    title=c.id+' · 投诉详情';
+    body=`<div class="row"><b>${esc(c.product)}</b>${levelBadge(c.level)}${statusBadge(c.status)}</div><div class="divider"></div>`
+      +kvRow('客户 / 区域',c.customer)+kvRow('分类',c.category)+kvRow('日期',c.date)+kvRow('负责人',c.owner)
+      +`<div class="section-title">投诉描述</div><p class="small muted">${esc(c.note)}</p>`;
+    footer=close+(c.status==='待派单'?`<button class="btn soft" data-act="dispatch-complaint" data-id="${id}">派发工单</button>`:'')
+      +(c.level!=='高'?`<button class="btn ghost" data-act="escalate-complaint" data-id="${id}">风险升级</button>`:'');
+  } else if(kind==='sig'){
+    const s=state.signals.find(x=>x.id===id); if(!s) return;
+    title=s.id+' · 信号详情';
+    body=`<div class="row"><b>${esc(s.description)}</b>${statusBadge(s.status)}</div><div class="divider"></div>`
+      +kvRow('来源',s.source)+kvRow('发现日期',s.date)+kvRow('评价结论',s.assessment);
+    footer=close+`<button class="btn soft" data-act="signal-report" data-id="${id}">生成个例报告</button>`
+      +(s.status==='待评价'?`<button class="btn" data-act="assess-signal" data-id="${id}">完成评价</button>`:'');
+  } else if(kind==='ae'){
+    const a=state.adverseEvents.find(x=>x.id===id); if(!a) return;
+    title=a.id+' · 不良事件详情';
+    body=`<div class="row"><b>${esc(a.case)}</b>${statusBadge(a.status)}</div><div class="divider"></div>`
+      +kvRow('产品',a.product)+kvRow('事件',a.event)+kvRow('报告日期',a.date)
+      +`<div class="row" style="margin-top:10px"><span class="badge ${a.completeness==='完整'?'green':'red'}">完整性：${esc(a.completeness)}</span>
+        <span class="badge ${a.consistency==='一致'?'green':'amber'}">一致性：${esc(a.consistency)}</span></div>`;
+    footer=close+`<button class="btn" data-act="check-ae" data-id="${id}">报告校验</button>`;
+  } else if(kind==='trn'){
+    const t=state.trainings.find(x=>x.id===id); if(!t) return;
+    title=t.id+' · 培训详情';
+    body=`<div class="row"><b>${esc(t.course)}</b>${statusBadge(t.status)}</div><div class="divider"></div>`
+      +kvRow('岗位',t.role)+kvRow('学时',t.hours+'h')+kvRow('截止日期',t.due)+kvRow('成绩',t.score?t.score+' 分':'未考核')
+      +`<div class="note blue" style="margin-top:12px">落实方式：生成课件开展培训 → 考核通过后更新培训档案。</div>`;
+    footer=close+`<button class="btn soft" data-act="gen-course" data-id="${id}">生成课件</button><button class="btn ghost" data-act="gen-quiz" data-id="${id}">生成题库</button>`;
+  } else return;
+  openModal(title, body, footer);
+}
+
+const ACTIONS = {
+  'navigate':(el)=>navigate(el.dataset.route),
+  'goto-record':(el)=>navigate(el.dataset.route, el.dataset.tab),
+  'tab':(el)=>setTab(el.dataset.route, el.dataset.tab),
+  'reset-data':()=>confirmAction('恢复演示数据','将清除当前浏览器中的所有新增与修改记录，恢复到初始演示数据。此操作不可撤销，是否继续？',resetData),
+  'close-modal':()=>closeModal(),
+  'confirm-action':()=>{ const fn=window.__pendingConfirm; window.__pendingConfirm=null; closeModal(); if(fn) fn(); },
+  'run-agent':(el)=>runAgent(el.dataset.agentId),
+  'detail':(el)=>openDetail(el.dataset.kind, el.dataset.id),
+  'adopt-agent':()=>{
+    const L=window.__lastAgent; if(!L) return;
+    const def=AGENTS[L.id]; if(!def||!def.adopt) return;
+    const msg=def.adopt(L.data, L.extra||{});
+    saveState(); closeModal();
+    const t=(typeof ADOPT_TARGETS!=='undefined' && ADOPT_TARGETS[L.id]) ? ADOPT_TARGETS[L.id] : null;
+    if(t) navigate(t[0],t[1]); else render();
+    toast(msg,'success');
+  },
+  'run-pipeline':()=>{
+    const input=document.getElementById('pipelineInput');
+    const desc=(input&&input.value||'').trim();
+    if(!desc){ toast('请先输入一个质量事件描述','warn'); return; }
+    openModal('多智能体协同流水线',`<p class="small muted">事件：<b>${esc(desc)}</b></p><div class="divider"></div>${runPipeline(desc)}`,
+      `<button class="btn ghost" data-act="close-modal">关闭</button>`);
+  },
+  'open-report':()=>openModal('生成质量报告',`<p class="small muted">选择报告周期，质量报告 Agent 将基于当前台账数据自动汇总。</p>
+      <div class="row" style="margin-top:14px"><button class="btn" data-act="gen-report-week">生成周报</button><button class="btn ghost" data-act="gen-report-month">生成月报</button></div>`),
+
+  /* 法规与体系 */
+  'open-reg-form':()=>showFormModal('新增法规情报',[
+    {name:'title',label:'法规标题',required:true,full:true,placeholder:'输入法规 / 指南名称'},
+    {name:'source',label:'发布机构',value:'NMPA',type:'select',options:['NMPA','FDA','ISO','药典委','其他']},
+    {name:'level',label:'影响级别',value:'中',type:'select',options:['高','中','低']},
+    {name:'date',label:'发布日期',type:'date',value:today()},
+    {name:'due',label:'评估截止',type:'date',value:today()},
+    {name:'impact',label:'初步影响',full:true,placeholder:'简述对体系文件与流程的影响'},
+    {name:'owner',label:'责任部门',value:'质量保证部'}
+  ],'submit-reg-form','保存并评估'),
+  'assess-reg':(el)=>{
+    const r=state.regulations.find(x=>x.id===el.dataset.id); if(!r) return;
+    const level=r.level; const actions=level==='高'?['立即启动影响评估（3 个工作日内）','识别受影响 SOP 与记录模板','必要时发起变更控制','组织相关部门培训']:
+      level==='中'?['纳入季度法规评审计划','评估文件与流程影响','更新法规清单并跟踪']:['登记备案，年度复核'];
+    openModal('法规影响评估 · '+r.id,`<div class="row"><b>${esc(r.title)}</b>${levelBadge(level)}</div>
+      <p class="small muted" style="margin-top:8px">${esc(r.impact)}</p><div class="divider"></div>
+      <div class="section-title" style="margin-top:0">建议行动项</div>
+      ${actions.map((a,i)=>`<div class="check-item" style="margin-bottom:6px"><span>${i+1}.</span><span>${esc(a)}</span></div>`).join('')}`,
+      `<button class="btn ghost" data-act="close-modal">关闭</button><button class="btn" data-act="transform-reg" data-id="${r.id}">生成转化任务</button>`);
+  },
+  'transform-reg':(el)=>{
+    const r=state.regulations.find(x=>x.id===el.dataset.id); if(!r) return;
+    r.status='评估中'; r.due=today(); saveState(); closeModal(); render();
+    toast('已为 '+r.id+' 生成转化任务并指派 '+r.owner,'success');
+  },
+  'open-doc-form':()=>showFormModal('AI 起草 SOP',[
+    {name:'title',label:'文件名称',required:true,full:true,placeholder:'如 计算机化系统数据完整性管理规程'},
+    {name:'dept',label:'归口部门',value:'质量保证部',type:'select',options:['质量保证部','质量控制部','生产部','研发部','采购部','IT 组']},
+    {name:'type',label:'文件类型',value:'管理规程',type:'select',options:['管理规程','操作规程','记录模板','技术标准']},
+    {name:'basis',label:'编制依据',full:true,value:'现行 GMP、ISO 13485 及内部质量体系要求'}
+  ],'submit-doc-form','生成草稿'),
+  'view-doc':(el)=>{
+    const d=state.docs.find(x=>x.id===el.dataset.id); if(!d) return;
+    openModal(d.id+' · '+esc(d.title),`<div class="row"><span class="badge blue">${esc(d.version)}</span>${statusBadge(d.status)}<span class="small muted">${esc(d.dept)} · ${esc(d.owner)} · 更新于 ${esc(d.updated)}</span></div>
+      <div class="divider"></div><h4>1. 目的</h4><p class="small muted">规范${esc(d.title.replace(/规程|标准|模板/g,''))}相关活动，确保符合现行法规与体系要求。</p>
+      <h4>2. 适用范围</h4><p class="small muted">适用于${esc(d.dept)}及相关部门涉及的全部活动与记录。</p>
+      <h4>3. 职责</h4><p class="small muted">归口部门负责编写与维护，QA 负责审核与受控发放，执行部门按文件要求实施。</p>
+      <h4>4. 程序</h4><p class="small muted">4.1 活动发起与记录；4.2 复核与批准；4.3 偏差与变更处理；4.4 归档与保存。</p>
+      <div class="note blue" style="margin-top:14px">演示内容：正式场景中应展示受控文件正文、版本差异对比与审批电子签名记录。</div>`);
+  },
+  'revise-doc':(el)=>{
+    const d=state.docs.find(x=>x.id===el.dataset.id); if(!d) return;
+    d.status='修订中'; d.updated=today(); saveState(); render(); toast(d.id+' 已发起修订，草稿由体系文件 Agent 生成','success');
+  },
+  'toggle-check':(el)=>{
+    const i=state.complianceItems.find(x=>x.id===el.dataset.id); if(!i) return;
+    i.checked=el.checked; saveState(); render();
+  },
+  'run-compliance':()=>{
+    const fail=state.complianceItems.filter(i=>!i.checked);
+    openModal('智能审核结论',`<p class="small">本次共检查 <b>${state.complianceItems.length}</b> 项 ALCOA+ 要求，符合 <b style="color:#1e7d53">${state.complianceItems.length-fail.length}</b> 项，待整改 <b style="color:#c0392b">${fail.length}</b> 项。</p>
+      ${fail.length?`<div class="divider"></div>${fail.map(f=>`<div class="check-item" style="margin-bottom:6px;border-color:#f0c9c5;background:#fdeceb"><span class="dot" style="color:#c0392b;margin-top:6px"></span><span><b>${esc(f.item)}</b><br><span class="tiny">${esc(f.detail)}</span></span></div>`).join('')}`:'<div class="note blue" style="margin-top:12px">全部符合，建议保持当前记录习惯。</div>'}`);
+  },
+
+  /* 检验与数据 */
+  'go-oos':(el)=>{
+    const r=state.inspections.find(x=>x.id===el.dataset.id); if(!r) return;
+    const steps=investigationPath('oos',`${r.sample} / ${r.item}（${r.id}）`);
+    openModal('OOS/OOT 调查路径 · '+r.id,`<div class="row"><b>${esc(r.sample)} · ${esc(r.item)}</b>${statusBadge(r.result)}</div>
+      <p class="small muted">实测值 ${r.values.join(', ')} · 标准 ${r.lower} ~ ${r.upper}</p><div class="divider"></div>
+      ${steps.map(s=>`<div class="check-item" style="margin-bottom:7px"><span>${esc(s)}</span></div>`).join('')}`,
+      `<button class="btn ghost" data-act="close-modal">关闭</button><button class="btn" data-act="oos-to-dev" data-id="${r.id}">创建偏差单</button>`);
+  },
+  'oos-to-dev':(el)=>{
+    const r=state.inspections.find(x=>x.id===el.dataset.id); if(!r) return;
+    const id=uid('DEV-'+new Date().getFullYear()+'-');
+    state.deviations.unshift({id,title:`${r.sample} ${r.item} ${r.result} 调查结果`,source:'QC 实验室',level:r.result==='OOS'?'主要':'次要',status:'待调查',date:today(),owner:'李工',description:`检验记录 ${r.id} 判定为 ${r.result}，实测值 ${r.values.join(', ')}，标准范围 ${r.lower}~${r.upper}。`});
+    saveState(); closeModal(); navigate('improvement','偏差管理'); toast('已创建偏差 '+id,'success');
+  },
+
+  /* 问题与改进 */
+  'dev-investigate':(el)=>{
+    const d=state.deviations.find(x=>x.id===el.dataset.id); if(!d) return;
+    openModal('偏差调查路径 · '+d.id,`<div class="row"><b>${esc(d.title)}</b>${levelBadge(d.level)}</div>
+      <p class="small muted">${esc(d.description)}</p><div class="divider"></div>
+      ${investigationPath('dev',d.title).map(s=>`<div class="check-item" style="margin-bottom:7px"><span>${esc(s)}</span></div>`).join('')}`,
+      `<button class="btn ghost" data-act="close-modal">关闭</button><button class="btn" data-act="dev-to-capa" data-id="${d.id}">生成 CAPA</button>`);
+  },
+  'dev-to-capa':(el)=>{
+    const d=state.deviations.find(x=>x.id===el.dataset.id); if(!d) return;
+    showFormModal('由偏差生成 CAPA',[
+      {name:'devId',label:'关联偏差',value:d.id,type:'select',options:[d.id]},
+      {name:'action',label:'纠正 / 预防措施',required:true,full:true,value:`针对「${d.title}」修订流程并开展专项培训，完成后执行有效性验证`},
+      {name:'owner',label:'责任人',value:d.owner},
+      {name:'due',label:'完成期限',type:'date',value:today()}
+    ],'submit-capa-form','生成 CAPA');
+  },
+  'dev-close':(el)=>{
+    const d=state.deviations.find(x=>x.id===el.dataset.id); if(!d) return;
+    d.status='已关闭'; saveState(); render(); toast(d.id+' 已关闭','success');
+  },
+  'open-capa-form':()=>showFormModal('新增 CAPA',[
+    {name:'devId',label:'关联偏差',value:state.deviations[0]?state.deviations[0].id:'—',type:'select',options:state.deviations.map(d=>d.id)},
+    {name:'action',label:'措施内容',required:true,full:true},
+    {name:'owner',label:'责任人',value:'张工'},
+    {name:'due',label:'完成期限',type:'date',value:today()}
+  ],'submit-capa-form','保存'),
+  'verify-capa':(el)=>{
+    const c=state.capas.find(x=>x.id===el.dataset.id); if(!c) return;
+    c.status='已关闭'; c.effectiveness='连续 30 天无同类问题，抽样与趋势复核通过'; saveState(); render();
+    toast(c.id+' 有效性验证通过并关闭','success');
+  },
+  'nc-advice':(el)=>{
+    const n=state.nonconformities.find(x=>x.id===el.dataset.id); if(!n) return;
+    const detail=n.level==='重大'?['立即隔离并冻结库存','启动批次影响评估与召回研判','QA 批准后方可处置']:
+      ['隔离待验，防止非预期使用','复测 / 全检确认不合格范围','评估返工可行性；不可返工则报废','批准后更新不合格品台账并关联 CAPA'];
+    openModal('不合格品处置建议 · '+n.id,`<div class="row"><b>${esc(n.item)}</b>${levelBadge(n.level)}<span class="badge gray">${esc(n.qty)}</span></div>
+      <div class="divider"></div>${detail.map((d,i)=>`<div class="check-item" style="margin-bottom:7px"><span>${i+1}.</span><span>${esc(d)}</span></div>`).join('')}
+      <div class="note" style="margin-top:12px">处置建议由规则引擎生成，最终处置方式须经 QA 负责人批准。</div>`);
+  },
+  'change-impact':(el)=>{
+    const c=state.changes.find(x=>x.id===el.dataset.id); if(!c) return;
+    openModal('变更影响分析 · '+c.id,`<div class="row"><b>${esc(c.title)}</b>${statusBadge(c.status)}<span class="small muted">${esc(c.type)} · ${esc(c.owner)}</span></div>
+      <div class="divider"></div><div class="section-title" style="margin-top:0">影响对象</div><p class="small">${esc(c.impact)}</p>
+      <div class="section-title">任务分解</div><p class="small">${esc(c.tasks)}</p>
+      <div class="note blue">变更控制 Agent 自动识别受影响体系文件、验证状态与培训需求，并生成可跟踪的任务清单。</div>`);
+  },
+
+  /* 供应与市场 */
+  'audit-plan':(el)=>{
+    const s=state.suppliers.find(x=>x.id===el.dataset.id); if(!s) return;
+    const freq=s.risk==='高'?'每半年一次现场审计，并增加飞行检查':s.risk==='中'?'每年一次现场审计 + 季度绩效复盘':'每年一次现场审计';
+    openModal('供应商审计计划 · '+s.name,`<div class="row"><b>${esc(s.name)}</b>${levelBadge(s.risk)}<span class="badge gray">${esc(s.category)}</span></div>
+      <div class="divider"></div>
+      <div class="todo-item"><span class="badge blue">频次</span><div class="todo-main"><b>${freq}</b><div class="todo-meta">上次审计 ${esc(s.auditDate)}</div></div></div>
+      <div class="todo-item"><span class="badge teal">重点</span><div class="todo-main"><b>变更控制、检验能力、偏差与 CAPA 闭环</b><div class="todo-meta">按 SOP-PUR-007 执行</div></div></div>
+      <div class="todo-item"><span class="badge amber">输出</span><div class="todo-main"><b>审计报告、发现项分级与整改期限</b></div></div>`);
+  },
+  'open-supplier-form':()=>showFormModal('新增供应商',[
+    {name:'name',label:'供应商名称',required:true,full:true},
+    {name:'category',label:'类别',value:'原料',type:'select',options:['关键原料','辅料','原料','内包材','外包材','设备服务']},
+    {name:'quality',label:'质量得分',type:'number',value:80},
+    {name:'delivery',label:'交付得分',type:'number',value:80},
+    {name:'response',label:'响应得分',type:'number',value:80},
+    {name:'auditDate',label:'上次审计日期',type:'date',value:today()}
+  ],'submit-supplier-form','保存'),
+  'dispatch-complaint':(el)=>{
+    const c=state.complaints.find(x=>x.id===el.dataset.id); if(!c) return;
+    c.owner='市场部 · 王工'; c.status='处理中'; saveState(); render(); toast(c.id+' 已自动派发工单','success');
+  },
+  'escalate-complaint':(el)=>{
+    const c=state.complaints.find(x=>x.id===el.dataset.id); if(!c) return;
+    c.level='高'; c.status='升级调查'; saveState(); render(); toast(c.id+' 已升级为高风险并通知 QA','warn');
+  },
+  'signal-report':(el)=>{
+    const s=state.signals.find(x=>x.id===el.dataset.id); if(!s) return;
+    openModal('个例报告草稿 · '+s.id,`<div class="row"><b>${esc(s.description)}</b>${statusBadge(s.status)}</div>
+      <div class="divider"></div>
+      <div class="grid g2"><div class="field"><label>报告来源</label><input value="${esc(s.source)}" readonly></div>
+      <div class="field"><label>发现日期</label><input value="${esc(s.date)}" readonly></div>
+      <div class="field full"><label>事件描述</label><textarea readonly>${esc(s.description)}</textarea></div>
+      <div class="field full"><label>初步评价</label><textarea readonly>${esc(s.assessment)}</textarea></div></div>
+      <div class="note" style="margin-top:12px">警戒监测 Agent 自动填充报告要素；上报前须由医学与 QA 双人复核。</div>`);
+  },
+  'assess-signal':(el)=>{
+    const s=state.signals.find(x=>x.id===el.dataset.id); if(!s) return;
+    s.status='已评价'; s.assessment='已完成评价：纳入季度趋势复核'; saveState(); render(); toast(s.id+' 已完成评价','success');
+  },
+  'check-ae':(el)=>{
+    const a=state.adverseEvents.find(x=>x.id===el.dataset.id); if(!a) return;
+    const checks=[['报告人信息',a.completeness==='完整'?'通过':'缺失'],['产品与批号','通过'],['事件描述与时间','通过'],['关联性评价',a.consistency==='一致'?'通过':'待核验'],['上报时限','通过']];
+    openModal('不良事件报告校验 · '+a.id,`<div class="row"><b>${esc(a.case)} · ${esc(a.event)}</b>${statusBadge(a.status)}</div><div class="divider"></div>
+      ${checks.map(c=>`<div class="check-item" style="margin-bottom:7px;${c[1]!=='通过'?'border-color:#f0c9c5;background:#fdeceb':''}">
+        <span class="dot" style="color:${c[1]==='通过'?'#1e7d53':'#c0392b'};margin-top:6px"></span><span><b>${esc(c[0])}</b></span><span style="margin-left:auto">${esc(c[1])}</span></div>`).join('')}
+      ${checks.some(c=>c[1]!=='通过')?'<div class="note">存在未通过项，系统已阻断上报，请补充后重试。</div>':'<div class="note blue">全部校验通过，可提交上报。</div>'}`);
+  },
+
+  /* 审计与知识 */
+  'open-audit-form':()=>showFormModal('新建内审',[
+    {name:'title',label:'内审名称',required:true,full:true},
+    {name:'scope',label:'审核范围',full:true,placeholder:'如 生产车间、QC 实验室、数据仓库'},
+    {name:'date',label:'计划日期',type:'date',value:today()}
+  ],'submit-audit-form','创建'),
+  'audit-checklist':(el)=>{
+    const a=state.audits.find(x=>x.id===el.dataset.id); if(!a) return;
+    openModal('检查表 · '+a.title,`<p class="small muted">依据 ISO 13485 / GMP / 21 CFR Part 11 自动生成，共 ${state.auditChecklist.length} 项检查点。</p>
+      <div class="divider"></div>${table(['条款','检查项','结果'],state.auditChecklist.map(c=>`<tr><td class="mono small">${esc(c.clause)}</td><td>${esc(c.item)}</td><td>${statusBadge(c.result)}</td></tr>`))}
+      <div class="note blue" style="margin-top:12px">内审 Agent 自动匹配条款与历史发现项，生成带证据清单的检查表；发现项可一键转入整改闭环。</div>`);
+  },
+  'open-training-form':()=>showFormModal('新增培训任务',[
+    {name:'role',label:'岗位',value:'QA 工程师',type:'select',options:['QC 检验员','生产操作员','QA 工程师','采购 / 供应商管理员','研发工程师']},
+    {name:'course',label:'课程名称',required:true,full:true},
+    {name:'hours',label:'学时',type:'number',step:'0.5',value:2},
+    {name:'due',label:'截止日期',type:'date',value:today()}
+  ],'submit-training-form','创建'),
+  'gen-course':(el)=>{
+    const t=state.trainings.find(x=>x.id===el.dataset.id); if(!t) return;
+    openModal('岗位课件 · '+t.course,`<div class="row"><span class="badge blue">${esc(t.role)}</span><span class="badge gray">${t.hours} 学时</span></div><div class="divider"></div>
+      ${['一、培训目标：掌握核心要求并能独立执行','二、法规与体系依据：现行规范与内部 SOP','三、关键流程与记录要求：分步演示 + 案例','四、常见偏差与预防：基于历史偏差案例','五、实操演练与考核：情景题 + 随堂测验'].map(x=>`<div class="check-item" style="margin-bottom:7px"><span>${esc(x)}</span></div>`).join('')}
+      <div class="note blue" style="margin-top:12px">培训 Agent 根据岗位能力矩阵与最新 SOP 自动生成课件大纲，生产环境可联动文档库输出课件文件。</div>`);
+  },
+  'gen-quiz':(el)=>{
+    const t=state.trainings.find(x=>x.id===el.dataset.id); if(!t) return;
+    openModal('考核题库 · '+t.course,`<p class="small muted">自动生成 5 道题（演示）：</p><div class="divider"></div>
+      ${[`1. 单选：执行「${t.course}」时，发现异常应首先？`,
+         '2. 多选：以下哪些属于关键记录要素？',
+         '3. 判断：记录更正可直接覆盖原内容。（  ）',
+         '4. 单选：偏差分级的主要依据是？',
+         '5. 简答：陈述本岗位活动的三层复核要求。'].map(q=>`<div class="check-item" style="margin-bottom:7px"><span>${esc(q)}</span></div>`).join('')}`);
+  },
+  'quick-q':(el)=>{ const input=document.getElementById('chatInput'); if(input){ input.value=el.dataset.q; input.focus(); } },
+  'gen-report-week':()=>openModal('质量周报（自动草稿）',`<pre style="white-space:pre-wrap;font-family:inherit;font-size:12.5px;line-height:1.8">${esc(reportText('本周'))}</pre>`,
+    `<button class="btn ghost" data-act="close-modal">关闭</button>`),
+  'gen-report-month':()=>openModal('质量月报（自动草稿）',`<pre style="white-space:pre-wrap;font-family:inherit;font-size:12.5px;line-height:1.8">${esc(reportText('本月'))}</pre>`,
+    `<button class="btn ghost" data-act="close-modal">关闭</button>`),
+  'search-jump':(el)=>{ closeModal(); navigate(el.dataset.route, el.dataset.tab||''); }
+};
+
+const FORMS = {
+  'inspection-form':(f)=>{
+    const r=saveInspection(f);
+    if(r.error){ toast(r.error,'warn'); return false; }
+    saveState(); render(); toast(`已保存：${r.oos?'判定 OOS，请启动调查':r.oot?'判定 OOT，请关注趋势':'合格'}`,r.oos||r.oot?'warn':'success'); return true;
+  },
+  'deviation-form':(f)=>{
+    const level=f.level==='auto'?smartLevel(f.description):f.level;
+    state.deviations.unshift({id:uid('DEV-'+new Date().getFullYear()+'-'),title:f.title,source:f.source,level,status:'待调查',date:today(),owner:f.owner,description:f.description});
+    saveState(); render(); toast(`偏差已提交，智能判定等级：${level}`,'success'); return true;
+  },
+  'chat-form':(f)=>{
+    if(!f.q.trim()) return false;
+    state.chat.push({role:'user',text:f.q});
+    const ans=kbAnswer(f.q); state.chat.push({role:'bot',text:ans.text,cite:ans.cite});
+    saveState(); render();
+    const w=document.getElementById('chatWindow'); if(w) w.scrollTop=w.scrollHeight;
+    return true;
+  },
+  'submit-reg-form':(f)=>{
+    state.regulations.unshift({id:uid('REG-'),title:f.title,source:f.source,date:f.date,level:f.level,impact:f.impact||'待评估',status:'待评估',owner:f.owner,due:f.due||today()});
+    saveState(); closeModal(); render(); toast('法规情报已登记，等待影响评估','success'); return true;
+  },
+  'submit-doc-form':(f)=>{
+    const code=uid('SOP-'+f.dept.slice(0,2)+'-');
+    state.docs.unshift({id:code,title:f.title,dept:f.dept,version:'V1.0',status:'草稿',updated:today(),owner:'张工'});
+    saveState(); closeModal(); navigate('regulatory','体系文件'); toast('已生成 SOP 草稿 '+code,'success'); return true;
+  },
+  'submit-capa-form':(f)=>{
+    state.capas.unshift({id:uid('CAPA-'+new Date().getFullYear()+'-'),devId:f.devId,action:f.action,owner:f.owner,due:f.due,status:'待执行',effectiveness:''});
+    const dev=state.deviations.find(d=>d.id===f.devId); if(dev && dev.status!=='已关闭') dev.status='CAPA 中';
+    saveState(); closeModal(); navigate('improvement','CAPA'); toast('CAPA 已创建并进入执行跟踪','success'); return true;
+  },
+  'submit-supplier-form':(f)=>{
+    const q=Number(f.quality),d=Number(f.delivery),r=Number(f.response),score=q*.4+d*.3+r*.3;
+    state.suppliers.unshift({id:uid('SUP-'),name:f.name,category:f.category,quality:q,delivery:d,response:r,risk:score<70?'高':score<80?'中':'低',auditDate:f.auditDate});
+    saveState(); closeModal(); render(); toast('供应商已录入，系统自动评估风险等级','success'); return true;
+  },
+  'submit-audit-form':(f)=>{
+    state.audits.unshift({id:uid('AUD-'+new Date().getFullYear()+'-'),title:f.title,scope:f.scope,date:f.date,status:'计划中',findings:0,closed:0});
+    saveState(); closeModal(); render(); toast('内审计划已创建，检查表可由内审 Agent 生成','success'); return true;
+  },
+  'submit-training-form':(f)=>{
+    state.trainings.unshift({id:uid('TRN-'),role:f.role,course:f.course,hours:Number(f.hours),status:'未开始',due:f.due,score:0});
+    saveState(); closeModal(); render(); toast('培训任务已创建','success'); return true;
+  },
+  'agent-run':(f,form)=>{
+    const id=form.dataset.agent;
+    const def=AGENTS[id];
+    if(!def){ toast('未找到对应 Agent','warn'); return false; }
+    runAgent(id, f);
+    return true;
+  }
+};
+
+/* 全局搜索 */
+function doSearch(q){
+  q=String(q||'').trim().toLowerCase(); if(!q) return;
+  const sources=[
+    {name:'法规情报',route:'regulatory',tab:'法规情报',items:state.regulations.map(x=>[x.id,x.title])},
+    {name:'体系文件',route:'regulatory',tab:'体系文件',items:state.docs.map(x=>[x.id,x.title])},
+    {name:'偏差',route:'improvement',tab:'偏差管理',items:state.deviations.map(x=>[x.id,x.title])},
+    {name:'CAPA',route:'improvement',tab:'CAPA',items:state.capas.map(x=>[x.id,x.action])},
+    {name:'供应商',route:'supply',tab:'供应商质量',items:state.suppliers.map(x=>[x.id,x.name])},
+    {name:'知识库',route:'audit',tab:'智能问答',items:state.kb.map(x=>[x.id,x.title])},
+    {name:'检验记录',route:'inspection',tab:'检验数据录入',items:state.inspections.map(x=>[x.id,x.sample+' '+x.item])}
+  ];
+  const hits=[];
+  sources.forEach(s=>s.items.forEach(([id,txt])=>{ if((id+' '+txt).toLowerCase().includes(q)) hits.push({...s,id,txt}); }));
+  openModal('搜索结果 · '+esc(q),hits.length?hits.slice(0,20).map(h=>`<button class="agent-chip" data-act="search-jump" data-route="${h.route}" data-tab="${esc(h.tab)}">
+      <span class="mini-dot"></span><span><b>[${esc(h.name)}] ${esc(h.id)}</b><small>${esc(h.txt)}</small></span><span class="arrow">›</span></button>`).join(''):'<div class="empty">未找到匹配记录</div>');
+}
+
+/* 事件绑定 */
+document.addEventListener('click',(e)=>{
+  const modalLayer=document.getElementById('modalLayer');
+  if(e.target===modalLayer){ closeModal(); return; }
+  const el=e.target.closest('[data-act]'); if(!el) return;
+  const act=el.dataset.act; if(!act) return;
+  if(ACTIONS[act]){ e.preventDefault(); ACTIONS[act](el,e); }
+});
+document.addEventListener('change',(e)=>{
+  const el=e.target, act=el.dataset.act; if(!act) return;
+  const filters={
+    'filter-reg-level':v=>window.__regLevel=v,
+    'filter-reg-status':v=>window.__regStatus=v,
+    'filter-sup-risk':v=>window.__supRisk=v,
+    'filter-spc':v=>{window.__spcItem=v;render();}
+  };
+  if(filters[act]){ filters[act](el.value); if(act!=='filter-spc') render(); }
+});
+document.addEventListener('submit',(e)=>{
+  const form=e.target.closest('[data-form]'); if(!form) return;
+  e.preventDefault();
+  const data={}; new FormData(form).forEach((v,k)=>data[k]=String(v).trim());
+  const fn=FORMS[form.dataset.form]; if(fn && fn(data,form)!==false && !form.closest('.modal')) form.reset();
+});
+document.getElementById('globalSearch').addEventListener('keydown',(e)=>{ if(e.key==='Enter'){ e.preventDefault(); doSearch(e.target.value); } });
+if(window.addEventListener) window.addEventListener('error',(e)=>{ if(e&&e.message&&typeof toast==='function') toast('运行异常：'+e.message,'warn'); });
+
+render();
+
+  </script>
+</body>
+</html>
