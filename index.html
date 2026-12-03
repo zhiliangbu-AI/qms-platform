@@ -358,7 +358,7 @@ const CLUSTERS = [
     id: 'reg', no: '01', name: '法规与体系', sub: '法规跟踪 · 文件生命周期 · 记录合规',
     color: '#0e7490', soft: '#e6f4f7', route: 'regulatory',
     agents: [
-      { id: 'reg-intel', name: '法规情报 Agent', desc: '追踪 NMPA / FDA / ISO 13485 更新并评估影响' },
+      { id: 'reg-intel', name: '法规情报 Agent', desc: '追踪 NMPA / CMDE 指导原则、IVDR / FDA、医保与集采动态并评估影响' },
       { id: 'doc-agent', name: '体系文件 Agent', desc: 'SOP 起草修订、版本管理与一键归档' },
       { id: 'compliance', name: '合规审核 Agent', desc: 'ALCOA+ 记录检查，偏差记录实时提醒' },
       { id: 'data-integrity', name: '数据完整性 Agent', desc: '审计追踪与数据完整性风险自检' }
@@ -433,11 +433,14 @@ const NAV_GROUPS = [
 
 const SEED = {
   regulations: [
-    { id:'REG-001', title:'药品生产质量管理规范（修订草案）', source:'NMPA', date:'2026-11-18', level:'高', impact:'需更新无菌操作与数据完整性章节，涉及 6 份 SOP', status:'待评估', owner:'法规事务', due:'2026-12-12' },
-    { id:'REG-002', title:'ISO 13485:2016 新版应用指南', source:'ISO', date:'2026-10-30', level:'中', impact:'风险管理条款细化，需补充设计变更记录', status:'评估中', owner:'体系部', due:'2026-12-20' },
-    { id:'REG-003', title:'FDA 21 CFR Part 11 电子记录合规问答', source:'FDA', date:'2026-11-05', level:'中', impact:'电子签名与审计追踪要求需复核', status:'已转化', owner:'IT / QA', due:'2026-12-08' },
-    { id:'REG-004', title:'医疗器械不良事件监测年度报告要求', source:'NMPA', date:'2026-09-22', level:'高', impact:'个例报告时限缩短，警戒流程需调整', status:'已转化', owner:'警戒部', due:'2026-11-30' },
-    { id:'REG-005', title:'中国药典 2026 版微生物限度标准更新', source:'药典委', date:'2026-08-15', level:'低', impact:'检验方法需做方法学确认', status:'已关闭', owner:'QC', due:'2026-10-31' }
+    { id:'REG-001', title:'医疗器械监督管理条例（国务院令第739号）配套细则修订动态', source:'NMPA', date:'2026-11-18', level:'高', domain:'注册管理', impact:'体外诊断试剂注册人主体责任进一步落实，需复核质量体系文件 6 份', status:'待评估', owner:'法规事务', due:'2026-12-12' },
+    { id:'REG-002', title:'体外诊断试剂注册与备案管理办法（总局令第48号）常见问题解答（第三批）', source:'CMDE', date:'2026-11-25', level:'高', domain:'注册管理', impact:'自测版 / POCT 产品说明书与预期用途表述需按 Q&A 更新', status:'评估中', owner:'注册部', due:'2026-12-15' },
+    { id:'REG-003', title:'肿瘤标志物类定量检测试剂注册审查指导原则（2026 年修订）', source:'CMDE', date:'2026-11-02', level:'中', domain:'注册管理', impact:'分析性能评估方案需补充精密度与检出限验证章节', status:'评估中', owner:'注册部 / QA', due:'2026-12-20' },
+    { id:'REG-004', title:'欧盟 IVDR（EU 2017/746）过渡期延长公告与 EUDAMED 提交要求', source:'欧盟委员会', date:'2026-10-28', level:'高', domain:'国际法规', impact:'CE 证书转换计划需更新，性能评估报告（PER）按新格式提交', status:'已转化', owner:'国际注册', due:'2026-11-30' },
+    { id:'REG-005', title:'医疗器械唯一标识（UDI）第三批产品目录实施要求', source:'国家药监局', date:'2026-10-15', level:'中', domain:'质量合规', impact:'IVD 试剂需赋码 UDI-DI 并上传数据库，LIMS 需新增字段', status:'已转化', owner:'IT / QA', due:'2026-12-08' },
+    { id:'REG-006', title:'省级体外诊断试剂集中带量采购公告（化学发光类）', source:'省医保局', date:'2026-11-20', level:'高', domain:'支付与集采', impact:'中选价格与供货承诺影响报价策略，需启动价格影响评估', status:'待评估', owner:'市场准入', due:'2026-12-18' },
+    { id:'REG-007', title:'医疗服务项目医保支付调整与 DRG/DIP 病组支付标准更新', source:'国家医保局', date:'2026-11-08', level:'中', domain:'支付与集采', impact:'检验类项目收费与成本核算需重新测算，关注医保编码映射', status:'待评估', owner:'市场准入 / 财务', due:'2026-12-25' },
+    { id:'REG-008', title:'FDA LDT 最终规则过渡安排通报', source:'FDA', date:'2026-09-22', level:'低', domain:'国际法规', impact:'美国 LDT 业务合规路径转向 IVD 器械申报，评估市场策略', status:'已关闭', owner:'国际注册', due:'2026-10-31' }
   ],
   docs: [
     { id:'SOP-QA-001', title:'偏差管理标准操作规程', dept:'质量保证部', version:'V3.2', status:'受控', updated:'2026-10-12', owner:'张工' },
@@ -619,6 +622,10 @@ function loadState(){
   /* 迁移：旧数据自动补上可自由编辑的「其他」检查项 */
   if (Array.isArray(st.complianceItems) && !st.complianceItems.some(i=>i.id==='ALCOA-OTHER')) {
     st.complianceItems.push({ id:'ALCOA-OTHER', item:'其他（自定义检查项）', detail:'点击右侧「编辑」可自由填写本项的检查名称与内容', checked:false, custom:true });
+  }
+  /* 迁移：法规情报数据集升级为 IVD 领域（按 IVD 法规合规专家范围），旧药品类数据自动替换 */
+  if (Array.isArray(st.regulations) && st.regulations.some(r=>(r.title||'').includes('药品生产质量管理规范'))) {
+    st.regulations = DEEP_COPY(SEED.regulations);
   }
   return st;
 }
@@ -864,7 +871,8 @@ function brainInsights(){
     return {html, adopt:{label:'登记为法规情报任务'}};
   },
   adopt(d,extra){
-    state.regulations.unshift({id:uid('REG-'),title:d.title,source:d.source,date:d.date||today(),level:extra.level,impact:'由法规情报 Agent 自动评估生成，待人工确认',status:'待评估',owner:d.owner||'法规事务',due:today()});
+    const dom=/IVDR|FDA|欧盟|CE/.test(d.title)?'国际法规':/医保|集采|支付|收费|DRG|DIP/.test(d.title)?'支付与集采':/UDI|编码|追溯/.test(d.title)?'质量合规':'注册管理';
+    state.regulations.unshift({id:uid('REG-'),title:d.title,source:d.source,date:d.date||today(),level:extra.level,domain:dom,impact:'由法规情报 Agent 自动评估生成，待人工确认',status:'待评估',owner:d.owner||'法规事务',due:today()});
     return '法规情报任务已登记，进入影响评估队列';
   },
   runExtra(d){ return {level:/无菌|召回|数据完整性|不良事件|重大/.test(d.title)?'高':/指南|问答|附录|原则/.test(d.title)?'中':'低'}; }
@@ -1396,14 +1404,15 @@ VIEWS.regulatory = function(){
   const tab=currentTab('regulatory','法规情报');
   let body='';
   if(tab==='法规情报'){
-    const regs=state.regulations.filter(r=>(!window.__regLevel||r.level===window.__regLevel)&&(!window.__regStatus||r.status===window.__regStatus));
-    body=`<div class="filter-bar">${smallSelect([['','全部级别'],'高','中','低'],window.__regLevel||'','filter-reg-level')}
+    const regs=state.regulations.filter(r=>(!window.__regLevel||r.level===window.__regLevel)&&(!window.__regStatus||r.status===window.__regStatus)&&(!window.__regDomain||r.domain===window.__regDomain));
+    body=`<div class="filter-bar">${smallSelect([['','全部领域'],'注册管理','质量合规','市场准入','支付与集采','国际法规'],window.__regDomain||'','filter-reg-domain')}
+      ${smallSelect([['','全部级别'],'高','中','低'],window.__regLevel||'','filter-reg-level')}
       ${smallSelect([['','全部状态'],'待评估','评估中','已转化','已关闭'],window.__regStatus||'','filter-reg-status')}
       <span class="small muted">共 ${regs.length} 条</span><div style="flex:1"></div>${btn('open-reg-form','＋ 新增法规','','soft btn-sm')}</div>
-      ${table(['法规编号','标题','来源 / 发布日期','级别','影响评估','状态 / 负责人','操作'],
-        regs.map(r=>`<tr class="clickable" data-act="detail" data-kind="reg" data-id="${r.id}" title="点击查看详情并可落实"><td class="mono small">${esc(r.id)}</td><td><b>${esc(r.title)}</b><span class="sub">截止 ${esc(r.due)}</span></td>
+      ${table(['法规编号','标题','来源 / 发布日期','级别','领域','影响评估','状态 / 负责人','操作'],
+        regs.map(r=>`<tr class="clickable" data-act="detail" data-kind="reg" data-id="${r.id}" title="点击查看详情并可落实"><td class="mono small">${esc(r.id)}</td><td><b>${esc(r.title)}</b><span class="sub">${esc(r.domain||'法规')} · 截止 ${esc(r.due)}</span></td>
         <td>${esc(r.source)}<span class="sub">${esc(r.date)}</span></td><td>${levelBadge(r.level)}</td>
-        <td class="small">${esc(r.impact)}</td><td>${statusBadge(r.status)}<span class="sub">${esc(r.owner)}</span></td>
+        <td><span class="tagline">${esc(r.domain||'—')}</span></td><td class="small">${esc(r.impact)}</td><td>${statusBadge(r.status)}<span class="sub">${esc(r.owner)}</span></td>
         <td><div class="table-actions">${btn('assess-reg','影响评估',r.id,'soft btn-sm')}${btn('transform-reg','转化任务',r.id,'ghost btn-sm')}</div></td></tr>`))}`;
   } else if(tab==='体系文件'){
     body=`<div class="filter-bar"><span class="small muted">文件全生命周期：起草 → 审核 → 批准 → 受控 → 修订 / 归档</span><div style="flex:1"></div>${btn('open-doc-form','AI 起草 SOP','','soft btn-sm')}</div>
@@ -1467,7 +1476,7 @@ VIEWS.regulatory = function(){
         <td class="small">${esc(r.clause)}</td><td class="small">${esc(r.source)}</td><td>${revBadge(r.status)}</td>
         <td class="small">${esc(r.handledAt||'—')}</td><td>${esc(r.handler||'—')}</td></tr>`))}`;
   }
-  return pageHead('REGULATORY & QMS','法规与体系','法规情报追踪、SOP 全生命周期、合规审核结论驱动的文件修订与痕迹管理。')
+  return pageHead('REGULATORY & QMS','法规与体系','IVD 法规情报追踪（NMPA / CMDE 指导原则 · 医保与集采 · IVDR / FDA）、SOP 全生命周期、合规审核结论驱动的文件修订与痕迹管理。')
     + tabBar('regulatory',['法规情报','体系文件','合规审核','文件修订'],tab) + body;
 };
 
@@ -2012,8 +2021,9 @@ const ACTIONS = {
 
   /* 法规与体系 */
   'open-reg-form':()=>showFormModal('新增法规情报',[
-    {name:'title',label:'法规标题',required:true,full:true,placeholder:'输入法规 / 指南名称'},
-    {name:'source',label:'发布机构',value:'NMPA',type:'select',options:['NMPA','FDA','ISO','药典委','其他']},
+    {name:'title',label:'法规标题',required:true,full:true,placeholder:'如 体外诊断试剂注册审查指导原则'},
+    {name:'domain',label:'领域',value:'注册管理',type:'select',options:['注册管理','质量合规','市场准入','支付与集采','国际法规']},
+    {name:'source',label:'发布机构',value:'NMPA',type:'select',options:['NMPA','CMDE','国家药监局','国家医保局','省医保局','FDA','欧盟委员会','ISO','药典委','其他']},
     {name:'level',label:'影响级别',value:'中',type:'select',options:['高','中','低']},
     {name:'date',label:'发布日期',type:'date',value:today()},
     {name:'due',label:'评估截止',type:'date',value:today()},
@@ -2346,7 +2356,7 @@ const FORMS = {
     return true;
   },
   'submit-reg-form':(f)=>{
-    state.regulations.unshift({id:uid('REG-'),title:f.title,source:f.source,date:f.date,level:f.level,impact:f.impact||'待评估',status:'待评估',owner:f.owner,due:f.due||today()});
+    state.regulations.unshift({id:uid('REG-'),title:f.title,source:f.source,date:f.date,level:f.level,domain:f.domain||'注册管理',impact:f.impact||'待评估',status:'待评估',owner:f.owner,due:f.due||today()});
     saveState(); closeModal(); render(); toast('法规情报已登记，等待影响评估','success'); return true;
   },
   'submit-doc-form':(f)=>{
@@ -2431,6 +2441,7 @@ document.addEventListener('change',(e)=>{
     return;
   }
   const filters={
+    'filter-reg-domain':v=>window.__regDomain=v,
     'filter-reg-level':v=>window.__regLevel=v,
     'filter-reg-status':v=>window.__regStatus=v,
     'filter-sup-risk':v=>window.__supRisk=v,
