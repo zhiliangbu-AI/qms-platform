@@ -304,6 +304,16 @@ tbody tr.clickable:hover{box-shadow:inset 2px 0 0 var(--primary)}
 @keyframes ocrspin{to{transform:rotate(360deg)}}
 .ocr-result{border:1px solid #ccfbf1;background:#f0fdfa;border-radius:10px;padding:12px 14px}
 
+/* ---- 文件修订（痕迹保留） ---- */
+.rev-card{margin-bottom:12px}
+.rev-card.rev-done{opacity:.82;border-style:dashed}
+.rev-basis{background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:9px 12px;margin-top:10px}
+.rev-track{border-left:3px solid #0d9488;padding:8px 0 8px 12px;margin-top:10px}
+.rev-text{font-size:13px;line-height:1.9;margin:0}
+.rev-del{text-decoration:line-through;color:#c0392b;background:#fdeceb;border-radius:3px;padding:1px 4px}
+.rev-ins{color:#1e7d53;background:#e8f7ef;text-decoration:underline;border-radius:3px;padding:1px 4px;font-weight:600}
+.muted-ins{color:#8a94a6;background:#f1f5f9;text-decoration:none;font-weight:400}
+
   </style>
 </head>
 <body>
@@ -446,6 +456,36 @@ const SEED = {
     { id:'ALCOA-8', item:'持久（Enduring）', detail:'保存期限内可读可用', checked:true },
     { id:'ALCOA-9', item:'可获得（Available）', detail:'审计与检查时可及时调取', checked:true }
   ],
+  docRevisions: [
+    { id:'REV-2601', docId:'SOP-QA-001', source:'ALCOA-3', sourceTitle:'同步记录（Contemporaneous）',
+      conclusion:'偏差记录存在事后集中补录情况，不符合"操作发生时即时记录"要求',
+      clause:'4.2 记录与报告', before:'偏差发生后 2 个工作日内完成记录填写。',
+      after:'活动发生时应当即时记录；确需补录的，须经 QA 审核批准，并注明原因、实际发生时间与操作人。',
+      reason:'合规审核 Agent 结论：ALCOA-3 未符合，须收紧补录控制', status:'待接受', proposer:'合规审核 Agent', date:'2026-12-01', handledAt:'', handler:'' },
+    { id:'REV-2602', docId:'SOP-QC-014', source:'ALCOA-5', sourceTitle:'准确（Accurate）',
+      conclusion:'检验原始记录更正未统一采用"划单线 + 签名 + 注明原因"的可追溯更正方式',
+      clause:'3.4 原始数据更正', before:'原始记录写错时可以涂改，以最终结果为准。',
+      after:'原始记录更正应划单线保留原内容清晰可读，更正人签名并注明日期与原因，禁止涂改、覆盖与橡皮擦除。',
+      reason:'合规审核 Agent 结论：ALCOA-5 未符合，须规范更正痕迹要求', status:'待接受', proposer:'合规审核 Agent', date:'2026-12-01', handledAt:'', handler:'' },
+    { id:'REV-2603', docId:'SOP-QA-020', source:'ALCOA-3', sourceTitle:'同步记录（Contemporaneous）',
+      conclusion:'CAPA 有效性验证数据存在批量事后录入，验证记录与实际活动时间不一致',
+      clause:'5.1 有效性验证', before:'CAPA 关闭前完成有效性验证并记录结果。',
+      after:'有效性验证活动与记录应当同步进行，记录须包含数据产生的时间戳；禁止事后批量补录验证数据。',
+      reason:'合规审核 Agent 结论：ALCOA-3 未符合，验证记录须同步留痕', status:'待接受', proposer:'合规审核 Agent', date:'2026-12-02', handledAt:'', handler:'' },
+    { id:'REV-2600', docId:'SOP-PUR-007', source:'ALCOA-1', sourceTitle:'可归属（Attributable）',
+      conclusion:'供应商绩效评价记录部分无评分人签名，无法归属到操作者',
+      clause:'4.5 绩效评价记录', before:'绩效评价结果由采购部统一汇总填写。',
+      after:'绩效评价记录须由评分人本人签署姓名与日期；汇总表须登记各评分人及其评分明细，确保可归属。',
+      reason:'合规审核 Agent 结论：ALCOA-1 已整改，修订已接受', status:'已接受', proposer:'合规审核 Agent', date:'2026-11-18', handledAt:'2026-11-20 10:24', handler:'张工' }
+  ],
+  revTemplates: {
+    'ALCOA-3': { docId:'SOP-QA-033', clause:'4.1 记录同步性',
+      before:'各类记录应当在活动完成后及时填写。',
+      after:'各类记录必须在活动发生的同时（同步）完成填写；电子系统应开启审计追踪，纸质记录当场签署日期时间。' },
+    'ALCOA-5': { docId:'SOP-QA-033', clause:'4.3 数据更正',
+      before:'数据录入错误时可在系统中直接修改保存。',
+      after:'电子数据修改须保留审计追踪（修改前后值、修改人、时间、原因）；关键数据修改须经双人复核。' }
+  },
   inspections: [
     { id:'INSP-26001', sample:'Batch-261101', item:'含量测定', unit:'%', lower:95, upper:105, values:[99.2,98.8,100.1,99.6,97.9,99.4,100.3,98.7,99.8,99.1], date:'2026-11-03', analyst:'李工', result:'合格' },
     { id:'INSP-26002', sample:'Batch-261105', item:'溶出度', unit:'%', lower:80, upper:100, values:[88.4,87.9,89.1,88.6,88.2,89.4,88.8,87.7,88.9,88.3], date:'2026-11-05', analyst:'李工', result:'合格' },
@@ -1376,24 +1416,47 @@ VIEWS.regulatory = function(){
         <div class="todo-item"><span class="dot" style="color:#b45309"></span><div class="todo-main"><b>原始记录未留存</b><div class="todo-meta">作废草稿不得覆盖原始数据</div></div></div>
       </div></div>`;
   } else {
-    const events=[
-      {id:'AUDIT-0921',time:'2026-11-12 09:42',user:'李工',obj:'INSP-26004 / 含量测定',action:'修改结果 93.8%',reason:'原始图谱复核确认',risk:'高'},
-      {id:'AUDIT-0920',time:'2026-11-10 14:15',user:'张工',obj:'SOP-QA-020 / V2.0',action:'批准发布',reason:'年度修订',risk:'低'},
-      {id:'AUDIT-0919',time:'2026-11-08 11:03',user:'王工',obj:'SUP-004 / 绩效评价',action:'评分由 72 改为 64',reason:'补充偏差数据',risk:'中'},
-      {id:'AUDIT-0918',time:'2026-11-05 16:28',user:'陈工',obj:'CHG-2026-032',action:'新增影响评估',reason:'变更流程要求',risk:'低'},
-      {id:'AUDIT-0917',time:'2026-11-02 08:55',user:'系统',obj:'Batch-261101 / 检验数据',action:'结构化录入 10 条',reason:'LIMS 接口同步',risk:'低'}
-    ];
+    /* ---- 文件修订：依据合规审核结论修订文件，保留修订痕迹 ---- */
+    const revs=state.docRevisions;
+    const pending=revs.filter(r=>r.status==='待接受');
+    const accepted=revs.filter(r=>r.status==='已接受');
+    const rejected=revs.filter(r=>r.status==='已拒绝');
+    const docOf=r=>state.docs.find(d=>d.id===r.docId)||{id:r.docId,title:'未知文件',version:'—'};
+    const revBadge=s=>s==='待接受'?'<span class="badge amber">待接受</span>':s==='已接受'?'<span class="badge green">已接受</span>':'<span class="badge">已拒绝</span>';
+    const revCard=r=>{
+      const d=docOf(r);
+      const trace=r.status==='已拒绝'
+        ?`<span class="rev-del">${esc(r.before)}</span><span class="rev-ins muted-ins">（修订已拒绝，原文继续生效）</span>`
+        :`<span class="rev-del">${esc(r.before)}</span> <span class="rev-ins">${esc(r.after)}</span>`;
+      return `<div class="card rev-card ${r.status==='已接受'?'rev-done':''}">
+        <div class="card-head"><div><h3>${esc(d.id)} · ${esc(d.title)}</h3>
+          <div class="sub">${esc(r.clause)} · 版本 ${esc(d.version)} · 修订提议 ${esc(r.date)}</div></div>
+          <div class="spacer"></div>${revBadge(r.status)}</div>
+        <div class="rev-basis"><span class="tagline">依据合规审核结论</span>
+          <div class="small" style="margin-top:4px"><b>${esc(r.source)}</b> ${esc(r.sourceTitle)}</div>
+          <div class="tiny muted" style="margin-top:2px">审核结论：${esc(r.conclusion)}</div></div>
+        <div class="rev-track"><div class="tiny muted" style="margin-bottom:6px">修订内容（保留修订痕迹）</div>
+          <p class="rev-text">${trace}</p>
+          <div class="tiny muted" style="margin-top:6px">修订理由：${esc(r.reason)} · 提议人：${esc(r.proposer)}${r.handledAt?` · 处理：${esc(r.handler)} 于 ${esc(r.handledAt)}`:''}</div></div>
+        ${r.status==='待接受'?`<div class="row" style="margin-top:10px">${btn('accept-rev','接受修订',r.id,'btn btn-sm')}${btn('reject-rev','拒绝',r.id,'ghost btn-sm')}</div>`:''}
+      </div>`;
+    };
     body=`<div class="grid g4" style="margin-bottom:14px">
-      <div class="kpi"><div class="k-label">审计追踪覆盖率</div><div class="k-value">100%</div><div class="k-foot">关键系统均已开启</div></div>
-      <div class="kpi"><div class="k-label">本周期数据变更</div><div class="k-value">${events.length}</div><div class="k-foot">全部保留操作人与原因</div></div>
-      <div class="kpi warn"><div class="k-label">待复核变更</div><div class="k-value">${events.filter(e=>e.risk==='高').length}</div><div class="k-foot">需在批审核时确认</div></div>
-      <div class="kpi"><div class="k-label">共享账号</div><div class="k-value">0</div><div class="k-foot">符合 21 CFR Part 11</div></div></div>
-      ${table(['追踪 ID','时间','操作人','对象','操作','原因','风险'],
-        events.map(e=>`<tr><td class="mono small">${e.id}</td><td class="small">${esc(e.time)}</td><td>${esc(e.user)}</td><td class="small">${esc(e.obj)}</td>
-        <td class="small">${esc(e.action)}</td><td class="small muted">${esc(e.reason)}</td><td>${levelBadge(e.risk)}</td></tr>`))}`;
+      <div class="kpi ${pending.length?'warn':''}"><div class="k-label">待接受修订</div><div class="k-value">${pending.length}</div><div class="k-foot">均来自合规审核结论</div></div>
+      <div class="kpi"><div class="k-label">已接受修订</div><div class="k-value">${accepted.length}</div><div class="k-foot">痕迹与台账永久保留</div></div>
+      <div class="kpi"><div class="k-label">已拒绝修订</div><div class="k-value">${rejected.length}</div><div class="k-foot">原文继续生效</div></div>
+      <div class="kpi"><div class="k-label">涉及文件</div><div class="k-value">${new Set(revs.map(r=>r.docId)).size}</div><div class="k-foot">接受后版本自动升位</div></div></div>
+      ${pending.length?`<div class="filter-bar"><span class="small">合规审核 Agent 已按审核结论生成 ${pending.length} 条文件修订，逐条核对或：</span>
+        <div style="flex:1"></div>${btn('accept-all-revs','✔ 一键接受所有修订','','btn btn-sm')}</div>`:''}
+      ${pending.length?`<div class="section-title">待接受修订（依据合规审核最后结论）</div>${pending.map(revCard).join('')}`:`<div class="note blue" style="margin-bottom:14px">当前无待接受修订。可在「合规审核」页运行智能审核，按最新审核结论一键生成文件修订。</div>`}
+      ${(accepted.length||rejected.length)?`<div class="section-title">修订台账（已处理，痕迹保留）</div>${(accepted.length?accepted.concat(rejected):rejected).map(revCard).join('')}`:''}
+      ${table(['修订编号','文件','条款','依据结论','状态','处理时间','处理人'],
+        revs.map(r=>`<tr><td class="mono small">${esc(r.id)}</td><td><b class="small">${esc(r.docId)}</b><span class="sub">${esc(docOf(r).title)}</span></td>
+        <td class="small">${esc(r.clause)}</td><td class="small">${esc(r.source)}</td><td>${revBadge(r.status)}</td>
+        <td class="small">${esc(r.handledAt||'—')}</td><td>${esc(r.handler||'—')}</td></tr>`))}`;
   }
-  return pageHead('REGULATORY & QMS','法规与体系','法规情报追踪、SOP 全生命周期、ALCOA+ 合规审核与数据完整性自检。')
-    + tabBar('regulatory',['法规情报','体系文件','合规审核','数据完整性'],tab) + body;
+  return pageHead('REGULATORY & QMS','法规与体系','法规情报追踪、SOP 全生命周期、合规审核结论驱动的文件修订与痕迹管理。')
+    + tabBar('regulatory',['法规情报','体系文件','合规审核','文件修订'],tab) + body;
 };
 
 /* ---------------- 检验与数据 ---------------- */
@@ -1986,7 +2049,54 @@ const ACTIONS = {
   'run-compliance':()=>{
     const fail=state.complianceItems.filter(i=>!i.checked);
     openModal('智能审核结论',`<p class="small">本次共检查 <b>${state.complianceItems.length}</b> 项 ALCOA+ 要求，符合 <b style="color:#1e7d53">${state.complianceItems.length-fail.length}</b> 项，待整改 <b style="color:#c0392b">${fail.length}</b> 项。</p>
-      ${fail.length?`<div class="divider"></div>${fail.map(f=>`<div class="check-item" style="margin-bottom:6px;border-color:#f0c9c5;background:#fdeceb"><span class="dot" style="color:#c0392b;margin-top:6px"></span><span><b>${esc(f.item)}</b><br><span class="tiny">${esc(f.detail)}</span></span></div>`).join('')}`:'<div class="note blue" style="margin-top:12px">全部符合，建议保持当前记录习惯。</div>'}`);
+      ${fail.length?`<div class="divider"></div>${fail.map(f=>`<div class="check-item" style="margin-bottom:6px;border-color:#f0c9c5;background:#fdeceb"><span class="dot" style="color:#c0392b;margin-top:6px"></span><span><b>${esc(f.item)}</b><br><span class="tiny">${esc(f.detail)}</span></span></div>`).join('')}
+        <div class="note blue" style="margin-top:12px">可依据以上审核结论对相关体系文件发起修订，修订将以痕迹方式保留，供逐条或一键接受。</div>`:'<div class="note blue" style="margin-top:12px">全部符合，建议保持当前记录习惯。</div>'}`,
+      fail.length?`<button class="btn ghost" data-act="close-modal">关闭</button><button class="btn" data-act="gen-revisions">按结论生成文件修订</button>`:`<button class="btn ghost" data-act="close-modal">关闭</button>`);
+  },
+  /* ---- 文件修订（依据合规审核结论，保留修订痕迹） ---- */
+  'gen-revisions':()=>{
+    const fail=state.complianceItems.filter(i=>!i.checked);
+    if(!fail.length){ closeModal(); toast('当前审核结论全部符合，无需生成修订','success'); return; }
+    let added=0;
+    fail.forEach(f=>{
+      const dup=state.docRevisions.find(r=>r.source===f.id&&r.status==='待接受');
+      if(dup) return;
+      const tpl=state.revTemplates[f.id]||{docId:'SOP-QA-033',clause:'9.1 合规性补充条款',before:'（原文条款待评估）',after:`针对合规审核结论 ${f.id}（${f.item}）${f.detail} 的整改要求，修订对应条款并同步相关记录表单。`};
+      state.docRevisions.unshift({id:uid('REV-'),docId:tpl.docId,source:f.id,sourceTitle:f.item,
+        conclusion:`智能审核结论：${f.item}未符合——${f.detail}`,
+        clause:tpl.clause,before:tpl.before,after:tpl.after,
+        reason:`合规审核 Agent 结论：${f.id} 未符合，须修订文件并保留修订痕迹`,
+        status:'待接受',proposer:'合规审核 Agent',date:today(),handledAt:'',handler:''});
+      added++;
+    });
+    closeModal(); navigate('regulatory','文件修订');
+    toast(added?`已依据审核结论生成 ${added} 条文件修订（待接受）`:'审核结论对应的修订已存在，无需重复生成',added?'success':'warn');
+  },
+  'accept-rev':(el)=>{
+    const r=state.docRevisions.find(x=>x.id===el.dataset.id); if(!r||r.status!=='待接受') return;
+    const d=state.docs.find(x=>x.id===r.docId);
+    r.status='已接受'; r.handledAt=today()+' '+new Date().toTimeString().slice(0,5); r.handler='质量管理员';
+    if(d){ d.version=d.version.replace(/(\d+)$/,(m)=>String(Number(m)+1)); d.status='修订中'; d.updated=today(); }
+    saveState(); render();
+    toast(`修订已接受：${r.docId} ${r.clause}（版本升至 ${d?d.version:'—'}，痕迹与台账已保留）`,'success');
+  },
+  'reject-rev':(el)=>{
+    const r=state.docRevisions.find(x=>x.id===el.dataset.id); if(!r||r.status!=='待接受') return;
+    r.status='已拒绝'; r.handledAt=today()+' '+new Date().toTimeString().slice(0,5); r.handler='质量管理员';
+    saveState(); render(); toast('修订已拒绝，原文继续生效，痕迹保留在台账中','warn');
+  },
+  'accept-all-revs':()=>{
+    const pend=state.docRevisions.filter(r=>r.status==='待接受');
+    if(!pend.length){ toast('没有待接受的修订','warn'); return; }
+    const now=today()+' '+new Date().toTimeString().slice(0,5);
+    const docIds=new Set();
+    pend.forEach(r=>{
+      r.status='已接受'; r.handledAt=now; r.handler='质量管理员';
+      const d=state.docs.find(x=>x.id===r.docId);
+      if(d){ d.version=d.version.replace(/(\d+)$/,(m)=>String(Number(m)+1)); d.status='修订中'; d.updated=today(); docIds.add(r.docId); }
+    });
+    saveState(); render();
+    toast(`已一键接受 ${pend.length} 条修订，涉及 ${docIds.size} 份文件版本升位，全部痕迹保留`,'success');
   },
 
   /* 检验与数据 */
