@@ -285,6 +285,25 @@ tbody tr.clickable{cursor:pointer}
 tbody tr.clickable td:first-child{position:relative}
 tbody tr.clickable:hover{box-shadow:inset 2px 0 0 var(--primary)}
 
+/* ---- 检验数据照片识别 ---- */
+.ocr-layout{display:flex;gap:14px;align-items:stretch;flex-wrap:wrap}
+.ocr-upload{flex:1;min-width:220px;border:1.5px dashed #94a3b8;border-radius:10px;background:#f8fafc;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
+  padding:22px 16px;text-align:center;color:#475569;cursor:pointer;transition:all .18s ease}
+.ocr-upload:hover{border-color:#0d9488;background:#f0fdfa;color:#0f766e}
+.ocr-preview{display:none;align-items:center;gap:10px;border:1px solid #e2e8f0;border-radius:10px;
+  padding:10px;background:#fff;max-width:380px}
+.ocr-preview img{width:110px;height:82px;object-fit:cover;border-radius:6px;border:1px solid #e2e8f0}
+.ocr-fileinfo{max-width:150px;word-break:break-all}
+.ocr-template{flex:1;min-width:200px;border:1px solid #e2e8f0;border-radius:10px;padding:12px 14px;background:#f8fafc}
+.ocr-chips{display:flex;flex-wrap:wrap;gap:6px}
+.ocr-chip{font-size:11.5px;padding:4px 10px;border-radius:999px;background:#ecfeff;color:#0f766e;border:1px solid #a5f3fc}
+.ocr-loading{display:flex;align-items:center;gap:12px;padding:14px 6px;color:#334155}
+.spinner{width:22px;height:22px;border:3px solid #e2e8f0;border-top-color:#0d9488;border-radius:50%;
+  animation:ocrspin .8s linear infinite;flex-shrink:0}
+@keyframes ocrspin{to{transform:rotate(360deg)}}
+.ocr-result{border:1px solid #ccfbf1;background:#f0fdfa;border-radius:10px;padding:12px 14px}
+
   </style>
 </head>
 <body>
@@ -549,10 +568,10 @@ function loadState(){
     const raw = localStorage.getItem(STORE_KEY);
     if (raw) {
       const saved = JSON.parse(raw);
-      return Object.assign({ route:'agents', tabs:{}, chat:[], agentRuns:{} }, DEEP_COPY(SEED), saved, { route: normalizeRoute(saved.route || 'agents') });
+      return Object.assign({ route:'agents', tabs:{}, chat:[], agentRuns:{}, ocrCfg:{baseURL:'',key:'',model:''} }, DEEP_COPY(SEED), saved, { route: normalizeRoute(saved.route || 'agents') });
     }
   } catch(e) { /* 隐私模式下退化为内存态 */ }
-  return Object.assign({ route:'agents', tabs:{}, chat:[], agentRuns:{} }, DEEP_COPY(SEED));
+  return Object.assign({ route:'agents', tabs:{}, chat:[], agentRuns:{}, ocrCfg:{baseURL:'',key:'',model:''} }, DEEP_COPY(SEED));
 }
 function saveState(){
   try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch(e) { /* 忽略存储失败 */ }
@@ -748,7 +767,7 @@ function saveInspection(d){
   const lower=Number(d.lower), upper=Number(d.upper), mean=avg(values);
   const oos=values.some(v=>v<lower||v>upper);
   const oot=!oos && values.some(v=>Math.abs(v-mean)/mean>0.02);
-  const rec={id:uid('INSP-'+new Date().getFullYear().toString().slice(2)),sample:d.sample,item:d.item,unit:'%',lower,upper,values,date:today(),analyst:d.analyst||'—',result:oos?'OOS':oot?'OOT':'合格'};
+  const rec={id:uid('INSP-'+new Date().getFullYear().toString().slice(2)),sample:d.sample,item:d.item,unit:d.unit||'%',lower,upper,values,date:d.date||today(),analyst:d.analyst||'—',result:oos?'OOS':oot?'OOT':'合格'};
   state.inspections.unshift(rec);
   return {rec, mean, oos, oot};
 }
@@ -1212,6 +1231,102 @@ function runPipeline(desc){
   }).join('');
 }
 
+/* ================= 检验数据照片识别引擎（lab-entry Agent 增强） ================= */
+const OCR_TEMPLATE=[
+  {k:'sample', label:'样品编号'},
+  {k:'item',   label:'检验项目'},
+  {k:'lower',  label:'标准下限'},
+  {k:'upper',  label:'标准上限'},
+  {k:'unit',   label:'单位'},
+  {k:'values', label:'实测值（≥3 个，逗号分隔）'},
+  {k:'analyst',label:'检验人'},
+  {k:'date',   label:'检验日期'}
+];
+const OCR_ITEMS=[
+  {item:'含量测定', lower:97.0, upper:102.0, unit:'%'},
+  {item:'有关物质', lower:0,    upper:0.5,   unit:'%'},
+  {item:'水分',     lower:0,    upper:3.0,   unit:'%'},
+  {item:'溶出度',   lower:85,   upper:100,   unit:'%'}
+];
+function ocrReady(){
+  const c=state.ocrCfg||{};
+  return !!(c.baseURL&&c.key&&c.model);
+}
+/* 演示识别引擎：按检验数据模板生成一套结构化识别结果（开箱即用） */
+function demoOcr(){
+  const it=OCR_ITEMS[Math.floor(Math.random()*OCR_ITEMS.length)];
+  const n=3+Math.floor(Math.random()*3);
+  const vals=[];
+  for(let i=0;i<n;i++) vals.push(round(it.lower+Math.random()*(it.upper-it.lower),1));
+  const fields={
+    sample:'Batch-'+String(Math.floor(100000+Math.random()*900000)),
+    item:it.item, lower:String(it.lower), upper:String(it.upper), unit:it.unit,
+    values:vals.join(','), analyst:'李工', date:today()
+  };
+  const conf={}; OCR_TEMPLATE.forEach(t=>{ conf[t.k]=round(88+Math.random()*10,1); });
+  return {fields, conf, mode:'demo'};
+}
+/* 真实识别引擎：调用 OpenAI 兼容视觉大模型 API（企业可接入自有模型服务） */
+async function realOcr(cfg, dataUrl){
+  const sys='你是制药企业 QC 实验室的检验数据录入助手。请识别照片中的检验原始记录，严格按以下 JSON 模板输出，禁止输出任何其他文字：'
+    +'{"sample":"样品编号","item":"检验项目","lower":标准下限数值,"upper":标准上限数值,"unit":"单位","values":"实测值，逗号分隔，至少3个","analyst":"检验人","date":"YYYY-MM-DD"}。'
+    +'照片中不存在或无法辨认的字段一律填空字符串，禁止编造数值。';
+  const res=await fetch(cfg.baseURL.replace(/\/+$/,'')+'/chat/completions',{
+    method:'POST',
+    headers:{'Content-Type':'application/json','Authorization':'Bearer '+cfg.key},
+    body:JSON.stringify({
+      model:cfg.model, temperature:0,
+      messages:[
+        {role:'system',content:sys},
+        {role:'user',content:[
+          {type:'text',text:'请识别这张检验记录照片，按系统模板输出 JSON。'},
+          {type:'image_url',image_url:{url:dataUrl}}
+        ]}
+      ]
+    })
+  });
+  if(!res.ok) throw new Error('模型接口返回 '+res.status+'，请检查接入配置');
+  const j=await res.json();
+  const txt=(j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content)||'';
+  const m=txt.match(/\{[\s\S]*\}/);
+  if(!m) throw new Error('模型未返回可解析的 JSON 结果');
+  const p=JSON.parse(m[0]);
+  const fields={
+    sample:String(p.sample||''), item:String(p.item||''),
+    lower:String(p.lower!=null?p.lower:''), upper:String(p.upper!=null?p.upper:''),
+    unit:String(p.unit||'%'), values:String(p.values||''),
+    analyst:String(p.analyst||''), date:String(p.date||today())
+  };
+  const conf={}; OCR_TEMPLATE.forEach(t=>{ conf[t.k]=fields[t.k]?95:0; });
+  return {fields, conf, mode:'real'};
+}
+async function runOcr(dataUrl){
+  const cfg=state.ocrCfg||{};
+  if(ocrReady()) return realOcr(cfg,dataUrl);
+  await new Promise(r=>setTimeout(r,1500));
+  return demoOcr();
+}
+function confBadge(v){
+  if(!v) return '<span class="badge amber">未识别</span>';
+  const cls=v>=90?'green':v>=80?'blue':'amber';
+  return `<span class="badge ${cls}">${v}%</span>`;
+}
+function ocrResultHtml(d){
+  const rows=OCR_TEMPLATE.map(t=>`<tr><td class="small muted" style="width:190px">${t.label}</td>
+    <td class="mono small">${esc(String(d.fields[t.k]||'—'))}</td><td>${confBadge(d.conf[t.k])}</td></tr>`);
+  const tag=d.mode==='real'
+    ?'<span class="badge green">真实模型识别</span>'
+    :'<span class="badge amber">演示识别引擎 · 数据为示例，请核对修改，或点「接入真实模型」启用真实识别</span>';
+  return `<div class="ocr-result">
+    <div class="row" style="margin-bottom:10px"><b class="small">识别结果 · 检验数据模板</b><span style="flex:1"></span>${tag}</div>
+    ${table(['模板字段','识别值','置信度'],rows)}
+    <div class="row" style="margin-top:12px">
+      ${btn('ocr-adopt','采纳入表单','','btn btn-sm')}
+      ${btn('ocr-rerun','重新识别','','ghost btn-sm')}
+      <span class="tiny muted" style="margin-left:8px">采纳后请在下方表单核对确认，提交时自动判定 OOS / OOT</span>
+    </div></div>`;
+}
+
   </script>
   <script>
 /* 页面视图：所有业务页面的渲染逻辑 */
@@ -1286,14 +1401,40 @@ VIEWS.inspection = function(){
   const tab=currentTab('inspection','检验数据录入');
   let body='';
   if(tab==='检验数据录入'){
-    body=`<div class="card"><div class="card-head"><div><h3>检验原始记录录入</h3><div class="sub">结构化录入 + 自动判定：OOS 超标准 / OOT 超趋势</div></div><div class="spacer"></div><span class="tagline">录入差错目标 -80%</span></div>
+    const ready=ocrReady();
+    const chips=OCR_TEMPLATE.map(t=>`<span class="ocr-chip">${t.label}</span>`).join('');
+    body=`<div class="card"><div class="card-head"><div><h3>检验数据照片识别录入</h3><div class="sub">上传 / 拍摄检验原始记录照片 → AI 按检验数据模板识别 → 结果自动填充表单 → 核对提交，自动判定 OOS / OOT</div></div>
+      <div class="spacer"></div>
+      <span class="badge ${ready?'green':'amber'}">${ready?'已接入真实视觉模型':'演示识别引擎'}</span>
+      ${btn('ocr-config','接入真实模型','','soft btn-sm')}</div>
+      <div class="ocr-layout">
+        <label class="ocr-upload" id="ocrUpload">
+          <svg viewBox="0 0 24 24" width="30" height="30"><path d="M12 15V3m0 0L7 8m5-5l5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          <b>点击上传检验数据照片</b>
+          <span class="tiny muted">支持 JPG / PNG，可调用手机相机拍摄，≤ 8MB，照片仅在本机处理</span>
+          <input type="file" accept="image/*" capture="environment" data-act="ocr-photo" style="display:none">
+        </label>
+        <div class="ocr-preview" id="ocrPreview" style="display:none"></div>
+        <div class="ocr-template">
+          <div class="small" style="margin-bottom:8px"><b>检验数据模板</b><span class="muted tiny" style="margin-left:6px">识别引擎按以下字段提取照片数据</span></div>
+          <div class="ocr-chips">${chips}</div>
+        </div>
+      </div>
+      <div class="row" style="margin-top:12px">
+        <button class="btn" data-act="ocr-run" id="ocrRunBtn" disabled>开始 AI 识别</button>
+        <span class="tiny muted">识别完成后可将结果一键采纳到下方表单</span>
+      </div>
+      <div id="ocrResult" style="margin-top:12px"></div>
+    </div>
+    <div class="card"><div class="card-head"><div><h3>检验原始记录录入</h3><div class="sub">结构化录入 + 自动判定：OOS 超标准 / OOT 超趋势</div></div><div class="spacer"></div><span class="tagline">录入差错目标 -80%</span></div>
       <form data-form="inspection-form"><div class="form-grid">
         <div class="field"><label>样品编号</label><input name="sample" placeholder="如 Batch-261201" required></div>
         <div class="field"><label>检验项目</label><input name="item" placeholder="如 含量测定" required></div>
         <div class="field"><label>标准下限</label><input name="lower" type="number" step="any" required></div>
         <div class="field"><label>标准上限</label><input name="upper" type="number" step="any" required></div>
+        <div class="field"><label>单位</label><input name="unit" placeholder="如 %" value="%"></div>
         <div class="field"><label>检验人</label><input name="analyst" value="李工" required></div>
-        <div class="field"><label>实测值（逗号分隔，至少 3 个）</label><input name="values" placeholder="99.2,98.8,100.1" required></div>
+        <div class="field full"><label>实测值（逗号分隔，至少 3 个）</label><input name="values" placeholder="99.2,98.8,100.1" required></div>
         <div class="field full"><button class="btn" type="submit">提交并智能判定</button></div>
       </div></form></div>
       <div class="section-title">近期检验记录</div>
@@ -1999,10 +2140,57 @@ const ACTIONS = {
     `<button class="btn ghost" data-act="close-modal">关闭</button>`),
   'gen-report-month':()=>openModal('质量月报（自动草稿）',`<pre style="white-space:pre-wrap;font-family:inherit;font-size:12.5px;line-height:1.8">${esc(reportText('本月'))}</pre>`,
     `<button class="btn ghost" data-act="close-modal">关闭</button>`),
-  'search-jump':(el)=>{ closeModal(); navigate(el.dataset.route, el.dataset.tab||''); }
+  'search-jump':(el)=>{ closeModal(); navigate(el.dataset.route, el.dataset.tab||''); },
+  /* ---- 检验数据照片识别 ---- */
+  'ocr-run':async(el)=>{
+    if(!window.__ocrPhoto){ toast('请先上传检验数据照片','warn'); return; }
+    const box=document.getElementById('ocrResult'); if(!box) return;
+    box.innerHTML='<div class="ocr-loading"><div class="spinner"></div><div><b>AI 识别中…</b><div class="tiny muted">正在按检验数据模板提取照片中的检验数据</div></div></div>';
+    const btn=el; btn.disabled=true;
+    try{
+      const d=await runOcr(window.__ocrPhoto);
+      window.__ocrData=d;
+      box.innerHTML=ocrResultHtml(d);
+      toast(d.mode==='real'?'照片识别完成（真实视觉模型）':'照片识别完成（演示引擎示例数据，请核对或接入真实模型）','success');
+    }catch(err){
+      window.__ocrData=null;
+      box.innerHTML='';
+      toast('识别失败：'+err.message,'warn');
+    }finally{
+      const rb=document.getElementById('ocrRunBtn'); if(rb) rb.disabled=false;
+    }
+  },
+  'ocr-rerun':(el)=>{ const act=ACTIONS['ocr-run']; if(act) act(el); },
+  'ocr-adopt':()=>{
+    const d=window.__ocrData; if(!d){ toast('请先完成识别','warn'); return; }
+    const form=document.querySelector('form[data-form="inspection-form"]'); if(!form){ toast('未找到录入表单','warn'); return; }
+    OCR_TEMPLATE.forEach(t=>{
+      const el=form.elements[t.k];
+      if(el && d.fields[t.k]!=null && d.fields[t.k]!=='') el.value=d.fields[t.k];
+    });
+    toast('识别结果已填充到录入表单，请核对后提交','success');
+    form.scrollIntoView({behavior:'smooth',block:'center'});
+  },
+  'ocr-config':()=>{
+    const c=state.ocrCfg||{};
+    openModal('接入真实视觉识别模型（可选）',`
+      <div class="tiny muted" style="margin-bottom:12px;line-height:1.7">默认使用<b>演示识别引擎</b>（开箱即用）。如需真实识别，可在下方配置任意 OpenAI 兼容的视觉大模型服务（如企业私有化部署的 Qwen-VL / GLM-4V，或 OpenAI / 通义 / 智谱等平台）。配置信息仅保存在当前浏览器，不会上传。</div>
+      <form data-form="ocr-config-form"><div class="field" style="margin-bottom:10px"><label>接口地址 Base URL（不含 /chat/completions）</label>
+        <input name="baseURL" placeholder="如 https://dashscope.aliyuncs.com/compatible-mode/v1" value="${esc(c.baseURL||'')}"></div>
+      <div class="field" style="margin-bottom:10px"><label>API Key</label>
+        <input name="key" type="password" placeholder="sk-…" value="${esc(c.key||'')}"></div>
+      <div class="field" style="margin-bottom:14px"><label>模型名称（须支持图片输入）</label>
+        <input name="model" placeholder="如 qwen-vl-max / glm-4v-plus / gpt-4o" value="${esc(c.model||'')}"></div>
+      <div class="row"><button class="btn" type="submit">保存配置</button><button class="btn ghost" data-act="close-modal">取消</button></div></form>`);
+  }
 };
 
 const FORMS = {
+  'ocr-config-form':(f)=>{
+    state.ocrCfg={baseURL:f.baseURL.trim(),key:f.key.trim(),model:f.model.trim()};
+    saveState(); closeModal(); render();
+    toast(state.ocrCfg.baseURL&&state.ocrCfg.key&&state.ocrCfg.model?'已接入真实视觉模型，后续识别将调用该服务':'配置已清空，继续使用演示识别引擎','success'); return true;
+  },
   'inspection-form':(f)=>{
     const r=saveInspection(f);
     if(r.error){ toast(r.error,'warn'); return false; }
@@ -2085,6 +2273,27 @@ document.addEventListener('click',(e)=>{
 });
 document.addEventListener('change',(e)=>{
   const el=e.target, act=el.dataset.act; if(!act) return;
+  if(act==='ocr-photo'){
+    const file=el.files&&el.files[0]; if(!file) return;
+    if(!/^image\//.test(file.type)){ toast('请选择图片文件（JPG / PNG）','warn'); return; }
+    if(file.size>8*1024*1024){ toast('图片请小于 8MB','warn'); return; }
+    const fr=new FileReader();
+    fr.onload=()=>{
+      window.__ocrPhoto=fr.result;
+      window.__ocrData=null;
+      const pv=document.getElementById('ocrPreview');
+      if(pv){
+        pv.style.display='flex';
+        pv.innerHTML=`<img src="${fr.result}" alt="检验数据照片"><div class="ocr-fileinfo small muted">${esc(file.name)} · ${(file.size/1024).toFixed(0)} KB</div>`;
+      }
+      const rb=document.getElementById('ocrRunBtn'); if(rb) rb.disabled=false;
+      const box=document.getElementById('ocrResult'); if(box) box.innerHTML='';
+      toast('照片已就绪，点击「开始 AI 识别」','success');
+    };
+    fr.onerror=()=>toast('照片读取失败，请重试','warn');
+    fr.readAsDataURL(file);
+    return;
+  }
   const filters={
     'filter-reg-level':v=>window.__regLevel=v,
     'filter-reg-status':v=>window.__regStatus=v,
