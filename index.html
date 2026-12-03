@@ -313,6 +313,8 @@ tbody tr.clickable:hover{box-shadow:inset 2px 0 0 var(--primary)}
 .rev-del{text-decoration:line-through;color:#c0392b;background:#fdeceb;border-radius:3px;padding:1px 4px}
 .rev-ins{color:#1e7d53;background:#e8f7ef;text-decoration:underline;border-radius:3px;padding:1px 4px;font-weight:600}
 .muted-ins{color:#8a94a6;background:#f1f5f9;text-decoration:none;font-weight:400}
+.other-item{border-style:dashed;border-color:#94a3b8;background:#f8fafc}
+.other-item.done{border-color:#0d9488;background:#f0fdfa}
 
   </style>
 </head>
@@ -454,7 +456,8 @@ const SEED = {
     { id:'ALCOA-6', item:'完整（Complete）', detail:'含所有数据与相关元数据', checked:true },
     { id:'ALCOA-7', item:'一致（Consistent）', detail:'按时间顺序、格式统一', checked:true },
     { id:'ALCOA-8', item:'持久（Enduring）', detail:'保存期限内可读可用', checked:true },
-    { id:'ALCOA-9', item:'可获得（Available）', detail:'审计与检查时可及时调取', checked:true }
+    { id:'ALCOA-9', item:'可获得（Available）', detail:'审计与检查时可及时调取', checked:true },
+    { id:'ALCOA-OTHER', item:'其他（自定义检查项）', detail:'点击右侧「编辑」可自由填写本项的检查名称与内容', checked:false, custom:true }
   ],
   docRevisions: [
     { id:'REV-2601', docId:'SOP-QA-001', source:'ALCOA-3', sourceTitle:'同步记录（Contemporaneous）',
@@ -604,14 +607,20 @@ let state = loadState();
 const LEGACY_ROUTES = { dashboard:'agents', map:'agents', roadmap:'agents' };
 function normalizeRoute(r){ return LEGACY_ROUTES[r] || r; }
 function loadState(){
+  let st;
   try {
     const raw = localStorage.getItem(STORE_KEY);
     if (raw) {
       const saved = JSON.parse(raw);
-      return Object.assign({ route:'agents', tabs:{}, chat:[], agentRuns:{}, ocrCfg:{baseURL:'',key:'',model:''} }, DEEP_COPY(SEED), saved, { route: normalizeRoute(saved.route || 'agents') });
+      st = Object.assign({ route:'agents', tabs:{}, chat:[], agentRuns:{}, ocrCfg:{baseURL:'',key:'',model:''} }, DEEP_COPY(SEED), saved, { route: normalizeRoute(saved.route || 'agents') });
     }
   } catch(e) { /* 隐私模式下退化为内存态 */ }
-  return Object.assign({ route:'agents', tabs:{}, chat:[], agentRuns:{}, ocrCfg:{baseURL:'',key:'',model:''} }, DEEP_COPY(SEED));
+  if (!st) st = Object.assign({ route:'agents', tabs:{}, chat:[], agentRuns:{}, ocrCfg:{baseURL:'',key:'',model:''} }, DEEP_COPY(SEED));
+  /* 迁移：旧数据自动补上可自由编辑的「其他」检查项 */
+  if (Array.isArray(st.complianceItems) && !st.complianceItems.some(i=>i.id==='ALCOA-OTHER')) {
+    st.complianceItems.push({ id:'ALCOA-OTHER', item:'其他（自定义检查项）', detail:'点击右侧「编辑」可自由填写本项的检查名称与内容', checked:false, custom:true });
+  }
+  return st;
 }
 function saveState(){
   try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch(e) { /* 忽略存储失败 */ }
@@ -1406,7 +1415,10 @@ VIEWS.regulatory = function(){
     const done=state.complianceItems.filter(i=>i.checked).length;
     body=`<div class="grid g32"><div class="card"><div class="card-head"><div><h3>ALCOA+ 记录合规自检</h3><div class="sub">每条记录经得起追溯</div></div><div class="spacer"></div><span class="badge ${done===state.complianceItems.length?'green':'amber'}">${done}/${state.complianceItems.length}</span></div>
       <div class="progress" style="margin-bottom:12px"><i style="width:${done/state.complianceItems.length*100}%"></i></div>
-      ${state.complianceItems.map(i=>`<label class="check-item ${i.checked?'done':''}" style="margin-bottom:7px"><input type="checkbox" data-act="toggle-check" data-id="${i.id}" ${i.checked?'checked':''}>
+      ${state.complianceItems.map(i=>i.custom
+        ?`<label class="check-item other-item ${i.checked?'done':''}" style="margin-bottom:7px"><input type="checkbox" data-act="toggle-check" data-id="${i.id}" ${i.checked?'checked':''}>
+        <span><b>${esc(i.item)}</b><br><span class="tiny muted">${esc(i.detail)}</span></span><span style="flex:1"></span>${btn('edit-other-item','✎ 编辑','','soft btn-sm')}</label>`
+        :`<label class="check-item ${i.checked?'done':''}" style="margin-bottom:7px"><input type="checkbox" data-act="toggle-check" data-id="${i.id}" ${i.checked?'checked':''}>
         <span><b>${esc(i.item)}</b><br><span class="tiny muted">${esc(i.detail)}</span></span></label>`).join('')}
       <div class="row" style="margin-top:12px">${btn('run-compliance','智能审核并生成结论','','soft btn-sm')}</div></div>
       <div class="card"><div class="card-head"><h3>审核要点提示</h3></div>
@@ -2046,6 +2058,13 @@ const ACTIONS = {
     const i=state.complianceItems.find(x=>x.id===el.dataset.id); if(!i) return;
     i.checked=el.checked; saveState(); render();
   },
+  'edit-other-item':()=>{
+    const i=state.complianceItems.find(x=>x.id==='ALCOA-OTHER'); if(!i) return;
+    showFormModal('编辑「其他」检查项（自由填写）',[
+      {name:'item',label:'检查项名称',required:true,full:true,value:i.item,placeholder:'如 电子签名合规性'},
+      {name:'detail',label:'检查内容 / 说明',type:'textarea',full:true,value:i.detail,placeholder:'自由填写本项要检查的具体内容与判定标准'}
+    ],'other-item-form','保存编辑');
+  },
   'run-compliance':()=>{
     const fail=state.complianceItems.filter(i=>!i.checked);
     openModal('智能审核结论',`<p class="small">本次共检查 <b>${state.complianceItems.length}</b> 项 ALCOA+ 要求，符合 <b style="color:#1e7d53">${state.complianceItems.length-fail.length}</b> 项，待整改 <b style="color:#c0392b">${fail.length}</b> 项。</p>
@@ -2296,6 +2315,13 @@ const ACTIONS = {
 };
 
 const FORMS = {
+  'other-item-form':(f)=>{
+    const i=state.complianceItems.find(x=>x.id==='ALCOA-OTHER'); if(!i) return false;
+    i.item=f.item.trim()||'其他（自定义检查项）';
+    i.detail=f.detail.trim()||'自由填写内容';
+    saveState(); closeModal(); render();
+    toast('「其他」检查项已更新：'+i.item,'success'); return true;
+  },
   'ocr-config-form':(f)=>{
     state.ocrCfg={baseURL:f.baseURL.trim(),key:f.key.trim(),model:f.model.trim()};
     saveState(); closeModal(); render();
