@@ -313,6 +313,15 @@ tbody tr.clickable:hover{box-shadow:inset 2px 0 0 var(--primary)}
 .rev-del{text-decoration:line-through;color:#c0392b;background:#fdeceb;border-radius:3px;padding:1px 4px}
 .rev-ins{color:#1e7d53;background:#e8f7ef;text-decoration:underline;border-radius:3px;padding:1px 4px;font-weight:600}
 .muted-ins{color:#8a94a6;background:#f1f5f9;text-decoration:none;font-weight:400}
+.rev-applied-hint{margin-top:10px;background:#e8f7ef;border:1px solid #b7e4cd;border-radius:8px;padding:8px 12px;font-size:11.5px;color:#1e7d53}
+.rev-file{margin-bottom:12px}
+.rev-result{margin-bottom:10px;padding:12px 14px}
+.rev-applied{margin:8px 0 12px;border:1px solid #b7e4cd;background:#f3fbf7;border-radius:8px;padding:10px 12px}
+.rev-applied-bar{background:#e8f7ef;border-left:3px solid #0d9488;border-radius:6px;padding:8px 12px;margin:4px 0 14px;font-size:12px;color:#1e7d53}
+.rev-applied-tag{font-size:11px;font-weight:700;color:#1e7d53;margin-bottom:6px}
+.rev-applied-row{display:flex;gap:8px;align-items:flex-start;margin:4px 0;font-size:12.5px;line-height:1.8}
+.rev-applied-k{flex:0 0 46px;color:#6b7280;font-size:11px;padding-top:2px}
+.rev-applied-src{margin-top:6px;font-size:11px;color:#8a94a6;border-top:1px dashed #cdeae4;padding-top:5px}
 .other-item{border-style:dashed;border-color:#94a3b8;background:#f8fafc}
 .other-item.done{border-color:#0d9488;background:#f0fdfa}
 /* ---- 法规原文链接 ---- */
@@ -1526,6 +1535,11 @@ VIEWS.regulatory = function(){
       const trace=r.status==='已拒绝'
         ?`<span class="rev-del">${esc(r.before)}</span><span class="rev-ins muted-ins">（修订已拒绝，原文继续生效）</span>`
         :`<span class="rev-del">${esc(r.before)}</span> <span class="rev-ins">${esc(r.after)}</span>`;
+      const actRow=r.status==='待接受'
+        ? `${btn('accept-rev','接受修订',r.id,'btn btn-sm')}${btn('reject-rev','拒绝',r.id,'ghost btn-sm')}`
+        : r.status==='已接受'
+        ? `${btn('view-doc','👁 查看修订后文件',d.id,'soft btn-sm')}${btn('download-doc','⬇ 下载 Word',d.id,'ghost btn-sm')}${btn('print-doc','🖨 打印 / PDF',d.id,'ghost btn-sm')}`
+        : `${btn('view-doc','👁 查看文件',d.id,'ghost btn-sm')}`;
       return `<div class="card rev-card ${r.status==='已接受'?'rev-done':''}">
         <div class="card-head"><div><h3>${esc(d.id)} · ${esc(d.title)}</h3>
           <div class="sub">${esc(r.clause)} · 版本 ${esc(d.version)} · 修订提议 ${esc(r.date)}</div></div>
@@ -1536,7 +1550,8 @@ VIEWS.regulatory = function(){
         <div class="rev-track"><div class="tiny muted" style="margin-bottom:6px">修订内容（保留修订痕迹）</div>
           <p class="rev-text">${trace}</p>
           <div class="tiny muted" style="margin-top:6px">修订理由：${esc(r.reason)} · 提议人：${esc(r.proposer)}${r.handledAt?` · 处理：${esc(r.handler)} 于 ${esc(r.handledAt)}`:''}</div></div>
-        ${r.status==='待接受'?`<div class="row" style="margin-top:10px">${btn('accept-rev','接受修订',r.id,'btn btn-sm')}${btn('reject-rev','拒绝',r.id,'ghost btn-sm')}</div>`:''}
+        ${r.status==='已接受'?`<div class="rev-applied-hint">✔ 本条款修订已写入文件正文，生效版本 <b>${esc(r.appliedVersion||d.version)}</b>，修订前后痕迹随文保留。${(d.versionHistory&&d.versionHistory.length>1)?`版本历史共 ${d.versionHistory.length} 条记录。`:''}</div>`:''}
+        <div class="row" style="margin-top:10px">${actRow}</div>
       </div>`;
     };
     body=`<div class="grid g4" style="margin-bottom:14px">
@@ -1547,11 +1562,20 @@ VIEWS.regulatory = function(){
       ${pending.length?`<div class="filter-bar"><span class="small">合规审核 Agent 已按审核结论生成 ${pending.length} 条文件修订，逐条核对或：</span>
         <div style="flex:1"></div>${btn('accept-all-revs','✔ 一键接受所有修订','','btn btn-sm')}</div>`:''}
       ${pending.length?`<div class="section-title">待接受修订（依据合规审核最后结论）</div>${pending.map(revCard).join('')}`:`<div class="note blue" style="margin-bottom:14px">当前无待接受修订。可在「合规审核」页运行智能审核，按最新审核结论一键生成文件修订。</div>`}
+      ${accepted.length?`<div class="section-title">修订后文件（已写回正文，可查看 / 下载）</div>
+        <div class="grid g2" style="margin-bottom:4px">${[...new Set(accepted.map(r=>r.docId))].map(id=>{
+          const fd=state.docs.find(x=>x.id===id)||{id:id,title:'未知文件',version:'—',status:''};
+          const n=accepted.filter(r=>r.docId===id).length;
+          return `<div class="card rev-file"><div class="card-head"><div><h3>${esc(fd.id)} · ${esc(fd.title)}</h3>
+            <div class="sub">已应用 ${n} 条修订 · 当前版本 ${esc(fd.version)}</div></div><div class="spacer"></div><span class="badge green">已修订</span></div>
+            <div class="row" style="margin-top:9px">${btn('view-doc','👁 查看修订后文件',fd.id,'soft btn-sm')}${btn('download-doc','⬇ 下载 Word',fd.id,'ghost btn-sm')}${btn('print-doc','🖨 打印 / PDF',fd.id,'ghost btn-sm')}</div></div>`;
+        }).join('')}</div>`:''}
       ${(accepted.length||rejected.length)?`<div class="section-title">修订台账（已处理，痕迹保留）</div>${(accepted.length?accepted.concat(rejected):rejected).map(revCard).join('')}`:''}
-      ${table(['修订编号','文件','条款','依据结论','状态','处理时间','处理人'],
+      ${table(['修订编号','文件','条款','依据结论','状态','处理时间','处理人','操作'],
         revs.map(r=>`<tr><td class="mono small">${esc(r.id)}</td><td><b class="small">${esc(r.docId)}</b><span class="sub">${esc(docOf(r).title)}</span></td>
         <td class="small">${esc(r.clause)}</td><td class="small">${esc(r.source)}</td><td>${revBadge(r.status)}</td>
-        <td class="small">${esc(r.handledAt||'—')}</td><td>${esc(r.handler||'—')}</td></tr>`))}`;
+        <td class="small">${esc(r.handledAt||'—')}</td><td>${esc(r.handler||'—')}</td>
+        <td>${r.status==='待接受'?btn('accept-rev','接受',r.id,'btn btn-sm'):(r.status==='已接受'?`${btn('view-doc','查看',docOf(r).id,'soft btn-sm')} ${btn('download-doc','下载',docOf(r).id,'ghost btn-sm')}`:btn('view-doc','查看',docOf(r).id,'ghost btn-sm'))}</td></tr>`))}`;
   }
   return pageHead('REGULATORY & QMS','法规与体系','IVD 法规情报追踪（NMPA / CMDE 指导原则 · 医保与集采 · IVDR / FDA）、SOP 全生命周期、合规审核结论驱动的文件修订与痕迹管理。')
     + tabBar('regulatory',['法规情报','体系文件','合规审核','文件修订'],tab) + body;
@@ -2331,9 +2355,10 @@ function buildSopContent(d){
     h+=sec(14,'模板特有条款（来自上传模板）')+p(`以下条款来自上传模板，平台已保留并在起草时对照采用：`);
     rest.forEach(x=>{ h+=`<h4 class="sop-sub">${esc(x.name)}</h4>`+`<pre class="sop-pre">${esc(x.text)}</pre>`; });
   }
-  h+=sec(rest.length?15:14,'版本历史')+tbl(['版本','日期','变更说明','编制/修订人'],[
-    [version,eff,`首次起草（AI 辅助生成；适用领域：${kn.name}；依据：${basis}${tpl?'；套用模板：'+tpl.name:''}）`,owner]
-  ]);
+  const vhRows=(d.versionHistory&&d.versionHistory.length)
+    ? d.versionHistory
+    : [[version,eff,`首次起草（AI 辅助生成；适用领域：${kn.name}；依据：${basis}${tpl?'；套用模板：'+tpl.name:''}）`,owner]];
+  h+=sec(rest.length?15:14,'版本历史')+tbl(['版本','日期','变更说明','编制/修订人'],vhRows);
   return h;
 }
 /* 生成可独立打开/打印/另存为 Word 的完整 HTML 文档 */
@@ -2363,6 +2388,14 @@ function sopFullHtml(d){
     .sop-tpl-quote{margin:10px 0;border:1px solid #fcd9a8;background:#fffaf0;border-radius:6px;overflow:hidden}
     .sop-tpl-tag{font-size:11px;font-weight:700;color:#a15c00;background:#fef3dc;padding:5px 12px;border-bottom:1px solid #fcd9a8}
     .sop-pre{margin:0;padding:10px 12px;font-size:11.5px;line-height:1.7;color:#5b4a2e;white-space:pre-wrap;word-break:break-word;font-family:inherit}
+    .rev-applied-bar{background:#e8f7ef;border-left:3px solid #0d9488;padding:8px 12px;margin:4px 0 14px;font-size:12px;color:#1e7d53}
+    .rev-applied{margin:8px 0 12px;border:1px solid #b7e4cd;background:#f3fbf7;border-radius:6px;padding:10px 12px}
+    .rev-applied-tag{font-size:11px;font-weight:700;color:#1e7d53;margin-bottom:6px}
+    .rev-applied-row{display:flex;gap:8px;align-items:flex-start;margin:4px 0;font-size:12px;line-height:1.8}
+    .rev-applied-k{flex:0 0 46px;color:#6b7280;font-size:11px}
+    .rev-del{text-decoration:line-through;color:#c0392b;background:#fdeceb;padding:1px 4px}
+    .rev-ins{color:#1e7d53;background:#e8f7ef;text-decoration:underline;padding:1px 4px;font-weight:600}
+    .rev-applied-src{margin-top:6px;font-size:11px;color:#8a94a6;border-top:1px dashed #cdeae4;padding-top:5px}
     .doc-foot{margin-top:26px;border-top:1px solid #e5e7eb;padding-top:10px;color:#9ca3af;font-size:11px;text-align:center}
     @media print{.doc-foot{display:none}}
   </style></head><body>
@@ -2376,6 +2409,8 @@ function sopFullHtml(d){
 function downloadSopDoc(id){
   const d=state.docs.find(x=>x.id===id); if(!d) return;
   if(!d.content){ d.content=buildSopContent(d); saveState(); }
+  const acc=state.docRevisions.filter(r=>r.docId===d.id&&r.status==='已接受');
+  if(acc.length && d.content.indexOf('REVAPPLY:start')<0){ applyRevisionToDoc(d); saveState(); }
   try{
     const blob=new Blob(['\ufeff',sopFullHtml(d)],{type:'application/msword;charset=utf-8'});
     const url=URL.createObjectURL(blob);
@@ -2390,10 +2425,76 @@ function downloadSopDoc(id){
 function printSopDoc(id){
   const d=state.docs.find(x=>x.id===id); if(!d) return;
   if(!d.content){ d.content=buildSopContent(d); saveState(); }
+  const acc=state.docRevisions.filter(r=>r.docId===d.id&&r.status==='已接受');
+  if(acc.length && d.content.indexOf('REVAPPLY:start')<0){ applyRevisionToDoc(d); saveState(); }
   const w=window.open('','_blank');
   if(!w){ toast('打印窗口被浏览器拦截，请允许弹窗，或改用「下载 Word」','warn'); return; }
   w.document.write(sopFullHtml(d)); w.document.close(); w.focus();
   setTimeout(()=>{ try{ w.print(); }catch(e){} },500);
+}
+
+/* ================= 文件修订：把已接受的修订真正写回文件正文 ================= */
+/* 版本号升位：V2.0 -> V2.1，V1 -> V2 */
+function bumpVersion(v){
+  const s=String(v||'V1.0');
+  if(/\d+$/.test(s)) return s.replace(/(\d+)$/,(m)=>String(Number(m)+1));
+  return s+'.1';
+}
+/* 单条修订在正文中的呈现块（保留修订前/后痕迹） */
+function revApplyBlock(r){
+  return `<div class="rev-applied">
+    <div class="rev-applied-tag">✔ 已应用修订 ${esc(r.id)} · ${esc(r.handledAt||r.date)} · ${esc(r.handler||'质量管理员')}${r.appliedVersion?' · 生效版本 '+esc(r.appliedVersion):''}</div>
+    <div class="rev-applied-row"><span class="rev-applied-k">修订前</span><span class="rev-del">${esc(r.before||'（原条款）')}</span></div>
+    <div class="rev-applied-row"><span class="rev-applied-k">修订后</span><span class="rev-ins">${esc(r.after)}</span></div>
+    <div class="rev-applied-src">修订依据：${esc(r.source)} ${esc(r.sourceTitle||'')} · ${esc(r.conclusion||r.reason||'')}</div>
+  </div>`;
+}
+/* 把修订块插到对应章节标题之后；找不到章节则插到版本历史之前/正文末尾 */
+function insertRevBlock(html,clause,block){
+  const m=/^\s*(\d+)/.exec(String(clause||''));
+  if(m){
+    const re=new RegExp('<h3 class="sop-h">\\s*'+m[1]+'\\.');
+    const hit=re.exec(html);
+    if(hit){
+      const end=html.indexOf('</h3>',hit.index);
+      if(end>0) return html.slice(0,end+5)+block+html.slice(end+5);
+    }
+  }
+  const vh=html.lastIndexOf('<h3 class="sop-h">');
+  if(vh>0) return html.slice(0,vh)+block+html.slice(vh);
+  return html+block;
+}
+/* 依据「已接受」修订重建该文件正文：升一次版本 + 写入修订后内容 + 追加版本历史 */
+function applyRevisionToDoc(d){
+  if(!d) return {applied:0,version:d?d.version:''};
+  const acc=state.docRevisions.filter(r=>r.docId===d.id&&r.status==='已接受');
+  if(!acc.length) return {applied:0,version:d.version};
+  const fresh=acc.filter(r=>!r.applied);
+
+  if(fresh.length){
+    const oldVer=d.version;
+    const beforeUpdated=d.updated||today();
+    if(!Array.isArray(d.versionHistory)||!d.versionHistory.length){
+      d.versionHistory=[[oldVer,beforeUpdated,`首次起草（AI 辅助生成；依据：${(d.basis||'公司质量管理体系要求')}）`,d.owner||'张工']];
+    }
+    d.version=bumpVersion(oldVer);
+    d.status='修订中';
+    d.updated=today();
+    d.versionHistory.unshift([d.version,today(),
+      `接受修订 ${fresh.map(r=>r.id).join('、')}（${fresh.map(r=>r.clause).join('；')}），修订痕迹保留`,
+      '质量管理员']);
+    fresh.forEach(r=>{ r.applied=true; r.appliedVersion=d.version; });
+  }
+
+  /* 全量重建正文，保证版本历史、条款位置一致；再插入所有已接受修订块 */
+  let html=buildSopContent(d);
+  acc.forEach(r=>{
+    if(!r.appliedVersion) r.appliedVersion=d.version;
+    html=insertRevBlock(html,r.clause,revApplyBlock(r));
+  });
+  html=`<!--REVAPPLY:start-->${acc.length?`<div class="rev-applied-bar">本文件含 ${acc.length} 条已接受修订，修订后内容已写入对应条款，痕迹如下保留。</div>`:''}<!--REVAPPLY:end-->`+html;
+  d.content=html;
+  return {applied:fresh.length,version:d.version};
 }
 
 /* 列表项点击详情：查看完整内容并可落实 */
@@ -2575,7 +2676,15 @@ const ACTIONS = {
   'view-doc':(el)=>{
     const d=state.docs.find(x=>x.id===el.dataset.id); if(!d) return;
     /* 旧草稿自动升级：无正文，或正文缺少「性能指标/检验方法」新结构时，按最新生成器刷新 */
-    if(!d.content || d.content.indexOf('性能指标与质量标准')<0 || d.content.indexOf('检验方法')<0){ d.content=buildSopContent(d); saveState(); }
+    const accRevs=state.docRevisions.filter(r=>r.docId===d.id&&r.status==='已接受');
+    let rebuilt=false;
+    if(!d.content || d.content.indexOf('性能指标与质量标准')<0 || d.content.indexOf('检验方法')<0){ d.content=buildSopContent(d); rebuilt=true; }
+    /* 已有已接受修订但正文里没有写回痕迹（旧数据）→ 补齐写回，确保看到的是修订后文本 */
+    if(accRevs.length && (rebuilt || d.content.indexOf('REVAPPLY:start')<0)){
+      applyRevisionToDoc(d);
+    }
+    saveState();
+    const revNote=accRevs.length?`<div class="note blue" style="margin-bottom:8px">本文件含 <b>${accRevs.length}</b> 条已接受修订（${accRevs.map(r=>esc(r.id)).join('、')}），修订后内容已写入对应条款，修订前后痕迹保留。</div>`:'';
     const attHtml=(d.template||d.basis||(d.basisFiles&&d.basisFiles.length))?`<div class="sop-source">
       <div class="section-title" style="margin-top:0">起草依据与模板</div>
       ${d.template?`<div class="row small"><span class="muted">起草模板</span><span class="badge blue">📄 ${esc(d.template.name)}</span></div>`:''}
@@ -2587,6 +2696,7 @@ const ACTIONS = {
       <button class="btn soft" data-act="print-doc" data-id="${esc(d.id)}">🖨 打印 / 存 PDF</button>
       <button class="btn" data-act="download-doc" data-id="${esc(d.id)}">⬇ 下载 Word（.doc）</button>`;
     openModal(d.id+' · '+esc(d.title),`<div class="row"><span class="badge blue">${esc(d.version)}</span>${statusBadge(d.status)}<span class="small muted">${esc(d.dept)} · ${esc(d.owner)} · 更新于 ${esc(d.updated)}</span></div>
+      ${revNote}
       ${attHtml}
       <div class="sop-doc">${d.content}</div>`,footer);
     const m=document.querySelector('#modalLayer .modal'); if(m) m.classList.add('modal-doc');
@@ -2595,8 +2705,16 @@ const ACTIONS = {
   'print-doc':(el)=>printSopDoc(el.dataset.id),
   'regen-doc':(el)=>{
     const d=state.docs.find(x=>x.id===el.dataset.id); if(!d) return;
-    d.content=buildSopContent(d); d.updated=today(); saveState();
-    toast(d.id+' 正文已按最新结构重新生成（含质量标准、检验方法与模板条款）','success');
+    const acc=state.docRevisions.filter(r=>r.docId===d.id&&r.status==='已接受');
+    if(acc.length){
+      /* 重建基础正文后再把已接受修订写回，避免重新生成时丢失修订结果 */
+      d.content=buildSopContent(d);
+      applyRevisionToDoc(d);
+    } else {
+      d.content=buildSopContent(d);
+    }
+    d.updated=today(); saveState();
+    toast(d.id+' 正文已按最新结构重新生成'+(acc.length?`，并保留 ${acc.length} 条已接受修订`:'')+'（含质量标准、检验方法与模板条款）','success');
     closeModal();
     setTimeout(()=>ACTIONS['view-doc']({dataset:{id:d.id}}),80);
   },
@@ -2665,9 +2783,9 @@ const ACTIONS = {
     const r=state.docRevisions.find(x=>x.id===el.dataset.id); if(!r||r.status!=='待接受') return;
     const d=state.docs.find(x=>x.id===r.docId);
     r.status='已接受'; r.handledAt=today()+' '+new Date().toTimeString().slice(0,5); r.handler='质量管理员';
-    if(d){ d.version=d.version.replace(/(\d+)$/,(m)=>String(Number(m)+1)); d.status='修订中'; d.updated=today(); }
+    const res=d?applyRevisionToDoc(d):{applied:0,version:''};
     saveState(); render();
-    toast(`修订已接受：${r.docId} ${r.clause}（版本升至 ${d?d.version:'—'}，痕迹与台账已保留）`,'success');
+    toast(`修订已接受并写入文件正文：${r.docId} ${r.clause}（版本升至 ${res.version||'—'}，痕迹与台账已保留）`,'success');
   },
   'reject-rev':(el)=>{
     const r=state.docRevisions.find(x=>x.id===el.dataset.id); if(!r||r.status!=='待接受') return;
@@ -2678,15 +2796,26 @@ const ACTIONS = {
     const pend=state.docRevisions.filter(r=>r.status==='待接受');
     if(!pend.length){ toast('没有待接受的修订','warn'); return; }
     const now=today()+' '+new Date().toTimeString().slice(0,5);
-    const docIds=new Set();
-    pend.forEach(r=>{
-      r.status='已接受'; r.handledAt=now; r.handler='质量管理员';
-      const d=state.docs.find(x=>x.id===r.docId);
-      if(d){ d.version=d.version.replace(/(\d+)$/,(m)=>String(Number(m)+1)); d.status='修订中'; d.updated=today(); docIds.add(r.docId); }
-    });
+    pend.forEach(r=>{ r.status='已接受'; r.handledAt=now; r.handler='质量管理员'; });
+    const docIds=[...new Set(pend.map(r=>r.docId))];
+    const results=docIds.map(id=>{
+      const d=state.docs.find(x=>x.id===id);
+      const res=d?applyRevisionToDoc(d):null;
+      return d?{doc:d,res:res}:null;
+    }).filter(Boolean);
     saveState(); render();
-    toast(`已一键接受 ${pend.length} 条修订，涉及 ${docIds.size} 份文件版本升位，全部痕迹保留`,'success');
+    const rows=results.map(x=>`<div class="card rev-result">
+        <div class="row"><b class="small">${esc(x.doc.id)} · ${esc(x.doc.title)}</b><span class="spacer" style="flex:1"></span><span class="badge blue">${esc(x.doc.version)}</span>${statusBadge(x.doc.status)}</div>
+        <div class="tiny muted" style="margin-top:4px">已写入正文 ${x.res?x.res.applied:0} 条修订，修订前后痕迹保留在对应条款内</div>
+        <div class="row" style="margin-top:8px">${btn('view-doc','👁 查看修订后文件',x.doc.id,'soft btn-sm')}${btn('download-doc','⬇ 下载 Word',x.doc.id,'ghost btn-sm')}${btn('print-doc','🖨 打印 / 存 PDF',x.doc.id,'ghost btn-sm')}</div>
+      </div>`).join('');
+    openModal('修订已接受 · 文件已更新',
+      `<p class="small">本次共接受 <b>${pend.length}</b> 条修订，涉及 <b>${results.length}</b> 份文件，均已写入正文并升位版本。可直接查看、下载或打印修订后的正式文本。</p>
+       <div style="margin-top:10px">${rows}</div>`,
+      `<button class="btn ghost" data-act="close-modal">关闭</button><button class="btn soft" data-act="goto-rev-tab">返回修订台账</button>`);
+    toast(`已一键接受 ${pend.length} 条修订，${results.length} 份文件正文已更新并升版`,'success');
   },
+  'goto-rev-tab':()=>{ closeModal(); navigate('regulatory','文件修订'); },
 
   /* ---- 文件资料库（WorkBuddy 资料库共享） ---- */
   'copy-sync-cmd':()=>{
