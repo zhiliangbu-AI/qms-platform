@@ -319,6 +319,14 @@ tbody tr.clickable:hover{box-shadow:inset 2px 0 0 var(--primary)}
 .reg-link{color:#0e7490;font-size:11.5px;text-decoration:none;border-bottom:1px dashed #67e8f9;margin-top:2px;display:inline-block;max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:bottom}
 .reg-link:hover{color:#0f766e;border-bottom-style:solid}
 
+/* ---- 起草模板 / 依据文件上传 ---- */
+.doc-upload{display:block;border:1.5px dashed #94a3b8;border-radius:8px;background:#f8fafc;padding:10px 12px;cursor:pointer;transition:all .18s ease}
+.doc-upload:hover{border-color:#0d9488;background:#f0fdfa}
+.doc-upload>span{font-size:12.5px;color:#0f766e;font-weight:600}
+.doc-upload .tiny{margin-top:4px;word-break:break-all}
+/* ---- 文件资料库卡片 ---- */
+.lib-card .card-head h3{font-size:13.5px;word-break:break-all}
+
   </style>
 </head>
 <body>
@@ -418,6 +426,14 @@ const CLUSTERS = [
   }
 ];
 
+/* WorkBuddy 资料库文件（由 WorkBuddy 会话同步，链接为真实资料库节点） */
+const LIBRARY_SPACE_URL='https://www.workbuddy.cn/space/s/aZ1rnALITELzBRoNG72s6Q';
+const LIBRARY_SEED=[
+  { id:'LIB-001', name:'IVD法规简报_2026-11-01_至_2026-11-30.html', kind:'网页简报', topic:'法规情报',
+    url:'https://www.workbuddy.cn/space/d/WmNTF8kgCLSc08TuyDxSBa', owner:'质量公共账号', updated:'2026-11-30',
+    note:'NMPA / CMDE / CFDI 官方动态 12 条、体系差距分析与修改建议、待核实事项' }
+];
+
 const NAV_GROUPS = [
   { label: '总览', items: [
     { route: 'agents', name: 'Agent 中心', icon: 'M12 2a4 4 0 110 8 4 4 0 010-8zm-7 20a7 7 0 0114 0M5 10v4m-2-2h4m12-2v4m-2-2h4' }
@@ -430,6 +446,7 @@ const NAV_GROUPS = [
   { label: '协同与知识域', items: [
     { route: 'supply', name: '供应与市场', icon: 'M3 7l9-4 9 4-9 4-9-4zm0 0v10l9 4 9-4V7M12 11v10' },
     { route: 'audit', name: '审计与知识', icon: 'M9 5H5v14h14V5h-4M9 3h6v4H9V3zm3 8v5m0 3v.5' },
+    { route: 'library', name: '文件资料库', icon: 'M4 5h7l2 2h7v12H4V5zm3 5h10m-10 4h10' },
     { route: 'decision', name: '质量决策', icon: 'M4 20V10m5 10V4m5 16v-6m5 6V8' }
   ]}
 ];
@@ -628,10 +645,10 @@ function loadState(){
     const raw = localStorage.getItem(STORE_KEY);
     if (raw) {
       const saved = JSON.parse(raw);
-      st = Object.assign({ route:'agents', tabs:{}, chat:[], agentRuns:{}, ocrCfg:{baseURL:'',key:'',model:''} }, DEEP_COPY(SEED), saved, { route: normalizeRoute(saved.route || 'agents') });
+      st = Object.assign({ route:'agents', tabs:{}, chat:[], agentRuns:{}, ocrCfg:{baseURL:'',key:'',model:''}, libFiles:DEEP_COPY(LIBRARY_SEED) }, DEEP_COPY(SEED), saved, { route: normalizeRoute(saved.route || 'agents') });
     }
   } catch(e) { /* 隐私模式下退化为内存态 */ }
-  if (!st) st = Object.assign({ route:'agents', tabs:{}, chat:[], agentRuns:{}, ocrCfg:{baseURL:'',key:'',model:''} }, DEEP_COPY(SEED));
+  if (!st) st = Object.assign({ route:'agents', tabs:{}, chat:[], agentRuns:{}, ocrCfg:{baseURL:'',key:'',model:''}, libFiles:DEEP_COPY(LIBRARY_SEED) }, DEEP_COPY(SEED));
   /* 迁移：旧数据自动补上可自由编辑的「其他」检查项 */
   if (Array.isArray(st.complianceItems) && !st.complianceItems.some(i=>i.id==='ALCOA-OTHER')) {
     st.complianceItems.push({ id:'ALCOA-OTHER', item:'其他（自定义检查项）', detail:'点击右侧「编辑」可自由填写本项的检查名称与内容', checked:false, custom:true });
@@ -650,7 +667,7 @@ function saveState(){
   try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch(e) { /* 忽略存储失败 */ }
 }
 function resetData(){
-  state = Object.assign({ route:state.route, tabs:{}, chat:[] }, DEEP_COPY(SEED));
+  state = Object.assign({ route:state.route, tabs:{}, chat:[], libFiles:DEEP_COPY(LIBRARY_SEED) }, DEEP_COPY(SEED));
   saveState(); render(); toast('演示数据已恢复到初始状态', 'success');
 }
 
@@ -1745,6 +1762,42 @@ function chatHtml(m){
   return `<div class="msg ${m.role}">${esc(m.text)}${m.cite?`<div class="cite">引用：${esc(m.cite)}</div>`:''}</div>`;
 }
 
+/* ---------------- 文件资料库（共享 WorkBuddy 资料库） ---------------- */
+VIEWS.library = function(){
+  const files=state.libFiles||[];
+  const kinds=[...new Set(files.map(f=>f.kind))];
+  const sel=window.__libKind||'';
+  const shown=sel?files.filter(f=>f.kind===sel):files;
+  const synced=files.filter(f=>f.source!=='本地登记').length;
+  body=`<div class="card tight" style="margin-bottom:14px"><div class="row">
+      <span class="tagline">WorkBuddy 资料库</span>
+      <span class="small muted">平台文件资料库与 WorkBuddy 资料库共享：由 WorkBuddy 会话同步文件清单，点击「打开原文」跳转资料库节点查看 / 下载</span>
+      <span style="flex:1"></span>
+      <a class="btn soft btn-sm" href="${esc(LIBRARY_SPACE_URL)}" target="_blank" rel="noopener">打开 WorkBuddy 资料库 ↗</a>
+    </div></div>
+    <div class="grid g4" style="margin-bottom:14px">
+      <div class="kpi"><div class="k-label">资料库文件</div><div class="k-value">${files.length}</div><div class="k-foot">含同步与本地登记</div></div>
+      <div class="kpi"><div class="k-label">WorkBuddy 同步</div><div class="k-value">${synced}</div><div class="k-foot">真实资料库节点链接</div></div>
+      <div class="kpi"><div class="k-label">本地登记</div><div class="k-value">${files.length-synced}</div><div class="k-foot">手动添加的外部文件</div></div>
+      <div class="kpi"><div class="k-label">文件类别</div><div class="k-value">${kinds.length}</div><div class="k-foot">按类别筛选</div></div>
+    </div>
+    <div class="filter-bar">${smallSelect([['','全部类别'],...kinds],sel,'filter-lib-kind')}
+      <span class="small muted">共 ${shown.length} 个文件</span><div style="flex:1"></div>
+      ${btn('open-lib-form','＋ 登记文件','','soft btn-sm')}</div>
+    <div class="grid g2">
+      ${shown.map(f=>`<div class="card lib-card">
+        <div class="card-head"><div><h3>${esc(f.name)}</h3><div class="sub">${esc(f.kind)} · ${esc(f.topic||'未分类')} · 更新 ${esc(f.updated)}</div></div><div class="spacer"></div>
+          <span class="badge ${f.source==='本地登记'?'gray':'blue'}">${esc(f.source||'WorkBuddy 同步')}</span></div>
+        <p class="small muted" style="min-height:36px">${esc(f.note||'—')}</p>
+        <div class="row"><span class="tiny muted">${esc(f.owner||'—')}</span><span style="flex:1"></span>
+          ${f.url?`<a class="btn ${f.source==='本地登记'?'ghost':'soft'} btn-sm" href="${esc(f.url)}" target="_blank" rel="noopener">打开原文 ↗</a>`:''}
+          ${btn('del-lib-file','删除',f.id,'ghost btn-sm')}</div>
+      </div>`).join('')||'<div class="empty">暂无文件，可点「登记文件」添加。</div>'}
+    </div>
+    <div class="note blue" style="margin-top:14px">同步说明：本平台为静态站点，文件清单由 WorkBuddy 会话检索资料库后同步（真实节点链接，需登录 WorkBuddy 打开原文）。在 WorkBuddy 中新增 / 更新文件后，可让我重新同步清单到平台。</div>`;
+  return pageHead('DOCUMENT LIBRARY','文件资料库','共享 WorkBuddy 资料库文件清单，集中查找质量体系文件、法规简报与记录模板。') + body;
+};
+
 /* ---------------- 质量决策 ---------------- */
 VIEWS.decision = function(){
   const t=state.trends[state.trends.length-1];
@@ -2065,16 +2118,38 @@ const ACTIONS = {
     r.status='评估中'; r.due=today(); saveState(); closeModal(); render();
     toast('已为 '+r.id+' 生成转化任务并指派 '+r.owner,'success');
   },
-  'open-doc-form':()=>showFormModal('AI 起草 SOP',[
-    {name:'title',label:'文件名称',required:true,full:true,placeholder:'如 计算机化系统数据完整性管理规程'},
-    {name:'dept',label:'归口部门',value:'质量保证部',type:'select',options:['质量保证部','质量控制部','生产部','研发部','采购部','IT 组']},
-    {name:'type',label:'文件类型',value:'管理规程',type:'select',options:['管理规程','操作规程','记录模板','技术标准']},
-    {name:'basis',label:'编制依据',full:true,value:'现行 GMP、ISO 13485 及内部质量体系要求'}
-  ],'submit-doc-form','生成草稿'),
+  'open-doc-form':()=>{
+    window.__docTemplate=null; window.__docBasisFiles=[];
+    openModal('AI 起草 SOP',`
+      <form data-form="submit-doc-form"><div class="form-grid">
+        <div class="field"><label>文件名称</label><input name="title" required placeholder="如 计算机化系统数据完整性管理规程"></div>
+        <div class="field"><label>归口部门</label>
+          ${smallSelect(['质量保证部','质量控制部','生产部','研发部','采购部','IT 组'],'质量保证部','', 'name="dept"')}</div>
+        <div class="field"><label>文件类型</label>
+          ${smallSelect(['管理规程','操作规程','记录模板','技术标准'],'管理规程','', 'name="type"')}</div>
+        <div class="field"><label>版本号</label><input name="version" value="V1.0"></div>
+        <div class="field full"><label>起草模板（Word 格式，选填）</label>
+          <label class="doc-upload"><input type="file" data-act="doc-template" accept=".doc,.docx" style="display:none">
+            <span>📄 点击上传 .doc / .docx 模板</span><div class="tiny muted" id="docTemplateName">未选择模板 · 将使用平台默认 SOP 结构</div></label></div>
+        <div class="field full"><label>编制依据（文字描述）</label>
+          <textarea name="basis" placeholder="如 现行 GMP、ISO 13485 及内部质量体系要求">现行 GMP、ISO 13485 及内部质量体系要求</textarea></div>
+        <div class="field full"><label>或上传编制依据文件（Word / PDF，可多选）</label>
+          <label class="doc-upload"><input type="file" data-act="doc-basis" accept=".doc,.docx,.pdf" multiple style="display:none">
+            <span>📎 点击上传 .doc / .docx / .pdf 文件</span><div class="tiny muted" id="docBasisNames">未上传依据文件</div></label></div>
+      </div><div class="row" style="margin-top:14px;justify-content:flex-end">
+        <button type="button" class="btn ghost" data-act="close-modal">取消</button>
+        <button type="submit" class="btn">生成草稿</button></div></form>`);
+  },
   'view-doc':(el)=>{
     const d=state.docs.find(x=>x.id===el.dataset.id); if(!d) return;
+    const attHtml=(d.template||(d.basisFiles&&d.basisFiles.length))?`<div class="section-title">起草依据与模板</div>
+      ${d.template?`<div class="row small"><span class="muted">起草模板</span><span class="badge blue">📄 ${esc(d.template.name)}</span></div>`:''}
+      ${d.basis?`<div class="row small" style="margin-top:4px"><span class="muted">编制依据</span><span>${esc(d.basis)}</span></div>`:''}
+      ${(d.basisFiles||[]).map(f=>`<div class="row small" style="margin-top:4px"><span class="muted">依据文件</span><span class="badge gray">📎 ${esc(f.name)} · ${(f.size/1024).toFixed(0)} KB</span></div>`).join('')}
+      <div class="tiny muted" style="margin-top:6px">文件已登记到草稿元数据；正式场景中由后端解析模板与依据文件内容并生成正文。</div>`:'';
     openModal(d.id+' · '+esc(d.title),`<div class="row"><span class="badge blue">${esc(d.version)}</span>${statusBadge(d.status)}<span class="small muted">${esc(d.dept)} · ${esc(d.owner)} · 更新于 ${esc(d.updated)}</span></div>
-      <div class="divider"></div><h4>1. 目的</h4><p class="small muted">规范${esc(d.title.replace(/规程|标准|模板/g,''))}相关活动，确保符合现行法规与体系要求。</p>
+      <div class="divider"></div>${attHtml}
+      <h4>1. 目的</h4><p class="small muted">规范${esc(d.title.replace(/规程|标准|模板/g,''))}相关活动，确保符合现行法规与体系要求。</p>
       <h4>2. 适用范围</h4><p class="small muted">适用于${esc(d.dept)}及相关部门涉及的全部活动与记录。</p>
       <h4>3. 职责</h4><p class="small muted">归口部门负责编写与维护，QA 负责审核与受控发放，执行部门按文件要求实施。</p>
       <h4>4. 程序</h4><p class="small muted">4.1 活动发起与记录；4.2 复核与批准；4.3 偏差与变更处理；4.4 归档与保存。</p>
@@ -2146,6 +2221,22 @@ const ACTIONS = {
     });
     saveState(); render();
     toast(`已一键接受 ${pend.length} 条修订，涉及 ${docIds.size} 份文件版本升位，全部痕迹保留`,'success');
+  },
+
+  /* ---- 文件资料库（WorkBuddy 资料库共享） ---- */
+  'open-lib-form':()=>showFormModal('登记文件到资料库',[
+    {name:'name',label:'文件名称',required:true,full:true,placeholder:'如 2026 年度内审报告.docx'},
+    {name:'kind',label:'文件类别',value:'体系文件',type:'select',options:['体系文件','法规简报','检验记录','记录模板','培训资料','审计报告','其他']},
+    {name:'topic',label:'业务主题',value:'质量体系',type:'select',options:['质量体系','法规情报','检验数据','问题改进','供应市场','审计知识','其他']},
+    {name:'url',label:'文件链接（选填）',full:true,placeholder:'WorkBuddy 资料库节点链接或外部链接 https://…'},
+    {name:'owner',label:'负责人',value:'质量管理员'},
+    {name:'note',label:'摘要说明',full:true,placeholder:'文件内容简要说明，便于检索'}
+  ],'submit-lib-form','登记文件'),
+  'del-lib-file':(el)=>{
+    const f=(state.libFiles||[]).find(x=>x.id===el.dataset.id); if(!f) return;
+    confirmAction('删除文件登记','确认从平台资料库清单移除「'+esc(f.name)+'」？不影响 WorkBuddy 资料库原文件。',()=>{
+      state.libFiles=state.libFiles.filter(x=>x.id!==el.dataset.id); saveState(); render(); toast('已从平台资料库清单移除','success');
+    });
   },
 
   /* 检验与数据 */
@@ -2345,6 +2436,11 @@ const ACTIONS = {
 };
 
 const FORMS = {
+  'submit-lib-form':(f)=>{
+    state.libFiles=state.libFiles||[];
+    state.libFiles.unshift({id:uid('LIB-'),name:f.name,kind:f.kind,topic:f.topic,url:f.url.trim(),owner:f.owner,note:f.note,updated:today(),source:'本地登记'});
+    saveState(); render(); toast('文件已登记到资料库清单','success'); return true;
+  },
   'other-item-form':(f)=>{
     const i=state.complianceItems.find(x=>x.id==='ALCOA-OTHER'); if(!i) return false;
     i.item=f.item.trim()||'其他（自定义检查项）';
@@ -2381,7 +2477,9 @@ const FORMS = {
   },
   'submit-doc-form':(f)=>{
     const code=uid('SOP-'+f.dept.slice(0,2)+'-');
-    state.docs.unshift({id:code,title:f.title,dept:f.dept,version:'V1.0',status:'草稿',updated:today(),owner:'张工'});
+    state.docs.unshift({id:code,title:f.title,dept:f.dept,type:f.type||'管理规程',version:f.version||'V1.0',status:'草稿',updated:today(),owner:'张工',
+      basis:f.basis||'', template:window.__docTemplate||null, basisFiles:window.__docBasisFiles||[]});
+    window.__docTemplate=null; window.__docBasisFiles=[];
     saveState(); closeModal(); navigate('regulatory','体系文件'); toast('已生成 SOP 草稿 '+code,'success'); return true;
   },
   'submit-capa-form':(f)=>{
@@ -2460,12 +2558,31 @@ document.addEventListener('change',(e)=>{
     fr.readAsDataURL(file);
     return;
   }
+  if(act==='doc-template'){
+    const file=el.files&&el.files[0]; if(!file) return;
+    if(!/\.(doc|docx)$/i.test(file.name)){ toast('起草模板仅支持 Word 格式（.doc / .docx）','warn'); return; }
+    window.__docTemplate={name:file.name,size:file.size};
+    const n=document.getElementById('docTemplateName'); if(n) n.textContent='已选择模板：'+file.name+'（'+(file.size/1024).toFixed(0)+' KB）';
+    toast('起草模板已选择：'+file.name,'success');
+    return;
+  }
+  if(act==='doc-basis'){
+    const fs=[...(el.files||[])];
+    const bad=fs.find(f=>!/\.(doc|docx|pdf)$/i.test(f.name));
+    if(bad){ toast('编制依据仅支持 Word / PDF 格式','warn'); return; }
+    window.__docBasisFiles=fs.map(f=>({name:f.name,size:f.size}));
+    const n=document.getElementById('docBasisNames');
+    if(n) n.textContent=fs.length?('已上传 '+fs.length+' 个文件：'+fs.map(f=>f.name).join('、')):'未上传依据文件';
+    toast('已登记 '+fs.length+' 个编制依据文件','success');
+    return;
+  }
   const filters={
     'filter-reg-domain':v=>window.__regDomain=v,
     'filter-reg-level':v=>window.__regLevel=v,
     'filter-reg-status':v=>window.__regStatus=v,
     'filter-sup-risk':v=>window.__supRisk=v,
-    'filter-spc':v=>{window.__spcItem=v;render();}
+    'filter-spc':v=>{window.__spcItem=v;render();},
+    'filter-lib-kind':v=>{window.__libKind=v;render();}
   };
   if(filters[act]){ filters[act](el.value); if(act!=='filter-spc') render(); }
 });
