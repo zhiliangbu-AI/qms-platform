@@ -691,6 +691,10 @@ function loadState(){
     st.libFiles=st.libFiles||[];
     LIBRARY_SEED.forEach(seed=>{ if(!st.libFiles.some(f=>f.id===seed.id)) st.libFiles.push(DEEP_COPY(seed)); });
   }
+  /* 迁移：合规审核对象文件——默认选中第一份受控文件 */
+  if (!st.auditDocId && Array.isArray(st.docs) && st.docs.length) {
+    st.auditDocId=(st.docs.find(d=>d.id==='SOP-QA-033')||st.docs[0]).id;
+  }
   return st;
 }
 function saveState(){
@@ -1486,7 +1490,16 @@ VIEWS.regulatory = function(){
         <td><div class="table-actions">${btn('view-doc','查看',d.id,'soft btn-sm')}${btn('revise-doc','发起修订',d.id,'ghost btn-sm')}</div></td></tr>`))}`;
   } else if(tab==='合规审核'){
     const done=state.complianceItems.filter(i=>i.checked).length;
-    body=`<div class="grid g32"><div class="card"><div class="card-head"><div><h3>ALCOA+ 记录合规自检</h3><div class="sub">每条记录经得起追溯</div></div><div class="spacer"></div><span class="badge ${done===state.complianceItems.length?'green':'amber'}">${done}/${state.complianceItems.length}</span></div>
+    const auditDoc=state.docs.find(d=>d.id===state.auditDocId)||state.docs[0];
+    const docOpts=state.docs.map(d=>[d.id,d.id+' · '+d.title]);
+    body=`<div class="card" style="margin-bottom:14px"><div class="row" style="gap:14px;align-items:center;flex-wrap:wrap">
+      <div><div class="section-title" style="margin:0">审核对象文件</div><div class="tiny muted" style="margin-top:2px">选择本次合规审核针对的体系文件，审核结论与文件修订将落到该文件</div></div>
+      <div style="flex:1"></div>
+      <span class="small muted">受审文件</span>
+      ${smallSelect(docOpts,auditDoc?auditDoc.id:'','audit-doc')}
+      ${auditDoc?`<span class="badge blue">${esc(auditDoc.version)}</span>${statusBadge(auditDoc.status)}`:''}
+    </div></div>
+    <div class="grid g32"><div class="card"><div class="card-head"><div><h3>ALCOA+ 记录合规自检</h3><div class="sub">每条记录经得起追溯</div></div><div class="spacer"></div><span class="badge ${done===state.complianceItems.length?'green':'amber'}">${done}/${state.complianceItems.length}</span></div>
       <div class="progress" style="margin-bottom:12px"><i style="width:${done/state.complianceItems.length*100}%"></i></div>
       ${state.complianceItems.map(i=>i.custom
         ?`<label class="check-item other-item ${i.checked?'done':''}" style="margin-bottom:7px"><input type="checkbox" data-act="toggle-check" data-id="${i.id}" ${i.checked?'checked':''}>
@@ -1517,7 +1530,7 @@ VIEWS.regulatory = function(){
         <div class="card-head"><div><h3>${esc(d.id)} · ${esc(d.title)}</h3>
           <div class="sub">${esc(r.clause)} · 版本 ${esc(d.version)} · 修订提议 ${esc(r.date)}</div></div>
           <div class="spacer"></div>${revBadge(r.status)}</div>
-        <div class="rev-basis"><span class="tagline">依据合规审核结论</span>
+        <div class="rev-basis"><span class="tagline">${r.source==='人工发起'?'人工发起修订':'依据合规审核结论'}</span>
           <div class="small" style="margin-top:4px"><b>${esc(r.source)}</b> ${esc(r.sourceTitle)}</div>
           <div class="tiny muted" style="margin-top:2px">审核结论：${esc(r.conclusion)}</div></div>
         <div class="rev-track"><div class="tiny muted" style="margin-bottom:6px">修订内容（保留修订痕迹）</div>
@@ -2617,29 +2630,36 @@ const ACTIONS = {
   },
   'run-compliance':()=>{
     const fail=state.complianceItems.filter(i=>!i.checked);
-    openModal('智能审核结论',`<p class="small">本次共检查 <b>${state.complianceItems.length}</b> 项 ALCOA+ 要求，符合 <b style="color:#1e7d53">${state.complianceItems.length-fail.length}</b> 项，待整改 <b style="color:#c0392b">${fail.length}</b> 项。</p>
+    const auditDoc=state.docs.find(d=>d.id===state.auditDocId)||state.docs[0];
+    const docInfo=auditDoc?`<div class="note blue" style="margin-bottom:10px">审核对象：<b>${esc(auditDoc.id)} · ${esc(auditDoc.title)}</b>（当前版本 ${esc(auditDoc.version)}）</div>`:`<div class="note blue" style="margin-bottom:10px">未选择审核对象文件，请先在上方选择。</div>`;
+    openModal('智能审核结论',docInfo+`<p class="small">本次共检查 <b>${state.complianceItems.length}</b> 项 ALCOA+ 要求，符合 <b style="color:#1e7d53">${state.complianceItems.length-fail.length}</b> 项，待整改 <b style="color:#c0392b">${fail.length}</b> 项。</p>
       ${fail.length?`<div class="divider"></div>${fail.map(f=>`<div class="check-item" style="margin-bottom:6px;border-color:#f0c9c5;background:#fdeceb"><span class="dot" style="color:#c0392b;margin-top:6px"></span><span><b>${esc(f.item)}</b><br><span class="tiny">${esc(f.detail)}</span></span></div>`).join('')}
-        <div class="note blue" style="margin-top:12px">可依据以上审核结论对相关体系文件发起修订，修订将以痕迹方式保留，供逐条或一键接受。</div>`:'<div class="note blue" style="margin-top:12px">全部符合，建议保持当前记录习惯。</div>'}`,
+        <div class="note blue" style="margin-top:12px">将依据以上结论对所选文件「${esc(auditDoc?auditDoc.title:'—')}」发起修订，修订以痕迹方式保留，供逐条或一键接受。</div>`:'<div class="note blue" style="margin-top:12px">全部符合，建议保持当前记录习惯。</div>'}`,
       fail.length?`<button class="btn ghost" data-act="close-modal">关闭</button><button class="btn" data-act="gen-revisions">按结论生成文件修订</button>`:`<button class="btn ghost" data-act="close-modal">关闭</button>`);
   },
   /* ---- 文件修订（依据合规审核结论，保留修订痕迹） ---- */
   'gen-revisions':()=>{
     const fail=state.complianceItems.filter(i=>!i.checked);
     if(!fail.length){ closeModal(); toast('当前审核结论全部符合，无需生成修订','success'); return; }
+    const auditDoc=state.docs.find(d=>d.id===state.auditDocId)||state.docs[0];
+    if(!auditDoc){ closeModal(); toast('请先在合规审核页选择审核对象文件','warn'); return; }
     let added=0;
     fail.forEach(f=>{
-      const dup=state.docRevisions.find(r=>r.source===f.id&&r.status==='待接受');
+      /* 同一受审文件 + 同一检查项的待接受修订不重复生成 */
+      const dup=state.docRevisions.find(r=>r.source===f.id&&r.docId===auditDoc.id&&r.status==='待接受');
       if(dup) return;
-      const tpl=state.revTemplates[f.id]||{docId:'SOP-QA-033',clause:'9.1 合规性补充条款',before:'（原文条款待评估）',after:`针对合规审核结论 ${f.id}（${f.item}）${f.detail} 的整改要求，修订对应条款并同步相关记录表单。`};
-      state.docRevisions.unshift({id:uid('REV-'),docId:tpl.docId,source:f.id,sourceTitle:f.item,
+      /* 沿用预置条款内容（若有），但目标文件始终为本次所选文件 */
+      const tpl=state.revTemplates[f.id]||{clause:'合规性补充条款',before:'（原文条款待评估）',
+        after:`针对合规审核结论 ${f.id}（${f.item}）${f.detail} 的整改要求，修订对应条款并同步相关记录表单。`};
+      state.docRevisions.unshift({id:uid('REV-'),docId:auditDoc.id,source:f.id,sourceTitle:f.item,
         conclusion:`智能审核结论：${f.item}未符合——${f.detail}`,
         clause:tpl.clause,before:tpl.before,after:tpl.after,
-        reason:`合规审核 Agent 结论：${f.id} 未符合，须修订文件并保留修订痕迹`,
+        reason:`合规审核 Agent 结论：${f.id} 未符合，须修订文件「${auditDoc.title}」并保留修订痕迹`,
         status:'待接受',proposer:'合规审核 Agent',date:today(),handledAt:'',handler:''});
       added++;
     });
     closeModal(); navigate('regulatory','文件修订');
-    toast(added?`已依据审核结论生成 ${added} 条文件修订（待接受）`:'审核结论对应的修订已存在，无需重复生成',added?'success':'warn');
+    toast(added?`已对「${auditDoc.title}」生成 ${added} 条文件修订（待接受）`:'该文件的审核结论修订已存在，无需重复生成',added?'success':'warn');
   },
   'accept-rev':(el)=>{
     const r=state.docRevisions.find(x=>x.id===el.dataset.id); if(!r||r.status!=='待接受') return;
@@ -3075,6 +3095,12 @@ document.addEventListener('change',(e)=>{
       });
     });
     toast('已登记 '+fs.length+' 个编制依据文件（Word 文件将自动提取正文）','success');
+    return;
+  }
+  if(act==='audit-doc'){
+    state.auditDocId=el.value; saveState(); render();
+    const d=state.docs.find(x=>x.id===el.value);
+    toast('审核对象已设为：'+(d?d.title:el.value),'success');
     return;
   }
   const filters={
