@@ -428,6 +428,8 @@ const CLUSTERS = [
 
 /* WorkBuddy 资料库文件（由 WorkBuddy 会话同步，链接为真实资料库节点） */
 const LIBRARY_SPACE_URL='https://www.workbuddy.cn/space/s/aZ1rnALITELzBRoNG72s6Q';
+const LIBRARY_SYNC_AT='2026-12-11 14:08';
+const LIBRARY_SYNC_CMD='请同步 WorkBuddy 资料库文件清单到质量平台：检索资料库全部文件，把文件名、类别、链接、更新时间同步到平台「文件资料库」（workbuddy.cn/space/d/ 真实节点链接），并发布更新后的平台。';
 const LIBRARY_SEED=[
   { id:'LIB-001', name:'IVD法规简报_2026-11-01_至_2026-11-30.html', kind:'网页简报', topic:'法规情报',
     url:'https://www.workbuddy.cn/space/d/WmNTF8kgCLSc08TuyDxSBa', owner:'质量公共账号', updated:'2026-12-02',
@@ -1777,11 +1779,13 @@ VIEWS.library = function(){
   const sel=window.__libKind||'';
   const shown=sel?files.filter(f=>f.kind===sel):files;
   const synced=files.filter(f=>f.source!=='本地登记').length;
-  body=`<div class="card tight" style="margin-bottom:14px"><div class="row">
+    body=`<div class="card tight" style="margin-bottom:14px"><div class="row">
       <span class="tagline">WorkBuddy 资料库</span>
-      <span class="small muted">平台文件资料库与 WorkBuddy 资料库共享：由 WorkBuddy 会话同步文件清单，点击「打开原文」跳转资料库节点查看 / 下载</span>
+      <span class="badge green" title="文件清单最近一次由 WorkBuddy 会话同步的时间">最近同步 ${esc(LIBRARY_SYNC_AT)}</span>
+      <span class="small muted">清单由 WorkBuddy 会话同步，点「打开原文」跳转资料库节点查看 / 下载（需登录 WorkBuddy）</span>
       <span style="flex:1"></span>
-      <a class="btn soft btn-sm" href="${esc(LIBRARY_SPACE_URL)}" target="_blank" rel="noopener">打开 WorkBuddy 资料库 ↗</a>
+      ${btn('copy-sync-cmd','复制同步指令','','soft btn-sm')}
+      <a class="btn ghost btn-sm" href="${esc(LIBRARY_SPACE_URL)}" target="_blank" rel="noopener">打开资料库 ↗</a>
     </div></div>
     <div class="grid g4" style="margin-bottom:14px">
       <div class="kpi"><div class="k-label">资料库文件</div><div class="k-value">${files.length}</div><div class="k-foot">含同步与本地登记</div></div>
@@ -1802,7 +1806,7 @@ VIEWS.library = function(){
           ${btn('del-lib-file','删除',f.id,'ghost btn-sm')}</div>
       </div>`).join('')||'<div class="empty">暂无文件，可点「登记文件」添加。</div>'}
     </div>
-    <div class="note blue" style="margin-top:14px">同步说明：本平台为静态站点，文件清单由 WorkBuddy 会话检索资料库后同步（真实节点链接，需登录 WorkBuddy 打开原文）。在 WorkBuddy 中新增 / 更新文件后，可让我重新同步清单到平台。</div>`;
+    <div class="note blue" style="margin-top:14px"><b>如何更新清单：</b>点上方「复制同步指令」→ 粘贴到 WorkBuddy 对话发给我 → 我会重新检索您的资料库、更新文件清单并发布平台。平台为静态站点，无法在浏览器内直接登录 WorkBuddy，采用「会话同步」方式保持清单与资料库一致；文件原文始终在 WorkBuddy 资料库中，打开时走您已登录的 WorkBuddy 账号。</div>`;
   return pageHead('DOCUMENT LIBRARY','文件资料库','共享 WorkBuddy 资料库文件清单，集中查找质量体系文件、法规简报与记录模板。') + body;
 };
 
@@ -2232,6 +2236,21 @@ const ACTIONS = {
   },
 
   /* ---- 文件资料库（WorkBuddy 资料库共享） ---- */
+  'copy-sync-cmd':()=>{
+    const cmd=LIBRARY_SYNC_CMD;
+    const done=()=>toast('同步指令已复制，粘贴到 WorkBuddy 对话即可更新资料库清单','success');
+    const fallback=()=>openModal('同步资料库清单',`<p class="small muted">请复制下面文字，粘贴到 WorkBuddy 对话发给我，我会重新检索资料库并更新平台清单。</p>
+      <textarea id="syncCmdText" style="width:100%;min-height:110px;font-size:12.5px;margin-top:8px">${esc(cmd)}</textarea>`,
+      `<button class="btn ghost" data-act="close-modal">关闭</button><button class="btn" data-act="select-sync-cmd">全选文字</button>`);
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(cmd).then(done).catch(fallback);
+    } else fallback();
+  },
+  'select-sync-cmd':()=>{
+    const ta=document.getElementById('syncCmdText'); if(!ta) return;
+    if(ta.select){ ta.select(); }
+    toast('已全选，请按 Ctrl/Cmd+C 复制','success');
+  },
   'open-lib-form':()=>showFormModal('登记文件到资料库',[
     {name:'name',label:'文件名称',required:true,full:true,placeholder:'如 2026 年度内审报告.docx'},
     {name:'kind',label:'文件类别',value:'体系文件',type:'select',options:['体系文件','法规简报','检验记录','记录模板','培训资料','审计报告','其他']},
