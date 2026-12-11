@@ -2165,6 +2165,47 @@ function templateOutline(parsed){
   });
   return heads;
 }
+/* 从上传文件的解析正文里抽取性能指标与检验方法（无大模型时的本地"读懂文件"引擎） */
+function extractSpecsFromSources(d){
+  const sources=[];
+  if(d.template&&d.template.parsed&&d.template.text) sources.push({name:d.template.name,blocks:d.template.parsed.blocks||[]});
+  (d.basisFiles||[]).forEach(f=>{ if(f&&f.parsed&&f.text) sources.push({name:f.name,blocks:f.parsed.blocks||[]}); });
+  /* 编制依据文字描述：按行拆成伪段落一并抽取 */
+  if(d.basis && /[≤≥＜＞％%]|不得少于|不得过|\d+\s*[~～-]\s*\d+/.test(d.basis)){
+    const lines=String(d.basis).split(/[\n；;，,]/).map(s=>s.trim()).filter(Boolean).map(text=>({type:'p',text}));
+    sources.push({name:'编制依据（文字描述）',blocks:lines});
+  }
+  const rows=[], methods=[], seen={};
+  const clean=s=>String(s==null?'':s).replace(/\s+/g,' ').replace(/\s*\|\s*$/,'').trim();
+  const addRow=(item,limit,method,src)=>{
+    item=clean(item); if(!item||item.length>26||seen[item]) return; seen[item]=1;
+    rows.push([item, clean(limit).slice(0,140)||'见原文', clean(method).slice(0,90)||'见源方法', src]);
+  };
+  const hasLimit=s=>/[≤≥＜＞<>％%ppm|mg|μg|℃|分钟|min|不得|不少于|不得过|范围|\d+\s*[~～-]\s*\d+/.test(s)&&/\d/.test(s);
+  const methodHit=s=>/高效液相|气相|液相色谱|HPLC|GC|色谱柱|流动相|检测波长|系统适用性|对照品|供试品|滴定|红外|原子吸收|溶出|卡氏|费休|检查法|测定法/.test(s);
+  sources.forEach(src=>(src.blocks||[]).forEach(b=>{
+    if(b.type==='table'){
+      b.rows.forEach(r=>{
+        if(r.length<2) return;
+        const item=clean(r[0]);
+        if(!item||/项目|指标|序号|检验项目|名称/.test(item)) return;
+        const limit=r.slice(1).find(c=>hasLimit(c))||r[1]||'';
+        const method=r.find(c=>methodHit(c))||'';
+        addRow(item,limit,method,src.name);
+      });
+    } else {
+      const t=clean(b.text);
+      const kv=t.match(/^([^：:，,；;]{2,24})[：:]\s*(.{2,100})$/);
+      if(kv&&hasLimit(kv[2])) addRow(kv[1],kv[2],'',src.name);
+      else if(hasLimit(t)&&t.length<=120){
+        const m=t.match(/^([^≤≥＜＞\d]{2,24})\s*(.*)$/);
+        if(m) addRow(m[1],m[2],'',src.name);
+      }
+      if(methodHit(t)&&t.length>=15&&methods.length<12) methods.push({name:src.name,text:t});
+    }
+  }));
+  return {rows:rows.slice(0,24),methods:methods.slice(0,12),sourceCount:sources.length};
+}
 /* 生成完整 SOP 正文（HTML 片段），内容随用户填写的名称/部门/依据/模板动态变化 */
 function buildSopContent(d){
   d=d||{};
@@ -2181,6 +2222,9 @@ function buildSopContent(d){
   const kn=pickKnowledge(title+' '+basis+' '+basisFiles.join(' '));
   const tpl=d.template||null;
   const heads=tpl&&tpl.parsed?templateOutline(tpl.parsed):[];
+  const extracted=extractSpecsFromSources(d);
+  const fileSpecs=extracted.rows.length?extracted.rows:null;   /* 从你上传的文件里抽到的真实指标 */
+  const specSource=fileSpecs?`已从第 ${extracted.sourceCount} 个上传文件中自动抽取 ${fileSpecs.length} 项性能指标`:`依据${esc(kn.name)}标准知识库生成（未从上传文件抽取到指标）`;
   const sec=(no,t)=>`<h3 class="sop-h">${no}. ${esc(t)}</h3>`;
   const p=t=>`<p class="sop-p">${esc(t)}</p>`;
   const li=arr=>`<ol class="sop-ol">${arr.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`;
@@ -2223,10 +2267,15 @@ function buildSopContent(d){
     '《中华人民共和国药典》现行版及公司内控质量标准',
     '《数据完整性与审计追踪管理规程》《偏差管理标准操作规程》'
   ])+tp(['依据','引用','参考文件']);
-  h+=sec(6,'性能指标与质量标准')+p(`以下为${esc(kn.name)}的关键质量属性（CQA）与放行标准，检验结果须逐项符合；内控标准严于法定标准时以内控标准判定。`)
-    +tbl(['检验项目','质量标准 / 限度','检验方法','依据'],kn.specs)+tp(['性能','质量','指标','标准','限度']);
+  h+=sec(6,'性能指标与质量标准')+p(`以下为${esc(kn.name)}的关键质量属性（CQA）与放行标准，检验结果须逐项符合；内控标准严于法定标准时以内控标准判定。指标来源：${specSource}。`)
+    +tbl(['检验项目','质量标准 / 限度','检验方法','依据'],fileSpecs||kn.specs)
+    +(fileSpecs?'':`<div class="tiny muted" style="margin-top:6px">未从上传文件识别到结构化指标，以上为品种标准参考值，请按你的内控标准核对替换。</div>`)+tp(['性能','质量','指标','标准','限度']);
   h+=sec(7,'检验方法')+p(`检验方法须经确认或验证后方可用于常规检验；方法的关键参数、系统适用性、计算与判定规则如下。`);
   kn.methods.forEach(m=>{ h+=`<h4 class="sop-sub">${esc(m.t)}</h4>`+tbl(['项目','内容与要求'],m.rows); });
+  if(extracted.methods.length){
+    h+=`<h4 class="sop-sub">7.x 来自你上传文件的方法原文（自动提取）</h4>`;
+    extracted.methods.forEach(m=>{ h+=`<div class="sop-tpl-quote"><div class="sop-tpl-tag">${esc(m.name)} · 方法段落</div><pre class="sop-pre">${esc(m.text)}</pre></div>`; });
+  }
   h+=tp(['检验方法','方法','测定法']);
   h+=sec(8,'操作程序')+p(`下列步骤为${short}的标准作业流程，须严格按顺序执行，每步均须同步填写原始记录。`);
   const steps=[
@@ -2497,12 +2546,15 @@ const ACTIONS = {
         <div class="field"><label>版本号</label><input name="version" value="V1.0"></div>
         <div class="field full"><label>起草模板（Word 格式，选填）</label>
           <label class="doc-upload"><input type="file" data-act="doc-template" accept=".doc,.docx" style="display:none">
-            <span>📄 点击上传 .doc / .docx 模板</span><div class="tiny muted" id="docTemplateName">未选择模板 · 将使用平台默认 SOP 结构</div></label></div>
-        <div class="field full"><label>编制依据（文字描述）</label>
-          <textarea name="basis" placeholder="如 现行 GMP、ISO 13485 及内部质量体系要求">现行 GMP、ISO 13485 及内部质量体系要求</textarea></div>
+            <span>📄 点击上传 .doc / .docx 模板</span><div class="tiny muted" id="docTemplateName">未选择模板 · 将使用平台默认 SOP 结构</div></label>
+          <div class="tiny muted" style="margin-top:5px">模板中的章节标题会被套用；若模板含「质量标准 / 检验项目 / 限度」表格，指标会自动抽取到正文（旧版 .doc 请另存为 .docx）。</div></div>
+        <div class="field full"><label>编制依据（文字描述，可直接写指标）</label>
+          <textarea name="basis" placeholder="如 现行 GMP；含量测定 98.5%~101.5%；水分 ≤0.5%">现行 GMP、ISO 13485 及内部质量体系要求</textarea>
+          <div class="tiny muted" style="margin-top:5px">填写带数值限度的指标（如「含量 ≥99.0%」「水分 ≤0.5%」），平台会自动抽取进质量标准表。</div></div>
         <div class="field full"><label>或上传编制依据文件（Word / PDF，可多选）</label>
           <label class="doc-upload"><input type="file" data-act="doc-basis" accept=".doc,.docx,.pdf" multiple style="display:none">
-            <span>📎 点击上传 .doc / .docx / .pdf 文件</span><div class="tiny muted" id="docBasisNames">未上传依据文件</div></label></div>
+            <span>📎 点击上传 .doc / .docx / .pdf 文件</span><div class="tiny muted" id="docBasisNames">未上传依据文件</div></label>
+          <div class="tiny muted" style="margin-top:5px">Word 文件会自动提取正文并抽取指标；PDF 仅登记文件名（当前环境无 PDF 解析能力）。</div></div>
       </div><div class="row" style="margin-top:14px;justify-content:flex-end">
         <button type="button" class="btn ghost" data-act="close-modal">取消</button>
         <button type="submit" class="btn">生成草稿</button></div></form>`);
