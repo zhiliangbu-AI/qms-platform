@@ -342,6 +342,9 @@ tbody tr.clickable:hover{box-shadow:inset 2px 0 0 var(--primary)}
 .sop-tbl{width:100%;border-collapse:collapse;margin:8px 0;font-size:12px}
 .sop-tbl th,.sop-tbl td{border:1px solid #dbe4e9;padding:6px 8px;text-align:left}
 .sop-tbl th{background:#f1f5f9}
+.sop-tpl-quote{margin:10px 0;border:1px solid #fcd9a8;background:#fffaf0;border-radius:8px;overflow:hidden}
+.sop-tpl-tag{font-size:11px;font-weight:700;color:#a15c00;background:#fef3dc;padding:5px 12px;border-bottom:1px solid #fcd9a8}
+.sop-pre{margin:0;padding:10px 12px;font-size:11.5px;line-height:1.7;color:#5b4a2e;white-space:pre-wrap;word-break:break-word;font-family:inherit;max-height:220px;overflow:auto}
 @media(max-width:640px){.sop-meta{grid-template-columns:repeat(2,1fr)}.modal.modal-doc{width:100%;max-height:94vh}}
 
   </style>
@@ -1480,7 +1483,7 @@ VIEWS.regulatory = function(){
       ${table(['文件编号','文件名称','归口部门','版本','状态','更新日期','负责人','操作'],
         state.docs.map(d=>`<tr class="clickable" data-act="detail" data-kind="doc" data-id="${d.id}" title="点击查看文件内容"><td class="mono small">${esc(d.id)}</td><td><b>${esc(d.title)}</b></td><td>${esc(d.dept)}</td><td class="mono">${esc(d.version)}</td>
         <td>${statusBadge(d.status)}</td><td class="small">${esc(d.updated)}</td><td>${esc(d.owner)}</td>
-        <td><div class="table-actions">${btn('view-doc','查看',d.id,'soft btn-sm')}${d.status!=='草稿'?btn('revise-doc','发起修订',d.id,'ghost btn-sm'):''}</div></td></tr>`))}`;
+        <td><div class="table-actions">${btn('view-doc','查看',d.id,'soft btn-sm')}${btn('revise-doc','发起修订',d.id,'ghost btn-sm')}</div></td></tr>`))}`;
   } else if(tab==='合规审核'){
     const done=state.complianceItems.filter(i=>i.checked).length;
     body=`<div class="grid g32"><div class="card"><div class="card-head"><div><h3>ALCOA+ 记录合规自检</h3><div class="sub">每条记录经得起追溯</div></div><div class="spacer"></div><span class="badge ${done===state.complianceItems.length?'green':'amber'}">${done}/${state.complianceItems.length}</span></div>
@@ -2006,6 +2009,162 @@ function sopDomain(txt){
 function sopShortTitle(d){
   return String(d.title||'标准操作规程').replace(/(管理|标准|操作)?(规程|规范|标准|模板|制度)$/,'') || d.title || '相关活动';
 }
+/* ===== 品种 / 领域知识库：为起草提供性能指标与检验方法（可被模板条款覆盖） ===== */
+const SOP_KNOWLEDGE=[
+  { key:/丙戊酸|戊酸|valpro/i, name:'丙戊酸（原料药）',
+    specs:[
+      ['性状','白色或类白色结晶性粉末；无臭；在乙醇中易溶，在水中略溶','目测 / 溶解度检查','药典现行版'],
+      ['鉴别 (1)','红外吸收光谱与丙戊酸对照品图谱一致','红外分光光度法','药典现行版'],
+      ['鉴别 (2)','供试品主峰保留时间与对照品主峰一致','高效液相色谱法','见 7.1'],
+      ['含量测定','按干燥品计算，含 C8H16O2 不得少于 99.0%、不得过 101.0%','HPLC 外标法','见 7.1'],
+      ['有关物质','单个未知杂质 ≤0.10%；总杂质 ≤0.50%；特定杂质符合规定','HPLC 面积归一化法','见 7.2'],
+      ['水分','不得过 0.5%','卡尔·费休法','药典现行版'],
+      ['炽灼残渣','不得过 0.1%','炽灼残渣检查法','药典现行版'],
+      ['重金属','不得过百万分之十','比色法 / 原子吸收法','药典现行版'],
+      ['残留溶剂','乙醇、甲醇、正己烷等残留量符合规定','顶空气相色谱法','药典现行版']
+    ],
+    methods:[
+      {t:'7.1 含量测定 — 高效液相色谱法（外标法）',rows:[
+        ['原理','对照品与供试品在相同色谱条件下分离，以峰面积按外标法计算含量。'],
+        ['色谱条件','色谱柱 C18（250 mm×4.6 mm，5 μm）；流动相 甲醇-0.1% 磷酸水溶液（70:30，v/v）；流速 1.0 mL/min；检测波长 210 nm；柱温 30 ℃；进样量 20 μL。'],
+        ['对照品溶液','精密称取丙戊酸对照品约 25 mg，置 25 mL 量瓶，加流动相溶解并稀释至刻度；精密量取 5 mL 置 25 mL 量瓶稀释至刻度，摇匀，滤过。'],
+        ['供试品溶液','精密称取本品约 25 mg，置 25 mL 量瓶，加流动相溶解并稀释至刻度，摇匀，滤过，取续滤液。'],
+        ['系统适用性','理论板数按丙戊酸峰计算不低于 2000；对照品连续进样 5 针，峰面积 RSD 不得过 2.0%；空白溶液无干扰峰。'],
+        ['测定与计算','分别进样对照品与供试品溶液并记录色谱图。含量(%) =（A样 / A对）×（W对 / W样）× 对照品含量 × 100%，按干燥品计。'],
+        ['结果判定','两次独立测定结果的相对偏差不得过 1.0%，平均值应符合含量测定限度。']]},
+      {t:'7.2 有关物质 — 高效液相色谱法',rows:[
+        ['方法','梯度洗脱，面积归一化法；必要时采用加校正因子的主成分自身对照法。'],
+        ['色谱条件','同 7.1，采用梯度程序：0→20 min 甲醇比例 60%→90%，20→30 min 保持 90%。'],
+        ['供试品溶液','取本品约 50 mg，置 50 mL 量瓶，加流动相溶解并稀释至刻度。'],
+        ['报告限度','报告阈值 0.05%；鉴定阈值 0.10%；质控阈值 0.15%。'],
+        ['计算','各杂质峰面积占总峰面积的百分比；单个未知杂质 ≤0.10%，总杂质 ≤0.50%。']]},
+      {t:'7.3 水分 — 卡尔·费休法',rows:[
+        ['原理','碘与二氧化硫在吡啶/甲醇介质中与水定量反应，以消耗的滴定液体积计算水分。'],
+        ['操作','取本品约 0.5 g，精密称定，加入已标定的卡尔·费休试剂中滴定至终点，同时做空白校正。'],
+        ['限度','水分不得过 0.5%。']]},
+      {t:'7.4 残留溶剂 — 顶空气相色谱法',rows:[
+        ['方法','顶空进样，毛细管色谱柱，FID 检测器；外标法定量。'],
+        ['限度','乙醇 ≤5000 ppm、甲醇 ≤3000 ppm、正己烷 ≤290 ppm，均应符合药典规定。'],
+        ['判定','各残留溶剂检出量均不得超过相应限度。']]}
+    ]},
+  { key:/体外诊断|IVD|试剂|诊断|检测/i, name:'体外诊断试剂',
+    specs:[
+      ['外观','试剂盒各组分完整、标签清晰，液体无浑浊、无沉淀','目测','产品技术要求'],
+      ['pH 值','在规定范围内（如 7.2～7.6）','酸度计','产品技术要求'],
+      ['精密度','批内 CV ≤10.0%，批间 CV ≤15.0%','重复检测 20 次','产品技术要求'],
+      ['准确度','回收率 85.0%～115.0%','加标回收试验','产品技术要求'],
+      ['线性','相关系数 r ≥0.9900（或按注册标准）','系列稀释测定','产品技术要求'],
+      ['检出限','不低于注册标准规定值','空白限 / 检出限试验','产品技术要求'],
+      ['特异性','交叉反应率符合规定','干扰试验','产品技术要求'],
+      ['稳定性','有效期内各项指标符合规定','加速 / 实时稳定性考察','产品技术要求']
+    ],
+    methods:[
+      {t:'7.1 精密度评价',rows:[
+        ['原理','同一批次对同一浓度样本重复检测，评价随机误差。'],
+        ['操作','取低、中、高三个浓度样本，各重复检测 20 次，记录测量值。'],
+        ['计算','均值、标准差 SD、变异系数 CV = SD / 均值 × 100%。'],
+        ['判定','批内 CV ≤10.0%，批间 CV ≤15.0% 为符合。']]},
+      {t:'7.2 准确度评价（加标回收）',rows:[
+        ['操作','在已知浓度样本中加入不同量标准品，测定回收浓度。'],
+        ['计算','回收率 =（测得量 − 样本原有量）/ 加入量 × 100%。'],
+        ['判定','回收率在 85.0%～115.0% 范围内。']]},
+      {t:'7.3 线性评价',rows:[
+        ['操作','配制至少 5 个浓度梯度样本，每浓度重复 2～3 次。'],
+        ['计算','以测量均值为 Y、理论浓度为 X 进行线性回归，得 r 值与回归方程。'],
+        ['判定','相关系数 r ≥0.9900。']]}
+    ]},
+  { key:/.*/, name:'通用质量活动',
+    specs:[
+      ['文件受控','使用现行有效版本，审批与发放记录完整','文件台账核对','文件控制程序'],
+      ['记录完整性','ALCOA+ 各项符合要求，无事后补录','数据完整性核查','数据完整性规程'],
+      ['培训有效性','相关岗位培训覆盖率与考核合格率 100%','培训档案核查','培训管理程序']
+    ],
+    methods:[
+      {t:'7.1 通用核查方法',rows:[
+        ['步骤','确认文件版本 → 核对记录与时间 → 抽查原始数据 → 复核计算 → 形成结论。'],
+        ['记录事项','核查过程须留存记录，包含核查人、日期、发现与处置。'],
+        ['判定','全部项目符合要求方可判定为合格；任一项不符合须启动偏差调查。']]}
+    ]}
+];
+function pickKnowledge(s){
+  const t=String(s||'');
+  for(const k of SOP_KNOWLEDGE) if(k.key.test(t)) return k;
+  return SOP_KNOWLEDGE[SOP_KNOWLEDGE.length-1];
+}
+/* ===== 纯前端解析上传的 .docx（ZIP + deflate-raw），提取段落与表格 ===== */
+async function readDocxText(file){
+  try{
+    const buf=await file.arrayBuffer(), dv=new DataView(buf);
+    let eocd=-1;
+    for(let i=buf.byteLength-22;i>=Math.max(0,buf.byteLength-66000);i--){
+      if(dv.getUint32(i,true)===0x06054b50){eocd=i;break;}
+    }
+    if(eocd<0) throw new Error('文件不是有效的 .docx 压缩包');
+    const count=dv.getUint16(eocd+10,true); let off=dv.getUint32(eocd+16,true);
+    const dec=new TextDecoder('utf-8'); let xml=null;
+    for(let i=0;i<count;i++){
+      if(dv.getUint32(off,true)!==0x02014b50) break;
+      const method=dv.getUint16(off+10,true), compSize=dv.getUint32(off+20,true);
+      const nameLen=dv.getUint16(off+28,true), extraLen=dv.getUint16(off+30,true), commentLen=dv.getUint16(off+32,true);
+      const localOff=dv.getUint32(off+42,true);
+      const name=dec.decode(new Uint8Array(buf,off+46,nameLen));
+      if(name==='word/document.xml'){
+        const ln=dv.getUint16(localOff+26,true), lx=dv.getUint16(localOff+28,true);
+        const dataStart=localOff+30+ln+lx, comp=new Uint8Array(buf,dataStart,compSize);
+        if(method===0) xml=dec.decode(comp);
+        else if(method===8){
+          if(typeof DecompressionStream==='undefined') throw new Error('当前浏览器不支持文档解压，请使用新版 Chrome / Edge');
+          const ds=new DecompressionStream('deflate-raw');
+          xml=await new Response(new Blob([comp]).stream().pipeThrough(ds)).text();
+        } else throw new Error('不支持的压缩方式：'+method);
+        break;
+      }
+      off+=46+nameLen+extraLen+commentLen;
+    }
+    if(!xml) throw new Error('未找到 word/document.xml');
+    const doc=new DOMParser().parseFromString(xml,'application/xml');
+    const ns='http://schemas.openxmlformats.org/wordprocessingml/2006/main';
+    const body=doc.getElementsByTagNameNS(ns,'body')[0]; if(!body) throw new Error('模板正文为空');
+    const nodeText=n=>{let s='';const ts=n.getElementsByTagNameNS(ns,'t');for(let i=0;i<ts.length;i++)s+=(ts[i].textContent||'');return s.trim();};
+    const blocks=[]; const kids=body.childNodes;
+    for(let i=0;i<kids.length;i++){
+      const n=kids[i]; if(n.nodeType!==1) continue;
+      if(n.localName==='p'){ const t=nodeText(n); if(t) blocks.push({type:'p',text:t}); }
+      else if(n.localName==='tbl'){
+        const rows=[], trs=n.getElementsByTagNameNS(ns,'tr');
+        for(let r=0;r<trs.length;r++){
+          const cells=[], tcs=trs[r].getElementsByTagNameNS(ns,'tc');
+          for(let c=0;c<tcs.length;c++) cells.push(nodeText(tcs[c]));
+          rows.push(cells);
+        }
+        if(rows.length) blocks.push({type:'table',rows});
+      }
+    }
+    if(!blocks.length) throw new Error('模板中未解析到文字内容');
+    return {blocks,text:blocks.map(b=>b.type==='p'?b.text:b.rows.map(r=>r.join(' | ')).join('\n')).join('\n')};
+  }catch(e){ return {error:e&&e.message||String(e)}; }
+}
+function isSopHeading(s){
+  s=String(s||'').trim(); if(!s||s.length>40) return false;
+  return /^\d+([\.．]\d+)*\s*[\.．、]?\s*\S/.test(s) || /^第[一二三四五六七八九十]+[章节]/.test(s)
+    || /^(目的|范围|职责|程序|检验方法|质量标准|性能指标|记录|附件|术语|定义|引用文件|编制依据|注意事项|判定规则)/.test(s);
+}
+function templateOutline(parsed){
+  const heads=[];
+  (parsed&&parsed.blocks||[]).forEach((b,i)=>{
+    if(b.type==='p'&&isSopHeading(b.text)){
+      let text='';
+      for(let j=i+1;j<parsed.blocks.length;j++){
+        const nb=parsed.blocks[j];
+        if(nb.type==='p'&&isSopHeading(nb.text)) break;
+        text+=(text?'\n':'')+(nb.type==='p'?nb.text:nb.rows.map(r=>r.join(' | ')).join('\n'));
+        if(text.length>1500) break;
+      }
+      heads.push({name:b.text.replace(/^\d+([\.．]\d+)*\s*[\.．、]?\s*/,''),text,used:false});
+    }
+  });
+  return heads;
+}
 /* 生成完整 SOP 正文（HTML 片段），内容随用户填写的名称/部门/依据/模板动态变化 */
 function buildSopContent(d){
   d=d||{};
@@ -2019,9 +2178,15 @@ function buildSopContent(d){
   const basisFiles=(d.basisFiles||[]).map(f=>f.name);
   const eff=d.updated||today();
   const owner=d.owner||'张工';
+  const kn=pickKnowledge(title+' '+basis+' '+basisFiles.join(' '));
+  const tpl=d.template||null;
+  const heads=tpl&&tpl.parsed?templateOutline(tpl.parsed):[];
   const sec=(no,t)=>`<h3 class="sop-h">${no}. ${esc(t)}</h3>`;
   const p=t=>`<p class="sop-p">${esc(t)}</p>`;
   const li=arr=>`<ol class="sop-ol">${arr.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`;
+  const tbl=(ths,rows)=>`<table class="sop-tbl"><thead><tr>${ths.map(x=>`<th>${esc(x)}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+  /* 模板条款：按关键词找到对应章节，标记已用并输出模板原文 */
+  const tp=(keys)=>{ const h=heads.find(x=>!x.used&&keys.some(k=>x.name.indexOf(k)>=0)); if(h){h.used=true;return `<div class="sop-tpl-quote"><div class="sop-tpl-tag">模板原条款 · ${esc(h.name)}</div><pre class="sop-pre">${esc(h.text)}</pre></div>`;} return ''; };
   let h='';
   h+=`<div class="sop-meta">
     <div><span>文件编号</span><b>${esc(d.id||'—')}</b></div>
@@ -2030,43 +2195,83 @@ function buildSopContent(d){
     <div><span>版本号</span><b>${esc(version)}</b></div>
     <div><span>归口部门</span><b>${esc(dept)}</b></div>
     <div><span>生效日期</span><b>${esc(eff)}</b></div>
-    <div><span>起草领域</span><b>${esc(dom.label)}</b></div>
-    <div><span>起草方式</span><b>AI 辅助起草</b></div>
+    <div><span>适用领域 / 品种</span><b>${esc(kn.name)}</b></div>
+    <div><span>起草方式</span><b>AI 辅助起草${tpl&&tpl.parsed?'（已套用模板）':''}</b></div>
+    <div><span>模板来源</span><b>${esc(tpl?tpl.name:'平台标准结构')}</b></div>
     <div><span>文件状态</span><b>${esc(d.status||'草稿')}</b></div>
   </div>`;
-  h+=sec(1,'目的')+p(`本规程旨在规范${short}的全过程管理，明确各环节的操作要求与责任分工，确保${subject}持续符合${reg}及公司内部质量体系要求，防范质量风险，保证数据真实、完整、可追溯。`);
-  h+=sec(2,'适用范围')+p(`本规程适用于${dept}及与${short}相关的所有部门、岗位与活动，覆盖从策划、执行、记录到复核、归档的全生命周期。涉及外部供应商或委托活动的，亦应参照本规程执行。`);
+  h+=sec(1,'目的')+p(`本规程旨在规范${short}的全过程管理，明确各环节的操作要求、质量标准与责任分工，确保${subject}持续符合${reg}、${esc(kn.name)}相关质量标准及公司内部质量体系要求，防范质量风险，保证数据真实、完整、可追溯。`)+tp(['目的','总则']);
+  h+=sec(2,'适用范围')+p(`本规程适用于${dept}及与${short}相关的所有部门、岗位与活动，覆盖从物料接收、取样、检验、判定到记录与归档的全生命周期。涉及外部供应商或委托检验的，亦应参照本规程执行。`)+tp(['范围','适用']);
   h+=sec(3,'职责')+li([
-    `${dept}负责人：对本规程的制定、修订与执行负总责，批准相关记录与重大处置决定。`,
-    '质量保证部（QA）：负责规程的审核、受控发放与培训组织，监督执行并对偏差、变更进行质量批准。',
-    '执行人员：严格按本规程开展工作，及时、真实、完整地填写记录，发现异常立即报告。',
+    `${dept}负责人：对本规程的制定、修订与执行负总责，批准质量标准、检验结果与重大处置决定。`,
+    '质量保证部（QA）：负责规程审核、受控发放与培训组织，监督执行，对偏差、OOS/OOT 与变更进行质量批准。',
+    '质量控制部（QC）/ 检验人员：按本规程实施取样与检验，真实、完整、同步填写原始记录，对检验数据负责。',
+    '复核人员：对原始记录、计算过程与结果判定进行独立复核并签署。',
+    '设备管理员 / 计量人员：确保仪器设备的校准、验证与维护保养处于有效状态。',
     '文件管理员：负责版本管理、受控副本发放、作废文件回收与归档保存。'
-  ]);
+  ])+tp(['职责','责任']);
   h+=sec(4,'术语与定义')+li([
     `${short}：本规程所规范的具体活动及其相关物料、设备、记录与数据的总称。`,
+    'OOS（Out of Specification）：检验结果超出规定质量标准的异常结果。',
+    'OOT（Out of Trend）：结果虽在标准内但偏离历史趋势的异常信号。',
+    '系统适用性试验：样品测定前，用对照品溶液验证色谱/仪器系统满足分离度、理论板数与重复性要求的试验。',
     '偏差（Deviation）：实际结果与批准的标准、规程或预期要求之间的偏离。',
-    '变更控制（Change Control）：对可能影响产品质量或体系状态的变更进行系统评估、批准与跟踪的过程。',
-    '数据完整性（Data Integrity）：数据在整个生命周期内准确、完整、一致、可归属且可追溯的特性（ALCOA+）。'
+    '数据完整性：数据在整个生命周期内准确、完整、一致、可归属且可追溯的特性（ALCOA+）。'
+  ])+tp(['术语','定义','缩写']);
+  h+=sec(5,'编制依据与引用文件')+li([
+    reg, basis, ...basisFiles.map(f=>'依据文件：'+f),
+    '《中华人民共和国药典》现行版及公司内控质量标准',
+    '《数据完整性与审计追踪管理规程》《偏差管理标准操作规程》'
+  ])+tp(['依据','引用','参考文件']);
+  h+=sec(6,'性能指标与质量标准')+p(`以下为${esc(kn.name)}的关键质量属性（CQA）与放行标准，检验结果须逐项符合；内控标准严于法定标准时以内控标准判定。`)
+    +tbl(['检验项目','质量标准 / 限度','检验方法','依据'],kn.specs)+tp(['性能','质量','指标','标准','限度']);
+  h+=sec(7,'检验方法')+p(`检验方法须经确认或验证后方可用于常规检验；方法的关键参数、系统适用性、计算与判定规则如下。`);
+  kn.methods.forEach(m=>{ h+=`<h4 class="sop-sub">${esc(m.t)}</h4>`+tbl(['项目','内容与要求'],m.rows); });
+  h+=tp(['检验方法','方法','测定法']);
+  h+=sec(8,'操作程序')+p(`下列步骤为${short}的标准作业流程，须严格按顺序执行，每步均须同步填写原始记录。`);
+  const steps=[
+    ['8.1 取样与样品接收','按取样规程从待检批次随机取样，核对品名、批号、数量与状态标识；样品接收后立即登记编号，标识待验状态，记录取样人、日期与取样量。'],
+    ['8.2 仪器与设备确认','确认所用色谱仪、天平、酸度计等在校准/检定有效期内，运行状态正常；检查流动相、色谱柱、标准物质与试剂在有效期内。'],
+    ['8.3 对照品与试剂准备','按方法要求配制对照品溶液、供试品溶液及流动相，记录称样量、定容体积、配制时间与配制人；试剂级别与有效期须符合规定。'],
+    ['8.4 系统适用性试验','进样前先运行空白与对照品溶液，考察理论板数、分离度、拖尾因子与重复性 RSD；系统适用性不符合时不得开始样品测定，须排查原因并记录。'],
+    ['8.5 样品测定','按色谱/检测条件依次测定对照品与供试品，每批样品至少双样平行；记录保留时间、峰面积等原始数据，不得删改原始图谱。'],
+    ['8.6 结果计算','按规定公式计算含量、杂质等结果，保留有效数字与单位；计算过程须经第二人独立复核，复核人签署姓名与日期。'],
+    ['8.7 结果判定','将检验结果与第 6 章质量标准逐项比对，出具"符合规定 / 不符合规定"的明确判定；超标准结果按 OOS 程序调查，不得直接复测放行。'],
+    ['8.8 异常与偏差处理','出现 OOS/OOT、仪器异常或数据疑问时，立即停止判定、保护现场与数据，通知 QA 按偏差/OOS 程序调查，评估对已放行批次的影响。'],
+    ['8.9 记录填写与复核','所有原始记录须在活动发生时同步填写，字迹清晰、更正留痕（划单线、签名、注明日期与原因）；记录经复核后方可流转。'],
+    ['8.10 报告签发与归档','检验报告由授权人审核签发；原始图谱、记录、报告与复核记录一并归档，按保存期限受控存放，确保可追溯。'],
+    ['8.11 留样与样品处置','按规定留存样品至有效期后一定期限；剩余样品与废液按危险品/废弃物管理规程处置并记录。']
+  ];
+  steps.forEach(s=>{ h+=`<h4 class="sop-sub">${esc(s[0])}</h4>`+p(s[1]); });
+  h+=tp(['程序','操作','流程','步骤']);
+  h+=sec(9,'记录与数据完整性')+li([
+    '原始记录须包含样品信息、批号、仪器编号、试剂批号、原始数据、计算过程、判定与签名日期。',
+    '电子数据须开启审计追踪，禁止共享账号与删除原始数据；备份与恢复按规程定期执行。',
+    '数据更正须保留原始内容清晰可读，注明更正人、日期与原因，禁止涂改、覆盖与事后补录。',
+    '记录的保存期限、存放与销毁须符合法规与公司档案管理规定。'
   ]);
-  h+=sec(5,'程序');
-  h+=`<h4 class="sop-sub">5.1 策划与准备</h4>`+p(`开展${short}前，应确认人员已完成相应培训并考核合格，所用设备/系统在校验与验证有效期内，物料与文件均为现行受控版本。编制依据包括：${basis}${basisFiles.length?'；上传的依据文件：'+basisFiles.join('、'):''}。`);
-  h+=`<h4 class="sop-sub">5.2 执行与记录</h4>`+p(`按批准的作业步骤实施${short}，活动发生时即时填写原始记录，记录须包含操作人、时间、批次/编号、原始数据与结果。所有记录遵循 ALCOA+ 原则，不得事后集中补录；确需更正的，保留原始痕迹并注明原因、签名与日期。`);
-  h+=`<h4 class="sop-sub">5.3 复核与批准</h4>`+p(`关键操作与数据须经第二人复核，复核内容包括记录完整性、计算准确性与结果符合性。复核通过后由授权人员批准放行，未经批准不得进入下一环节。`);
-  h+=`<h4 class="sop-sub">5.4 偏差与异常处置</h4>`+p(`执行中发现偏差或异常时，应立即停止相关操作、隔离受影响对象并通知 QA，按《偏差管理标准操作规程》启动调查，评估影响范围并形成结论；必要时联动 CAPA 与变更控制。`);
-  h+=`<h4 class="sop-sub">5.5 归档与保存</h4>`+p(`活动完成后，所有原始记录、复核记录与批准文件应在规定时限内整理归档，按受控清单保存于指定位置，保存期限依法规与公司档案管理规定执行，确保审计与检查时可及时调取。`);
-  h+=sec(6,'记录与数据完整性')+p(`本规程产生的记录应格式统一、编号唯一、可追溯。电子记录须具备审计追踪功能并定期备份；纸质记录应字迹清晰、不得涂改。记录的产生、复核、批准、更正与保存全过程应满足数据完整性要求。`);
-  h+=sec(7,'偏差、变更与 CAPA')+p(`凡涉及本规程的偏差、变更或纠正预防措施，均须纳入相应质量体系闭环管理：偏差按分级调查，变更须经影响评估与批准后方可实施，CAPA 完成后应开展有效性验证并保留验证证据。`);
-  h+=sec(8,'培训与能力')+p(`本规程经批准发布后，由归口部门组织相关岗位培训并考核，考核合格者方可独立执行。培训记录纳入个人培训档案；规程修订后应重新培训并更新记录。`);
-  h+=sec(9,'相关文件')+li([
-    '《偏差管理标准操作规程》',
+  h+=sec(10,'偏差、OOS/OOT 与变更控制')+p(`凡出现超标准结果、趋势异常、方法偏离或文件/工艺变更，均须按相应程序启动调查与变更控制：明确影响范围、根因与纠正预防措施（CAPA），经 QA 批准后实施，并对 CAPA 有效性进行验证，保留完整证据链。`);
+  h+=sec(11,'培训与能力确认')+p(`本规程经批准发布后，由归口部门组织相关岗位培训并考核，考核合格者方可独立执行；检验人员须具备相应资质与经验。规程修订后应重新培训并更新培训档案。`);
+  h+=sec(12,'相关文件')+li([
+    '《偏差管理标准操作规程》《OOS/OOT 结果调查规程》',
     '《CAPA 管理与有效性验证规程》',
     '《数据完整性与审计追踪管理规程》',
-    '《文件控制与版本管理规程》'
+    '《文件控制与版本管理规程》《设备校准与维护管理规程》'
   ]);
-  h+=sec(10,'附件')+p(`附件 1：${short}记录表；附件 2：复核与批准记录表；附件 3：培训与考核记录表。（附件模板由体系文件 Agent 随本规程一并生成。）`);
-  h+=sec(11,'版本历史')+`<table class="sop-tbl"><thead><tr><th>版本</th><th>日期</th><th>变更说明</th><th>编制/修订人</th></tr></thead><tbody>
-    <tr><td>${esc(version)}</td><td>${esc(eff)}</td><td>首次起草（AI 辅助生成，依据：${esc(basis)}）</td><td>${esc(owner)}</td></tr>
-    </tbody></table>`;
+  h+=sec(13,'附件')+li([
+    `附件 1：${short}原始记录表`,
+    '附件 2：检验报告与复核记录表',
+    '附件 3：系统适用性试验记录表',
+    '附件 4：偏差 / OOS 调查报告表'
+  ]);
+  const rest=heads.filter(x=>!x.used);
+  if(rest.length){
+    h+=sec(14,'模板特有条款（来自上传模板）')+p(`以下条款来自上传模板，平台已保留并在起草时对照采用：`);
+    rest.forEach(x=>{ h+=`<h4 class="sop-sub">${esc(x.name)}</h4>`+`<pre class="sop-pre">${esc(x.text)}</pre>`; });
+  }
+  h+=sec(rest.length?15:14,'版本历史')+tbl(['版本','日期','变更说明','编制/修订人'],[
+    [version,eff,`首次起草（AI 辅助生成；适用领域：${kn.name}；依据：${basis}${tpl?'；套用模板：'+tpl.name:''}）`,owner]
+  ]);
   return h;
 }
 /* 生成可独立打开/打印/另存为 Word 的完整 HTML 文档 */
@@ -2093,6 +2298,9 @@ function sopFullHtml(d){
     .sop-tbl{width:100%;border-collapse:collapse;margin-top:8px;font-size:12px}
     .sop-tbl th,.sop-tbl td{border:1px solid #cbd5e1;padding:6px 8px;text-align:left}
     .sop-tbl th{background:#f1f5f9}
+    .sop-tpl-quote{margin:10px 0;border:1px solid #fcd9a8;background:#fffaf0;border-radius:6px;overflow:hidden}
+    .sop-tpl-tag{font-size:11px;font-weight:700;color:#a15c00;background:#fef3dc;padding:5px 12px;border-bottom:1px solid #fcd9a8}
+    .sop-pre{margin:0;padding:10px 12px;font-size:11.5px;line-height:1.7;color:#5b4a2e;white-space:pre-wrap;word-break:break-word;font-family:inherit}
     .doc-foot{margin-top:26px;border-top:1px solid #e5e7eb;padding-top:10px;color:#9ca3af;font-size:11px;text-align:center}
     @media print{.doc-foot{display:none}}
   </style></head><body>
@@ -2301,8 +2509,8 @@ const ACTIONS = {
   },
   'view-doc':(el)=>{
     const d=state.docs.find(x=>x.id===el.dataset.id); if(!d) return;
-    /* 旧草稿懒迁移：首次打开时即生成完整正文，之后沿用已保存内容 */
-    if(!d.content){ d.content=buildSopContent(d); saveState(); }
+    /* 旧草稿自动升级：无正文，或正文缺少「性能指标/检验方法」新结构时，按最新生成器刷新 */
+    if(!d.content || d.content.indexOf('性能指标与质量标准')<0 || d.content.indexOf('检验方法')<0){ d.content=buildSopContent(d); saveState(); }
     const attHtml=(d.template||d.basis||(d.basisFiles&&d.basisFiles.length))?`<div class="sop-source">
       <div class="section-title" style="margin-top:0">起草依据与模板</div>
       ${d.template?`<div class="row small"><span class="muted">起草模板</span><span class="badge blue">📄 ${esc(d.template.name)}</span></div>`:''}
@@ -2310,6 +2518,7 @@ const ACTIONS = {
       ${(d.basisFiles||[]).map(f=>`<div class="row small" style="margin-top:4px"><span class="muted">依据文件</span><span class="badge gray">📎 ${esc(f.name)} · ${(f.size/1024).toFixed(0)} KB</span></div>`).join('')}
       <div class="tiny muted" style="margin-top:6px">正文已按以上信息自动生成，可直接查看、下载或打印；如需让 AI 深度提取上传文件的原文内容，可在接入文档解析服务后进一步增强。</div></div>`:'';
     const footer=`<button class="btn ghost" data-act="close-modal">关闭</button>
+      <button class="btn ghost" data-act="regen-doc" data-id="${esc(d.id)}" title="按当前结构重新生成正文（保留模板与依据信息）">↻ 重新生成正文</button>
       <button class="btn soft" data-act="print-doc" data-id="${esc(d.id)}">🖨 打印 / 存 PDF</button>
       <button class="btn" data-act="download-doc" data-id="${esc(d.id)}">⬇ 下载 Word（.doc）</button>`;
     openModal(d.id+' · '+esc(d.title),`<div class="row"><span class="badge blue">${esc(d.version)}</span>${statusBadge(d.status)}<span class="small muted">${esc(d.dept)} · ${esc(d.owner)} · 更新于 ${esc(d.updated)}</span></div>
@@ -2319,9 +2528,29 @@ const ACTIONS = {
   },
   'download-doc':(el)=>downloadSopDoc(el.dataset.id),
   'print-doc':(el)=>printSopDoc(el.dataset.id),
+  'regen-doc':(el)=>{
+    const d=state.docs.find(x=>x.id===el.dataset.id); if(!d) return;
+    d.content=buildSopContent(d); d.updated=today(); saveState();
+    toast(d.id+' 正文已按最新结构重新生成（含质量标准、检验方法与模板条款）','success');
+    closeModal();
+    setTimeout(()=>ACTIONS['view-doc']({dataset:{id:d.id}}),80);
+  },
   'revise-doc':(el)=>{
     const d=state.docs.find(x=>x.id===el.dataset.id); if(!d) return;
-    d.status='修订中'; d.updated=today(); saveState(); render(); toast(d.id+' 已发起修订，草稿由体系文件 Agent 生成','success');
+    window.__reviseDocId=d.id;
+    const clauseOpts=['1. 目的','2. 适用范围','3. 职责','4. 术语与定义','5. 编制依据与引用文件','6. 性能指标与质量标准','7. 检验方法','8. 操作程序','9. 记录与数据完整性','10. 偏差、OOS/OOT 与变更控制','11. 培训与能力确认','12. 相关文件','13. 附件'];
+    openModal('发起修订 · '+esc(d.title),`<form data-form="submit-revise-form">
+      <div class="note blue">针对受控文件 ${esc(d.id)}（当前版本 ${esc(d.version)}）发起修订。修订将以痕迹方式保留，接受后版本自动升位。</div>
+      <div class="form-grid" style="margin-top:12px">
+        <div class="field full"><label>修订条款</label>${smallSelect(clauseOpts,'8. 操作程序','','name="clause"')}</div>
+        <div class="field full"><label>修订前（原文）</label><textarea name="before" placeholder="填写需修订的原文条款内容"></textarea></div>
+        <div class="field full"><label>修订后（新内容）</label><textarea name="after" required placeholder="填写修订后的条款内容"></textarea></div>
+        <div class="field"><label>修订依据</label><input name="basis" placeholder="如 合规审核结论 / 法规更新 / 偏差调查"></div>
+        <div class="field"><label>修订原因</label><input name="reason" placeholder="简述修订原因"></div>
+      </div>
+      <div class="row" style="margin-top:14px;justify-content:flex-end">
+        <button type="button" class="btn ghost" data-act="close-modal">取消</button>
+        <button type="submit" class="btn">提交修订</button></div></form>`);
   },
   'toggle-check':(el)=>{
     const i=state.complianceItems.find(x=>x.id===el.dataset.id); if(!i) return;
@@ -2655,14 +2884,28 @@ const FORMS = {
     saveState(); closeModal(); render(); toast('法规情报已登记，等待影响评估','success'); return true;
   },
   'submit-doc-form':(f)=>{
-    const code=uid('SOP-'+f.dept.slice(0,2)+'-');
-    const doc={id:code,title:f.title,dept:f.dept,type:f.type||'管理规程',version:f.version||'V1.0',status:'草稿',updated:today(),owner:'张工',
+    const dept=(f.dept||'质量保证部');
+    const code=uid('SOP-'+dept.slice(0,2)+'-');
+    const doc={id:code,title:f.title,dept:dept,type:f.type||'管理规程',version:f.version||'V1.0',status:'草稿',updated:today(),owner:'张工',
       basis:f.basis||'', template:window.__docTemplate||null, basisFiles:window.__docBasisFiles||[]};
     doc.content=buildSopContent(doc);
     state.docs.unshift(doc);
+    const usedTpl=!!(doc.template&&doc.template.parsed);
     window.__docTemplate=null; window.__docBasisFiles=[];
     saveState(); closeModal(); navigate('regulatory','体系文件');
-    toast('已生成 SOP 草稿 '+code+'（正文已生成，点击「查看」可下载/打印）','success'); return true;
+    toast('已生成 SOP 草稿 '+code+(usedTpl?'（已套用模板条款）':'')+'，含质量标准与检验方法，点击「查看」可下载/打印','success'); return true;
+  },
+  'submit-revise-form':(f)=>{
+    const d=state.docs.find(x=>x.id===window.__reviseDocId); if(!d){ toast('未找到目标文件','warn'); return false; }
+    state.docRevisions.unshift({id:uid('REV-'),docId:d.id,
+      source:'人工发起',sourceTitle:f.clause||'自定义条款',
+      conclusion:`修订原因：${f.reason||'（未填写）'}${f.basis?'；依据：'+f.basis:''}`,
+      clause:f.clause||'自定义条款',before:f.before||'（原文未提供）',after:f.after,
+      reason:f.reason||'人工发起的体系文件修订',status:'待接受',
+      proposer:'质量管理员',date:today(),handledAt:'',handler:''});
+    if(d.status==='草稿'||d.status==='受控') d.status='修订中';
+    saveState(); closeModal(); navigate('regulatory','文件修订');
+    toast('已发起修订：'+d.id+' '+f.clause+'，请在「文件修订」中核对并接受','success'); return true;
   },
   'submit-capa-form':(f)=>{
     state.capas.unshift({id:uid('CAPA-'+new Date().getFullYear()+'-'),devId:f.devId,action:f.action,owner:f.owner,due:f.due,status:'待执行',effectiveness:''});
@@ -2744,8 +2987,24 @@ document.addEventListener('change',(e)=>{
     const file=el.files&&el.files[0]; if(!file) return;
     if(!/\.(doc|docx)$/i.test(file.name)){ toast('起草模板仅支持 Word 格式（.doc / .docx）','warn'); return; }
     window.__docTemplate={name:file.name,size:file.size};
-    const n=document.getElementById('docTemplateName'); if(n) n.textContent='已选择模板：'+file.name+'（'+(file.size/1024).toFixed(0)+' KB）';
-    toast('起草模板已选择：'+file.name,'success');
+    const n=document.getElementById('docTemplateName');
+    if(n) n.textContent='正在解析模板 '+file.name+' …';
+    if(/\.docx$/i.test(file.name)){
+      readDocxText(file).then(r=>{
+        if(r.error){ window.__docTemplate={name:file.name,size:file.size,parseError:r.error};
+          if(n) n.textContent='已选 '+file.name+'（无法解析：'+r.error+'；仍按平台结构起草）';
+          toast('模板内容未能解析（'+r.error+'），将按平台标准结构起草','warn');
+        } else {
+          window.__docTemplate={name:file.name,size:file.size,parsed:r,text:r.text};
+          const hc=(r.blocks||[]).filter(b=>b.type==='p'&&isSopHeading(b.text)).length;
+          if(n) n.textContent='✓ 已解析 '+file.name+'：'+(r.blocks||[]).length+' 个内容块 / '+hc+' 个条款 · '+r.text.length+' 字';
+          toast('模板已解析：'+hc+' 个条款将用于起草','success');
+        }
+      });
+    } else {
+      if(n) n.textContent='已选 '+file.name+'（旧版 .doc 无法在浏览器解析，建议另存为 .docx；仍按平台结构起草）';
+      toast('旧版 .doc 请另存为 .docx 以启用模板解析','warn');
+    }
     return;
   }
   if(act==='doc-basis'){
@@ -2755,7 +3014,15 @@ document.addEventListener('change',(e)=>{
     window.__docBasisFiles=fs.map(f=>({name:f.name,size:f.size}));
     const n=document.getElementById('docBasisNames');
     if(n) n.textContent=fs.length?('已上传 '+fs.length+' 个文件：'+fs.map(f=>f.name).join('、')):'未上传依据文件';
-    toast('已登记 '+fs.length+' 个编制依据文件','success');
+    /* 逐个解析 docx 依据文件正文，供起草提取关键指标 */
+    fs.filter(f=>/\.docx$/i.test(f.name)).forEach(file=>{
+      readDocxText(file).then(r=>{
+        const rec=window.__docBasisFiles.find(x=>x.name===file.name);
+        if(rec){ if(!r.error){rec.parsed=r;rec.text=r.text;} else rec.parseError=r.error; }
+        if(n) n.textContent=window.__docBasisFiles.map(x=>x.name+(x.text?' ✓已解析':x.parseError?'（解析失败）':'')).join('、');
+      });
+    });
+    toast('已登记 '+fs.length+' 个编制依据文件（Word 文件将自动提取正文）','success');
     return;
   }
   const filters={
