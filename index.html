@@ -326,6 +326,23 @@ tbody tr.clickable:hover{box-shadow:inset 2px 0 0 var(--primary)}
 .doc-upload .tiny{margin-top:4px;word-break:break-all}
 /* ---- 文件资料库卡片 ---- */
 .lib-card .card-head h3{font-size:13.5px;word-break:break-all}
+/* ---- AI 起草 SOP：大尺寸查看弹窗 + 正文排版 ---- */
+.modal.modal-doc{width:min(1080px,100%);max-height:92vh}
+.sop-source{background:#f8fafc;border:1px solid var(--line);border-radius:8px;padding:10px 14px;margin:12px 0 4px}
+.sop-doc{margin-top:14px}
+.sop-meta{display:grid;grid-template-columns:repeat(3,1fr);gap:8px 14px;background:#f0fdfa;border:1px solid #cdeae4;border-radius:8px;padding:12px 14px;margin-bottom:12px}
+.sop-meta>div{display:flex;flex-direction:column;gap:1px;min-width:0}
+.sop-meta span{color:#8497a3;font-size:10.5px}
+.sop-meta b{color:#134e4a;font-size:12.5px;font-weight:700;word-break:break-all}
+.sop-h{font-size:14px;color:#0f766e;margin:18px 0 6px;border-left:3px solid #0d9488;padding-left:8px}
+.sop-sub{font-size:12.8px;color:#374151;margin:12px 0 4px}
+.sop-p{margin:4px 0 8px;font-size:12.5px;line-height:1.9;color:#334155;text-align:justify}
+.sop-ol{margin:6px 0 10px;padding-left:22px;font-size:12.5px;line-height:1.9;color:#334155}
+.sop-ol li{margin:3px 0}
+.sop-tbl{width:100%;border-collapse:collapse;margin:8px 0;font-size:12px}
+.sop-tbl th,.sop-tbl td{border:1px solid #dbe4e9;padding:6px 8px;text-align:left}
+.sop-tbl th{background:#f1f5f9}
+@media(max-width:640px){.sop-meta{grid-template-columns:repeat(2,1fr)}.modal.modal-doc{width:100%;max-height:94vh}}
 
   </style>
 </head>
@@ -1979,6 +1996,136 @@ function reportText(period){
   return `${period}质量报告（自动生成草稿）\n\n一、总体概况\n本${period.includes('月')?'月':'周'}质量体系总体运行平稳。累计登记偏差 ${dev} 项，其中在办 ${open} 项；CAPA 已关闭 ${capaDone} 项；CAPA 按期完成率 ${last.capaOnTime}%。\n\n二、检验与数据\n共完成检验记录 ${state.inspections.length} 批次，发现 OOS ${oos} 项、OOT ${state.inspections.filter(r=>r.result==='OOT').length} 项，均已进入调查路径。SPC 分析显示主要监测项目过程能力满足要求。\n\n三、供应与市场\n纳入监控供应商 ${state.suppliers.length} 家，高风险 ${high} 家；投诉 ${state.complaints.length} 起，其中 1 起已升级调查。\n\n四、改进与亮点\n偏差数量由 1 月 12 项下降至 12 月 4 项；CAPA 按期完成率由 82% 提升至 96%。\n\n五、下阶段重点\n1. 完成 A 级区环境偏差关联 CAPA 的有效性验证；\n2. 对高风险供应商开展专项现场审计；\n3. 推进检验数据结构化录入以降低差错率。\n\n（本报告由质量报告 Agent 自动汇总，关键结论须经 QA 负责人复核后发布。）`;
 }
 
+/* ===== AI 起草 SOP：结构化正文生成与导出（纯前端，可查看/下载/打印） ===== */
+function sopDomain(txt){
+  const s=String(txt||'');
+  if(/丙戊酸|原料药|片剂|胶囊|颗粒|制剂|药品生产|工艺验证|口服|注射/.test(s)) return {label:'药品生产',subject:'药品生产活动',reg:'《药品生产质量管理规范（2010 年修订）》'};
+  if(/体外诊断|IVD|试剂|检验|检测|实验室|样本/.test(s)) return {label:'体外诊断',subject:'检验与检测活动',reg:'《体外诊断试剂注册与备案管理办法》及 ISO 13485'};
+  return {label:'质量体系',subject:'相关质量活动',reg:'现行 GMP、ISO 13485 及公司质量管理体系要求'};
+}
+function sopShortTitle(d){
+  return String(d.title||'标准操作规程').replace(/(管理|标准|操作)?(规程|规范|标准|模板|制度)$/,'') || d.title || '相关活动';
+}
+/* 生成完整 SOP 正文（HTML 片段），内容随用户填写的名称/部门/依据/模板动态变化 */
+function buildSopContent(d){
+  d=d||{};
+  const title=d.title||'标准操作规程';
+  const dept=d.dept||'质量保证部';
+  const type=d.type||'管理规程';
+  const version=d.version||'V1.0';
+  const dom=sopDomain(title+' '+(d.basis||''));
+  const subject=dom.subject, reg=dom.reg, short=sopShortTitle(d);
+  const basis=(d.basis||'').trim()||'现行 GMP、ISO 13485 及公司质量管理体系要求';
+  const basisFiles=(d.basisFiles||[]).map(f=>f.name);
+  const eff=d.updated||today();
+  const owner=d.owner||'张工';
+  const sec=(no,t)=>`<h3 class="sop-h">${no}. ${esc(t)}</h3>`;
+  const p=t=>`<p class="sop-p">${esc(t)}</p>`;
+  const li=arr=>`<ol class="sop-ol">${arr.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`;
+  let h='';
+  h+=`<div class="sop-meta">
+    <div><span>文件编号</span><b>${esc(d.id||'—')}</b></div>
+    <div><span>文件名称</span><b>${esc(title)}</b></div>
+    <div><span>文件类型</span><b>${esc(type)}</b></div>
+    <div><span>版本号</span><b>${esc(version)}</b></div>
+    <div><span>归口部门</span><b>${esc(dept)}</b></div>
+    <div><span>生效日期</span><b>${esc(eff)}</b></div>
+    <div><span>起草领域</span><b>${esc(dom.label)}</b></div>
+    <div><span>起草方式</span><b>AI 辅助起草</b></div>
+    <div><span>文件状态</span><b>${esc(d.status||'草稿')}</b></div>
+  </div>`;
+  h+=sec(1,'目的')+p(`本规程旨在规范${short}的全过程管理，明确各环节的操作要求与责任分工，确保${subject}持续符合${reg}及公司内部质量体系要求，防范质量风险，保证数据真实、完整、可追溯。`);
+  h+=sec(2,'适用范围')+p(`本规程适用于${dept}及与${short}相关的所有部门、岗位与活动，覆盖从策划、执行、记录到复核、归档的全生命周期。涉及外部供应商或委托活动的，亦应参照本规程执行。`);
+  h+=sec(3,'职责')+li([
+    `${dept}负责人：对本规程的制定、修订与执行负总责，批准相关记录与重大处置决定。`,
+    '质量保证部（QA）：负责规程的审核、受控发放与培训组织，监督执行并对偏差、变更进行质量批准。',
+    '执行人员：严格按本规程开展工作，及时、真实、完整地填写记录，发现异常立即报告。',
+    '文件管理员：负责版本管理、受控副本发放、作废文件回收与归档保存。'
+  ]);
+  h+=sec(4,'术语与定义')+li([
+    `${short}：本规程所规范的具体活动及其相关物料、设备、记录与数据的总称。`,
+    '偏差（Deviation）：实际结果与批准的标准、规程或预期要求之间的偏离。',
+    '变更控制（Change Control）：对可能影响产品质量或体系状态的变更进行系统评估、批准与跟踪的过程。',
+    '数据完整性（Data Integrity）：数据在整个生命周期内准确、完整、一致、可归属且可追溯的特性（ALCOA+）。'
+  ]);
+  h+=sec(5,'程序');
+  h+=`<h4 class="sop-sub">5.1 策划与准备</h4>`+p(`开展${short}前，应确认人员已完成相应培训并考核合格，所用设备/系统在校验与验证有效期内，物料与文件均为现行受控版本。编制依据包括：${basis}${basisFiles.length?'；上传的依据文件：'+basisFiles.join('、'):''}。`);
+  h+=`<h4 class="sop-sub">5.2 执行与记录</h4>`+p(`按批准的作业步骤实施${short}，活动发生时即时填写原始记录，记录须包含操作人、时间、批次/编号、原始数据与结果。所有记录遵循 ALCOA+ 原则，不得事后集中补录；确需更正的，保留原始痕迹并注明原因、签名与日期。`);
+  h+=`<h4 class="sop-sub">5.3 复核与批准</h4>`+p(`关键操作与数据须经第二人复核，复核内容包括记录完整性、计算准确性与结果符合性。复核通过后由授权人员批准放行，未经批准不得进入下一环节。`);
+  h+=`<h4 class="sop-sub">5.4 偏差与异常处置</h4>`+p(`执行中发现偏差或异常时，应立即停止相关操作、隔离受影响对象并通知 QA，按《偏差管理标准操作规程》启动调查，评估影响范围并形成结论；必要时联动 CAPA 与变更控制。`);
+  h+=`<h4 class="sop-sub">5.5 归档与保存</h4>`+p(`活动完成后，所有原始记录、复核记录与批准文件应在规定时限内整理归档，按受控清单保存于指定位置，保存期限依法规与公司档案管理规定执行，确保审计与检查时可及时调取。`);
+  h+=sec(6,'记录与数据完整性')+p(`本规程产生的记录应格式统一、编号唯一、可追溯。电子记录须具备审计追踪功能并定期备份；纸质记录应字迹清晰、不得涂改。记录的产生、复核、批准、更正与保存全过程应满足数据完整性要求。`);
+  h+=sec(7,'偏差、变更与 CAPA')+p(`凡涉及本规程的偏差、变更或纠正预防措施，均须纳入相应质量体系闭环管理：偏差按分级调查，变更须经影响评估与批准后方可实施，CAPA 完成后应开展有效性验证并保留验证证据。`);
+  h+=sec(8,'培训与能力')+p(`本规程经批准发布后，由归口部门组织相关岗位培训并考核，考核合格者方可独立执行。培训记录纳入个人培训档案；规程修订后应重新培训并更新记录。`);
+  h+=sec(9,'相关文件')+li([
+    '《偏差管理标准操作规程》',
+    '《CAPA 管理与有效性验证规程》',
+    '《数据完整性与审计追踪管理规程》',
+    '《文件控制与版本管理规程》'
+  ]);
+  h+=sec(10,'附件')+p(`附件 1：${short}记录表；附件 2：复核与批准记录表；附件 3：培训与考核记录表。（附件模板由体系文件 Agent 随本规程一并生成。）`);
+  h+=sec(11,'版本历史')+`<table class="sop-tbl"><thead><tr><th>版本</th><th>日期</th><th>变更说明</th><th>编制/修订人</th></tr></thead><tbody>
+    <tr><td>${esc(version)}</td><td>${esc(eff)}</td><td>首次起草（AI 辅助生成，依据：${esc(basis)}）</td><td>${esc(owner)}</td></tr>
+    </tbody></table>`;
+  return h;
+}
+/* 生成可独立打开/打印/另存为 Word 的完整 HTML 文档 */
+function sopFullHtml(d){
+  if(!d.content) d.content=buildSopContent(d);
+  const title=d.title||'标准操作规程';
+  const version=d.version||'V1.0';
+  const dept=d.dept||'质量保证部';
+  return `<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><title>${esc(title)} ${esc(version)}</title>
+  <style>
+    @page{size:A4;margin:2cm}
+    body{font-family:"Microsoft YaHei","SimSun",Arial,sans-serif;color:#1f2937;line-height:1.75;margin:0 auto;padding:24px;max-width:820px;font-size:13px}
+    h1.doc-title{text-align:center;font-size:20px;color:#0f766e;margin:0 0 6px}
+    .doc-subtitle{text-align:center;color:#6b7280;font-size:12px;margin-bottom:18px;border-bottom:2px solid #0d9488;padding-bottom:12px}
+    .sop-meta{display:grid;grid-template-columns:repeat(3,1fr);gap:8px 14px;background:#f0fdfa;border:1px solid #cdeae4;border-radius:8px;padding:12px 14px;margin-bottom:18px}
+    .sop-meta>div{display:flex;flex-direction:column}
+    .sop-meta span{color:#6b7280;font-size:11px}
+    .sop-meta b{color:#134e4a;font-size:12.5px;word-break:break-all}
+    .sop-h{font-size:14.5px;color:#0f766e;margin:20px 0 6px;border-left:3px solid #0d9488;padding-left:8px}
+    .sop-sub{font-size:13px;color:#374151;margin:12px 0 4px}
+    .sop-p{margin:4px 0 8px;text-align:justify}
+    .sop-ol{margin:6px 0 10px;padding-left:22px}
+    .sop-ol li{margin:3px 0}
+    .sop-tbl{width:100%;border-collapse:collapse;margin-top:8px;font-size:12px}
+    .sop-tbl th,.sop-tbl td{border:1px solid #cbd5e1;padding:6px 8px;text-align:left}
+    .sop-tbl th{background:#f1f5f9}
+    .doc-foot{margin-top:26px;border-top:1px solid #e5e7eb;padding-top:10px;color:#9ca3af;font-size:11px;text-align:center}
+    @media print{.doc-foot{display:none}}
+  </style></head><body>
+  <h1 class="doc-title">${esc(title)}</h1>
+  <div class="doc-subtitle">${esc(dept)} · ${esc(version)} · 文件编号 ${esc(d.id||'—')} · AI 辅助起草草稿</div>
+  ${d.content}
+  <div class="doc-foot">本文件由质启 QMS 平台 AI 起草生成，正式发布前须经审核、批准与受控发放。</div>
+  </body></html>`;
+}
+/* 下载 SOP 为 Word（HTML 兼容 .doc，Word/WPS 可直接打开） */
+function downloadSopDoc(id){
+  const d=state.docs.find(x=>x.id===id); if(!d) return;
+  if(!d.content){ d.content=buildSopContent(d); saveState(); }
+  try{
+    const blob=new Blob(['\ufeff',sopFullHtml(d)],{type:'application/msword;charset=utf-8'});
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement('a'); a.href=url;
+    const name=(d.id+'_'+d.title+'_'+d.version+'.doc').replace(/[\\/:*?"<>|]/g,'_');
+    a.download=name; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),1500);
+    toast('已下载：'+name,'success');
+  }catch(err){ toast('下载失败：'+err.message,'warn'); }
+}
+/* 打印 / 另存为 PDF */
+function printSopDoc(id){
+  const d=state.docs.find(x=>x.id===id); if(!d) return;
+  if(!d.content){ d.content=buildSopContent(d); saveState(); }
+  const w=window.open('','_blank');
+  if(!w){ toast('打印窗口被浏览器拦截，请允许弹窗，或改用「下载 Word」','warn'); return; }
+  w.document.write(sopFullHtml(d)); w.document.close(); w.focus();
+  setTimeout(()=>{ try{ w.print(); }catch(e){} },500);
+}
+
 /* 列表项点击详情：查看完整内容并可落实 */
 function openDetail(kind, id){
   if(kind==='doc') return ACTIONS['view-doc']({dataset:{id}});
@@ -2154,19 +2301,24 @@ const ACTIONS = {
   },
   'view-doc':(el)=>{
     const d=state.docs.find(x=>x.id===el.dataset.id); if(!d) return;
-    const attHtml=(d.template||(d.basisFiles&&d.basisFiles.length))?`<div class="section-title">起草依据与模板</div>
+    /* 旧草稿懒迁移：首次打开时即生成完整正文，之后沿用已保存内容 */
+    if(!d.content){ d.content=buildSopContent(d); saveState(); }
+    const attHtml=(d.template||d.basis||(d.basisFiles&&d.basisFiles.length))?`<div class="sop-source">
+      <div class="section-title" style="margin-top:0">起草依据与模板</div>
       ${d.template?`<div class="row small"><span class="muted">起草模板</span><span class="badge blue">📄 ${esc(d.template.name)}</span></div>`:''}
       ${d.basis?`<div class="row small" style="margin-top:4px"><span class="muted">编制依据</span><span>${esc(d.basis)}</span></div>`:''}
       ${(d.basisFiles||[]).map(f=>`<div class="row small" style="margin-top:4px"><span class="muted">依据文件</span><span class="badge gray">📎 ${esc(f.name)} · ${(f.size/1024).toFixed(0)} KB</span></div>`).join('')}
-      <div class="tiny muted" style="margin-top:6px">文件已登记到草稿元数据；正式场景中由后端解析模板与依据文件内容并生成正文。</div>`:'';
+      <div class="tiny muted" style="margin-top:6px">正文已按以上信息自动生成，可直接查看、下载或打印；如需让 AI 深度提取上传文件的原文内容，可在接入文档解析服务后进一步增强。</div></div>`:'';
+    const footer=`<button class="btn ghost" data-act="close-modal">关闭</button>
+      <button class="btn soft" data-act="print-doc" data-id="${esc(d.id)}">🖨 打印 / 存 PDF</button>
+      <button class="btn" data-act="download-doc" data-id="${esc(d.id)}">⬇ 下载 Word（.doc）</button>`;
     openModal(d.id+' · '+esc(d.title),`<div class="row"><span class="badge blue">${esc(d.version)}</span>${statusBadge(d.status)}<span class="small muted">${esc(d.dept)} · ${esc(d.owner)} · 更新于 ${esc(d.updated)}</span></div>
-      <div class="divider"></div>${attHtml}
-      <h4>1. 目的</h4><p class="small muted">规范${esc(d.title.replace(/规程|标准|模板/g,''))}相关活动，确保符合现行法规与体系要求。</p>
-      <h4>2. 适用范围</h4><p class="small muted">适用于${esc(d.dept)}及相关部门涉及的全部活动与记录。</p>
-      <h4>3. 职责</h4><p class="small muted">归口部门负责编写与维护，QA 负责审核与受控发放，执行部门按文件要求实施。</p>
-      <h4>4. 程序</h4><p class="small muted">4.1 活动发起与记录；4.2 复核与批准；4.3 偏差与变更处理；4.4 归档与保存。</p>
-      <div class="note blue" style="margin-top:14px">演示内容：正式场景中应展示受控文件正文、版本差异对比与审批电子签名记录。</div>`);
+      ${attHtml}
+      <div class="sop-doc">${d.content}</div>`,footer);
+    const m=document.querySelector('#modalLayer .modal'); if(m) m.classList.add('modal-doc');
   },
+  'download-doc':(el)=>downloadSopDoc(el.dataset.id),
+  'print-doc':(el)=>printSopDoc(el.dataset.id),
   'revise-doc':(el)=>{
     const d=state.docs.find(x=>x.id===el.dataset.id); if(!d) return;
     d.status='修订中'; d.updated=today(); saveState(); render(); toast(d.id+' 已发起修订，草稿由体系文件 Agent 生成','success');
@@ -2504,10 +2656,13 @@ const FORMS = {
   },
   'submit-doc-form':(f)=>{
     const code=uid('SOP-'+f.dept.slice(0,2)+'-');
-    state.docs.unshift({id:code,title:f.title,dept:f.dept,type:f.type||'管理规程',version:f.version||'V1.0',status:'草稿',updated:today(),owner:'张工',
-      basis:f.basis||'', template:window.__docTemplate||null, basisFiles:window.__docBasisFiles||[]});
+    const doc={id:code,title:f.title,dept:f.dept,type:f.type||'管理规程',version:f.version||'V1.0',status:'草稿',updated:today(),owner:'张工',
+      basis:f.basis||'', template:window.__docTemplate||null, basisFiles:window.__docBasisFiles||[]};
+    doc.content=buildSopContent(doc);
+    state.docs.unshift(doc);
     window.__docTemplate=null; window.__docBasisFiles=[];
-    saveState(); closeModal(); navigate('regulatory','体系文件'); toast('已生成 SOP 草稿 '+code,'success'); return true;
+    saveState(); closeModal(); navigate('regulatory','体系文件');
+    toast('已生成 SOP 草稿 '+code+'（正文已生成，点击「查看」可下载/打印）','success'); return true;
   },
   'submit-capa-form':(f)=>{
     state.capas.unshift({id:uid('CAPA-'+new Date().getFullYear()+'-'),devId:f.devId,action:f.action,owner:f.owner,due:f.due,status:'待执行',effectiveness:''});
