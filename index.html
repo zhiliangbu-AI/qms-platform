@@ -430,8 +430,11 @@ const CLUSTERS = [
 const LIBRARY_SPACE_URL='https://www.workbuddy.cn/space/s/aZ1rnALITELzBRoNG72s6Q';
 const LIBRARY_SEED=[
   { id:'LIB-001', name:'IVD法规简报_2026-11-01_至_2026-11-30.html', kind:'网页简报', topic:'法规情报',
-    url:'https://www.workbuddy.cn/space/d/WmNTF8kgCLSc08TuyDxSBa', owner:'质量公共账号', updated:'2026-11-30',
-    note:'NMPA / CMDE / CFDI 官方动态 12 条、体系差距分析与修改建议、待核实事项' }
+    url:'https://www.workbuddy.cn/space/d/WmNTF8kgCLSc08TuyDxSBa', owner:'质量公共账号', updated:'2026-12-02',
+    note:'NMPA / CMDE / CFDI 官方动态 12 条、体系差距分析与修改建议、待核实事项' },
+  { id:'LIB-002', name:'和 Agent 一起用资料库', kind:'使用指南', topic:'其他',
+    url:'https://www.workbuddy.cn/space/d/Bijrdu9KmvEFrqm09vrMbX', owner:'质量公共账号', updated:'2026-11-17',
+    note:'WorkBuddy 资料库使用说明文档' }
 ];
 
 const NAV_GROUPS = [
@@ -660,6 +663,11 @@ function loadState(){
   /* 迁移：旧法规数据回填官方原文链接 */
   if (Array.isArray(st.regulations) && typeof REG_URLS!=='undefined') {
     st.regulations.forEach(r=>{ if(!r.url && REG_URLS[r.id]) r.url=REG_URLS[r.id]; });
+  }
+  /* 迁移：文件资料库清单升级——补齐 WorkBuddy 资料库同步的种子节点（按 id 去重） */
+  if (typeof LIBRARY_SEED!=='undefined') {
+    st.libFiles=st.libFiles||[];
+    LIBRARY_SEED.forEach(seed=>{ if(!st.libFiles.some(f=>f.id===seed.id)) st.libFiles.push(DEEP_COPY(seed)); });
   }
   return st;
 }
