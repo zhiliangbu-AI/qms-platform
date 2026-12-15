@@ -60,6 +60,9 @@ ${read('agents.js')}
 ${read('regintel.js')}
   </script>
   <script>
+${read('inspect-skill.js')}
+  </script>
+  <script>
 ${read('views.js')}
   </script>
   <script>

@@ -362,3 +362,9 @@ tbody tr.clickable:hover{box-shadow:inset 2px 0 0 var(--primary)}
 .assess-pick input{width:auto;margin:0;accent-color:#0d9488}
 .assess-item-text{flex:1;border:1px solid #cbd5e1;border-radius:6px;padding:6px 9px;font-size:12.5px;color:#334155;background:#fff;min-width:0}
 .assess-item-text:focus{outline:none;border-color:#0d9488;box-shadow:0 0 0 2px rgba(13,148,136,.15)}
+/* ---- 检验数据管理技能工作台 ---- */
+.ins-hero{padding:18px 20px}
+.ins-out{margin-top:10px;background:#f0fdfa;border:1px solid #cdeae4;border-radius:8px;padding:9px 12px}
+.ins-out .badge{margin-right:4px}
+.ins-out+.ins-out{margin-top:8px}
+.ins-hero .ra-caps{grid-template-columns:repeat(2,1fr)}

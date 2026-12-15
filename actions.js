@@ -1226,6 +1226,69 @@ const ACTIONS = {
       <div class="row"><button class="btn" type="submit">保存配置</button><button class="btn ghost" data-act="close-modal">取消</button></div></form>`);
   },
 
+  /* ---- 检验数据管理技能（工作台动作） ---- */
+  'ins-detect-form':()=>{
+    showFormModal('检验数据管理 · 产品与阶段识别',[
+      {name:'title',label:'检验报告标题（优先级最高）',full:true,placeholder:'如 G15 环孢霉素半成品检测报告'},
+      {name:'project',label:'项目名称',full:true,placeholder:'如 环孢霉素原料药 中间品检验'},
+      {name:'note',label:'用户文字说明',type:'textarea',full:true,placeholder:'如 这是雷帕霉素成品放行检验'},
+      {name:'filename',label:'文件名',full:true,placeholder:'如 环孢霉素-半成品-20261203.xlsx'}
+    ],'ins-detect-form','运行识别');
+  },
+  'ins-judge-form':()=>{
+    const product=window.__insDetect&&window.__insDetect.product?window.__insDetect.product:'G15';
+    const list=INS_CHECKS[product]||INS_CHECKS.G15;
+    showFormModal('检验数据管理 · 异常判定器',[
+      {name:'product',label:'产品',type:'select',value:product,options:[['G16','G16 他克莫司'],['G15','G15 环孢霉素'],['G14','G14 霉酚酸'],['G9','G9 雷帕霉素']]},
+      {name:'key',label:'检查项',type:'select',value:(list[0]||{}).key,options:list.map(c=>[c.key,c.name+'（'+c.std+'）'])},
+      {name:'value',label:'实测值',required:true,placeholder:'如 548.0'},
+      {name:'nominal',label:'标示值（仅校准品偏差需填）',placeholder:'如 500'}
+    ],'ins-judge-form','执行判定');
+  },
+  'ins-contract-form':()=>{
+    const det=window.__insDetect||{};
+    const jd=window.__insJudge||{};
+    showFormModal('检验数据管理 · 生成数据契约',[
+      {name:'product',label:'产品代码',value:det.product||'',placeholder:'如 G15'},
+      {name:'productName',label:'产品显示名',value:det.productName||'',placeholder:'如 环孢霉素'},
+      {name:'stage',label:'检验阶段',type:'select',value:det.stage||'半成品',options:['半成品','成品','6个月留样','12个月留样','13个月留样']},
+      {name:'batch',label:'批号',placeholder:'如 20260701'},
+      {name:'inspectDate',label:'检验日期',value:today()},
+      {name:'valuesJson',label:'实测值清单（JSON 数组，选填）',type:'textarea',full:true,placeholder:'[{"cell":"B8","value":6652,"field":"产标定标-信号值1","source":"p1/校准监控"}]'},
+      {name:'anomaliesJson',label:'异常清单（JSON 数组，选填）',type:'textarea',full:true,placeholder:'[{"cell":"D69","standard":"±30 ng/mL","measured":548,"judge":"需核查"}]'},
+      {name:'missing',label:'缺失/待确认项（逗号分隔）',type:'textarea',full:true,placeholder:'如 生产日期, 检验人员, 本底B14'}
+    ],'ins-contract-form','生成契约');
+  },
+  'ins-asset':(el)=>{
+    const kind=el.dataset.id;
+    const titles={workflow:'7 步工作流',products:'产品与阶段识别规则',sheets:'23 张工作表映射',fields:'表头标识字段地址',threshold:'通用异常判定阈值',prohibits:'禁止事项与自检',case:'验收案例 · G15 环孢霉素半成品',assets:'技能包资产'};
+    openModal('检验数据管理 · '+(titles[kind]||'资产'),`<div class="sop-doc">${insAssetHtml(kind)}</div>`,
+      `<button class="btn ghost" data-act="close-modal">关闭</button><button class="btn soft" data-act="ins-copy-asset" data-id="${esc(kind)}">复制全文</button>`);
+  },
+  'ins-copy-asset':(el)=>{
+    const kind=el.dataset.id;
+    const txt=insAssetHtml(kind).replace(/<[^>]+>/g,'\n').replace(/\n{2,}/g,'\n').trim();
+    const done=()=>toast('规则全文已复制','success');
+    const fallback=()=>openModal('规则全文（请手动复制）',`<textarea style="width:100%;min-height:220px;font-size:12px">${esc(txt)}</textarea>`,`<button class="btn ghost" data-act="close-modal">关闭</button>`);
+    if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(done).catch(fallback); else fallback();
+  },
+  'ins-download-contract':()=>{
+    const c=window.__insContract; if(!c){ toast('请先生成数据契约','warn'); return; }
+    downloadText(c.output_name.replace(/\.xlsx$/,'')+'_数据契约.json',JSON.stringify(c,null,2),'application/json');
+  },
+  'ins-session-cmd':()=>{
+    const c=window.__insContract||insBuildContract({});
+    const cmd=insSessionCmd(c);
+    const done=()=>toast('回填指令已复制，粘贴到 WorkBuddy 对话即可执行真实 Excel 回填','success');
+    const fallback=()=>openModal('检验数据回填指令',`<p class="small muted">复制下面文字，粘贴到 WorkBuddy 对话发给我。</p>
+      <textarea id="insCmdText" style="width:100%;min-height:200px;font-size:12px;margin-top:8px">${esc(cmd)}</textarea>`,
+      `<button class="btn ghost" data-act="close-modal">关闭</button><button class="btn" data-act="ins-cmd-copy">全选文字</button>`);
+    if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(cmd).then(done).catch(fallback); else fallback();
+  },
+  'ins-cmd-copy':()=>{
+    const ta=document.getElementById('insCmdText'); if(ta&&ta.select){ ta.select(); toast('已全选，请按 Ctrl/Cmd+C 复制','success'); }
+  },
+
   /* ---- 法规智能体「明察」接入 ---- */
   'reg-judge-form':()=>{
     const docOpts=state.docs.map(d=>[d.id,d.id+' · '+d.title]);
@@ -1502,6 +1565,35 @@ const FORMS = {
       <div class="note" style="margin-top:10px">状态为「待确认」表示需现场核对；缺口补建动作要具体到文件名与记录名，禁止写「完善资料」。</div>`,
       `<button class="btn ghost" data-act="close-modal">关闭</button><button class="btn" data-act="reg-download-evidence">下载证据清单（.doc）</button>`);
     return true;
+  },
+  /* ---- 检验数据管理技能 表单处理 ---- */
+  'ins-detect-form':(f)=>{
+    const r=insIdentifyAll({title:f.title,project:f.project,note:f.note,filename:f.filename});
+    window.__insDetect=r;
+    closeModal(); render();
+    toast(r.needConfirm?'识别存在歧义，请核对候选后人工确认':'已识别 '+r.summary,r.needConfirm?'warn':'success'); return true;
+  },
+  'ins-judge-form':(f)=>{
+    const r=insJudgeOne(f.product,f.key,f.value,f.nominal);
+    window.__insJudge=r;
+    closeModal(); render();
+    if(r.error){ toast(r.error,'warn'); }
+    else toast('判定完成：'+r.name+' '+r.judge,r.judge==='合格'?'success':'warn'); return true;
+  },
+  'ins-contract-form':(f)=>{
+    const parseArr=(s)=>{ try{ const a=JSON.parse(s||'[]'); return Array.isArray(a)?a:[]; }catch(e){ return []; } };
+    const vals=parseArr(f.valuesJson);
+    let anomalies=parseArr(f.anomaliesJson);
+    /* 若工作台已判定为需核查，自动并入异常清单（避免遗漏） */
+    const jd=window.__insJudge;
+    if(jd&&!jd.error&&jd.judge==='需核查'){
+      anomalies=anomalies.concat([{product:f.product,stage:f.stage,item:jd.name,cell:'—',standard:jd.standard,measured:String(jd.measured)+(jd.unit||''),judge:'需核查'}]);
+    }
+    const missing=String(f.missing||'').split(/[,，、\n]/).map(s=>s.trim()).filter(Boolean);
+    const c=insBuildContract({product:f.product,productName:f.productName,stage:f.stage,batch:f.batch,inspectDate:f.inspectDate,values:vals,anomalies,missing});
+    window.__insContract=c;
+    closeModal(); render();
+    toast('数据契约已生成：'+c.output_name+'（下载后交给 WorkBuddy 执行回填）','success'); return true;
   },
   'submit-lib-form':(f)=>{
     state.libFiles=state.libFiles||[];

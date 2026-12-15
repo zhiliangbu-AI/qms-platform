@@ -191,6 +191,8 @@ VIEWS.inspection = function(){
         <td><b>${esc(r.sample)}</b><span class="sub">${esc(r.item)}</span></td><td class="small mono">${r.lower} ~ ${r.upper}${esc(r.unit||'')}</td>
         <td class="small mono">${r.values.length}</td><td class="mono">${round(avg(r.values),2)}</td><td>${statusBadge(r.result)}</td><td class="small">${esc(r.date)}</td>
         <td>${(r.result==='OOS'||r.result==='OOT')?btn('go-oos','调查路径',r.id,'soft btn-sm'):'—'}</td></tr>`))}`;
+  } else if(tab==='检验数据管理'){
+    body=insSkillView();
   } else if(tab==='SPC 质量分析'){
     const items=[...new Set(state.inspections.map(r=>r.item))];
     const sel=window.__spcItem||items[0];
@@ -243,8 +245,8 @@ VIEWS.inspection = function(){
         state.stability.map(s=>`<tr class="clickable" data-act="detail" data-kind="stb" data-id="${s.id}" title="点击查看稳定性分析"><td class="mono small">${s.id}</td><td><b>${esc(s.product)}</b><span class="sub">${esc(s.batch)}</span></td>
         ${s.values.map(v=>`<td class="mono small">${v}%</td>`).join('')}<td class="small">${esc(s.spec)}</td><td>${statusBadge(s.status)}</td></tr>`))}`;
   }
-  return pageHead('INSPECTION & DATA','检验与数据','检验记录自动结构化、SPC 一键分析、OOS/OOT 智能判定与稳定性趋势预警。')
-    + tabBar('inspection',['检验数据录入','SPC 质量分析','OOS / OOT 调查','稳定性研究'],tab) + body;
+  return pageHead('INSPECTION & DATA','检验与数据','检验记录自动结构化、QC 检验数据回填技能、SPC 一键分析、OOS/OOT 智能判定与稳定性趋势预警。')
+    + tabBar('inspection',['检验数据录入','检验数据管理','SPC 质量分析','OOS / OOT 调查','稳定性研究'],tab) + body;
 };
 
 /* ---------------- 问题与改进 ---------------- */
