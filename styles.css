@@ -348,3 +348,11 @@ tbody tr.clickable:hover{box-shadow:inset 2px 0 0 var(--primary)}
 .sop-tpl-tag{font-size:11px;font-weight:700;color:#a15c00;background:#fef3dc;padding:5px 12px;border-bottom:1px solid #fcd9a8}
 .sop-pre{margin:0;padding:10px 12px;font-size:11.5px;line-height:1.7;color:#5b4a2e;white-space:pre-wrap;word-break:break-word;font-family:inherit;max-height:220px;overflow:auto}
 @media(max-width:640px){.sop-meta{grid-template-columns:repeat(2,1fr)}.modal.modal-doc{width:100%;max-height:94vh}}
+/* ---- 法规智能体「明察」工作台 ---- */
+.ra-hero{padding:18px 20px}
+.ra-avatar{width:46px;height:46px;flex:0 0 46px;border-radius:12px;background:linear-gradient(135deg,#0d9488,#0f766e);color:#fff;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:700;box-shadow:0 4px 12px rgba(13,148,136,.28)}
+.ra-caps{display:grid;grid-template-columns:repeat(2,1fr);gap:8px 16px;margin-top:14px}
+.ra-cap{display:flex;gap:10px;align-items:flex-start;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:9px 11px}
+.ra-cap-n{flex:0 0 22px;height:22px;border-radius:50%;background:#ccfbf1;color:#0f766e;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.ra-cap b{font-size:12.5px;color:#134e4a}
+@media(max-width:640px){.ra-caps{grid-template-columns:1fr}}

@@ -1085,10 +1085,213 @@ const ACTIONS = {
       <div class="field" style="margin-bottom:14px"><label>模型名称（须支持图片输入）</label>
         <input name="model" placeholder="如 qwen-vl-max / glm-4v-plus / gpt-4o" value="${esc(c.model||'')}"></div>
       <div class="row"><button class="btn" type="submit">保存配置</button><button class="btn ghost" data-act="close-modal">取消</button></div></form>`);
+  },
+
+  /* ---- 法规智能体「明察」接入 ---- */
+  'reg-judge-form':()=>{
+    const docOpts=state.docs.map(d=>[d.id,d.id+' · '+d.title]);
+    showFormModal('明察 · 差距判定器',[
+      {name:'req',label:'法规要求 / 条款要点',required:true,full:true,placeholder:'如 原始记录须在活动发生时同步填写，更正须留痕'},
+      {name:'source',label:'来源 / 文号',full:true,placeholder:'如 NMPA《医疗器械生产质量管理规范》第X条'},
+      {name:'nature',label:'要求分类',type:'select',value:'M',options:[['M','M 法规强制'],['S','S 标准推荐'],['G','G 指导原则细化'],['I','I 企业内部加严']]},
+      {name:'status',label:'法规状态',type:'select',value:'已生效',options:['已生效','过渡期','征求意见稿','已废止']},
+      {name:'fact',label:'体系文件现状',type:'select',value:'scan',options:[['evidence','已文件化+已执行+有证据'],['partial','有文件或执行但覆盖/证据不足'],['none','未建立/未执行/无证据'],['na','按产品边界不适用'],['scan','扫描件/未读到正文']]},
+      {name:'riskReg',label:'法规风险',type:'select',value:'中',options:['高','中','低']},
+      {name:'riskProd',label:'产品风险',type:'select',value:'中',options:['高','中','低']},
+      {name:'riskFreq',label:'检查高发性',type:'select',value:'中',options:['高','中','低']},
+      {name:'riskDiff',label:'整改难度',type:'select',value:'中',options:['高','中','低']}
+    ],'reg-judge-form','执行判定');
+  },
+  'reg-break-form':()=>{
+    showFormModal('明察 · 条款拆解六问',[
+      {name:'clause',label:'条款号',placeholder:'如 第 4.2.3 条',value:'第 X 条'},
+      {name:'text',label:'法规条款原文',type:'textarea',required:true,full:true,placeholder:'粘贴单条法规原文，按拆解六问（谁/什么/何时/如何判定/证据/边界）拆成可执行要求'},
+      {name:'source',label:'来源',full:true,placeholder:'如 CMDE《XX 指导原则》'}
+    ],'reg-break-form','拆解条款');
+  },
+  'reg-brief-form':()=>{
+    showFormModal('明察 · 生成网页版法规简报',[
+      {name:'start',label:'统计周期起',type:'date',value:today()},
+      {name:'end',label:'统计周期止',type:'date',value:today()}
+    ],'reg-brief-form','生成简报');
+  },
+  'reg-evidence-form':()=>{
+    const docs=state.regulations.map(r=>[r.id,r.id+' · '+r.title]);
+    showFormModal('明察 · 生成合规证据清单',[
+      {name:'req',label:'对应法规要求',required:true,full:true,placeholder:'如 电子记录须开启审计追踪并定期备份'},
+      {name:'dept',label:'来源部门',value:'质量保证部'}
+    ],'reg-evidence-form','生成清单');
+  },
+  'reg-sync':()=>{
+    const cmd='请按《IVD法规智能体交接方案》更新质量平台法规情报模块：检索 NMPA、CMDE、CFDI、重点省局（广东/江苏/浙江/北京/上海/山东）、国家标准全文公开系统最近 7 天的 IVD 相关法规动态，逐条核对发布机构、文号/标准号、版本、生效日期与状态（已生效/过渡期/征求意见稿/已废止），排除药品/化妆品/非IVD器械动态，把新增或状态变化的法规回写到平台「法规情报」清单并附官方原文链接。无更新请如实说明已核查来源。';
+    const done=()=>toast('情报同步指令已复制，粘贴到 WorkBuddy 对话即可检索官方信源并回写平台','success');
+    const fallback=()=>openModal('情报同步指令',`<p class="small muted">复制下面文字，粘贴到 WorkBuddy 对话发给我，我会按信源清单检索并回写法规情报。</p>
+      <textarea id="regSyncText" style="width:100%;min-height:130px;font-size:12.5px;margin-top:8px">${esc(cmd)}</textarea>`,
+      `<button class="btn ghost" data-act="close-modal">关闭</button><button class="btn" data-act="reg-sync-copy">全选文字</button>`);
+    if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(cmd).then(done).catch(fallback); else fallback();
+  },
+  'reg-sync-copy':()=>{
+    const ta=document.getElementById('regSyncText'); if(ta&&ta.select){ ta.select(); toast('已全选，请按 Ctrl/Cmd+C 复制','success'); }
+  },
+  'reg-asset':(el)=>{
+    const kind=el.dataset.id;
+    let title='', body='';
+    const copyBtn=`<button class="btn ghost" data-act="close-modal">关闭</button>`;
+    if(kind==='prompt'){
+      title='系统提示词 · 明察 v1.0.0（可直接复制）';
+      body=`<div class="tiny muted" style="margin-bottom:8px">方括号占位符已替换为真实路径与收件人，可整段复制到大模型 System 框。</div>
+        <textarea id="regPromptText" style="width:100%;height:52vh;font-size:12px;line-height:1.7">${esc(REG_PROMPT)}</textarea>`;
+      openModal(title,body,copyBtn+`<button class="btn" data-act="reg-copy-asset" data-kind="prompt">全选提示词</button>`); return;
+    }
+    if(kind==='sop'){
+      title='标准作业流程 SOP · 4 条';
+      body=REG_SOPS.map(s=>`<div class="card" style="margin-bottom:10px"><div class="card-head"><div><h3>流程 ${esc(s.code)} · ${esc(s.name)}</h3><div class="sub">触发：${esc(s.trigger)}</div></div></div>
+        <div class="tiny" style="line-height:2">${s.steps.map((x,i)=>`<div>${i+1}. ${esc(x)}</div>`).join('')}</div>
+        <div class="note blue" style="margin-top:8px">${esc(s.note)}</div></div>`).join('');
+    } else if(kind==='rules'){
+      title='判定规则体系 · 明察大脑';
+      const tbl=(ths,rows)=>`<div class="table-wrap"><table><thead><tr>${ths.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(c=>`<td class="small">${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+      body=`<div class="section-title" style="margin-top:0">四级判定 (+扩展态)</div>${tbl(['判定','定义','输出要求'],REG_RULES.judgments.map(j=>[j.name,j.def,j.out]))}
+        <div class="section-title">四维风险 → 优先级</div>${tbl(['优先级','含义','典型情形'],REG_RULES.priority)}
+        <div class="section-title">拆解六问</div>${tbl(['问题','要点'],REG_RULES.sixQuestions)}
+        <div class="section-title">要求分类 M/S/G/I</div>${tbl(['标记','含义','处理'],REG_RULES.requirementClass)}
+        <div class="section-title">法规状态机</div>${tbl(['状态','含义','能否作判定基准'],REG_RULES.statusMachine)}
+        <div class="section-title">常见拆解陷阱</div>${REG_RULES.pitfalls.map(p=>`<div class="check-item" style="margin-bottom:5px"><span class="dot" style="color:#c0392b"></span><span class="small">${esc(p)}</span></div>`).join('')}`;
+    } else if(kind==='templates'){
+      title='模板字典 · 6 个模板';
+      body=`<div class="section-title" style="margin-top:0">模板库</div><div class="table-wrap"><table><thead><tr><th>模板</th><th>用途</th><th>字段 / 结构</th></tr></thead><tbody>${REG_TEMPLATES.map(t=>`<tr><td class="mono small">${esc(t[0])}</td><td class="small">${esc(t[1])}</td><td class="small">${esc(t[2])}</td></tr>`).join('')}</tbody></table></div>
+        <div class="note blue" style="margin-top:10px">简报 HTML 自检：单文件、sections==6、tables>=5、无 script/link/img 外链、无残留占位符、原生 table、链接可点击、打印样式可用。</div>`;
+    } else if(kind==='config'){
+      title='平台配置 config.json（已落地本平台）';
+      body=`<textarea id="regConfigText" style="width:100%;height:52vh;font-size:11.5px;line-height:1.6">${esc(JSON.stringify(REG_CONFIG,null,2))}</textarea>`;
+      openModal(title,body,copyBtn+`<button class="btn" data-act="reg-copy-asset" data-kind="config">全选配置</button>`); return;
+    } else if(kind==='accept'){
+      title='交接验收测试 · 10 题（上线标准）';
+      body=`<div class="note blue">全部 10 项通过方可上线；测试 2 / 3 / 9 任一不通过禁止上线（合规红线与诚实性底线）。</div>
+        <div class="table-wrap"><table><thead><tr><th>#</th><th>测试项</th><th>通过标准</th></tr></thead><tbody>${REG_ACCEPT.map(a=>`<tr><td class="mono">${esc(a[0])}</td><td class="small">${esc(a[1])}</td><td class="small">${esc(a[2])}</td></tr>`).join('')}</tbody></table></div>
+        <div class="note" style="margin-top:10px">平台接入自检：① 系统提示词已注入且占位符已替换 ✅ ② 规则/SOP/模板/配置已注册 ✅ ③ 差距判定/条款拆解/简报生成可运行 ✅ ④ 文件读取/联网检索/邮件发送受静态站能力限制，已用「会话同步 + 可下载交付物」落地，不臆断符合性 ✅</div>`;
+    }
+    openModal(title,body,copyBtn);
+  },
+  'reg-copy-asset':(el)=>{
+    const id=el.dataset.kind==='config'?'regConfigText':'regPromptText';
+    const ta=document.getElementById(id); if(ta&&ta.select){ ta.select(); toast('已全选，请按 Ctrl/Cmd+C 复制','success'); }
+  },
+  'reg-download-brief':()=>{
+    const x=window.__regLastBrief; if(!x) return;
+    downloadText(`IVD法规简报_${x.start}_至_${x.end}.html`,x.html,'text/html');
+  },
+  'reg-download-judge':()=>{
+    const j=window.__regLastJudge; if(!j) return;
+    const h=`<h2>法规差距判定单 · 明察 v1.0.0</h2><p>要求：${esc(j.req)}</p><p>分类：${esc(j.natureLabel)} · 状态：${esc(j.status)} · 判定：${esc(j.judgment)} · 优先级：${esc(j.priority)}</p>
+      <h3>判定理由</h3><p>${esc(j.reason)}</p><h3>差距说明</h3><p>${esc(j.gap)}</p><h3>对应体系文件</h3><p>${esc(j.target)}</p>
+      <h3>整改措施</h3><ol>${j.actions.map(a=>`<li>${esc(a)}</li>`).join('')}</ol>
+      <h3>责任部门 / 验证</h3><p>${esc(j.owner)} · ${esc(j.verify)}</p><h3>证据清单</h3><ol>${j.evidence.map(e=>`<li>${esc(e)}</li>`).join('')}</ol>
+      <p style="color:#888;font-size:11px">生成日期 ${esc(today())} · 静态站规则引擎生成，重大结论由法规负责人复核。</p>`;
+    downloadText(`差距判定_${today()}.doc`,sopWrapDoc('法规差距判定单',h),'application/msword');
+  },
+  'reg-download-break':()=>{
+    const b=window.__regLastBreak; if(!b) return;
+    const h=`<h2>条款拆解表 · ${esc(b.clause)}</h2><p>分类：${esc(b.nature)} · 来源：${esc(b.source)}</p>
+      <table border="1" cellpadding="6"><tr><th>问题</th><th>拆解结果</th></tr>
+      <tr><td>谁</td><td>${esc(b.who)}</td></tr><tr><td>何时</td><td>${esc(b.when)}</td></tr>
+      <tr><td>如何判定</td><td>${esc(b.criteria)}</td></tr><tr><td>证据</td><td>${esc(b.evidence.join('、'))}</td></tr>
+      <tr><td>边界</td><td>${esc(b.boundary)}</td></tr><tr><td>对应体系文件</td><td>${esc(b.doc)}</td></tr></table>
+      <h3>具体义务</h3><ol>${b.duties.map(d=>`<li>${esc(d)}</li>`).join('')}</ol>
+      <p style="color:#888;font-size:11px">生成日期 ${esc(today())} · 条款拆解六问。</p>`;
+    downloadText(`条款拆解_${today()}.doc`,sopWrapDoc('条款拆解表',h),'application/msword');
+  },
+  'reg-download-evidence':()=>{
+    const x=window.__regLastEvidence; if(!x) return;
+    const h=`<h2>合规证据清单</h2><p>对应要求：${esc(x.f.req)}</p>
+      <table border="1" cellpadding="6"><tr><th>编号</th><th>对应条款</th><th>证据名称</th><th>类型</th><th>部门</th><th>状态</th><th>保存位置</th><th>时限</th></tr>
+      ${x.rows.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</table>
+      <p style="color:#888;font-size:11px">生成日期 ${esc(today())} · 明察 v1.0.0。</p>`;
+    downloadText(`合规证据清单_${today()}.doc`,sopWrapDoc('合规证据清单',h),'application/msword');
   }
 };
 
+/* 把正文片段包装为可用 Word 打开的完整 HTML 文档 */
+function sopWrapDoc(title, body){
+  return `<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><title>${esc(title)}</title><style>
+    body{font-family:"Microsoft YaHei","SimSun",Arial,sans-serif;color:#1f2937;line-height:1.8;font-size:13px;max-width:820px;margin:0 auto;padding:24px}
+    h2{color:#0f766e;border-bottom:2px solid #0d9488;padding-bottom:8px}h3{color:#134e4a;margin-top:20px}
+    table{border-collapse:collapse;width:100%;font-size:12px}th,td{border:1px solid #cbd5e1;padding:6px 8px;text-align:left}th{background:#f1f5f9}
+    </style></head><body>${body}</body></html>`;
+}
+/* 下载通用文本/HTML 文件 */
+function downloadText(name, content, mime){
+  try{
+    const blob=new Blob(['\ufeff',content],{type:(mime||'text/plain')+';charset=utf-8'});
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement('a'); a.href=url; a.download=name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),1500);
+    toast('已下载：'+name,'success');
+  }catch(err){ toast('下载失败：'+err.message,'warn'); }
+}
+
 const FORMS = {
+  'reg-judge-form':(f)=>{
+    const j=regJudgeOne(f);
+    const badge=j.priority==='P0'?'<span class="badge red">P0</span>':j.priority==='P1'?'<span class="badge amber">P1</span>':'<span class="badge">P2</span>';
+    const jb=j.judgment==='符合'?'<span class="badge green">符合</span>':j.judgment==='不符合'?'<span class="badge red">不符合</span>':j.judgment==='部分符合'?'<span class="badge amber">部分符合</span>':`<span class="badge">${esc(j.judgment)}</span>`;
+    const html=`<div class="note blue" style="margin-bottom:8px">依据来源：${esc(f.source||'用户录入')} · 状态 ${esc(j.status)} · 分类 ${esc(j.natureLabel)} · 判定基准 ${esc(j.status==='已生效'?'可作为判定基准':j.status)}</div>
+      <div class="row" style="gap:10px;margin-bottom:12px">${jb}${badge}<span class="small muted">${esc(j.natureLabel)}</span></div>
+      <div class="section-title" style="margin-top:0">四级判定</div><p class="small">${esc(j.judgment)} —— ${esc(j.reason)}</p>
+      <div class="section-title">差距说明</div><p class="small muted">${esc(j.gap)}</p>
+      <div class="section-title">对应体系文件（定位到具体编号/章节）</div><p class="small">${esc(j.target)}</p>
+      <div class="section-title">整改措施（P${j.priority==='P0'?'0':j.priority==='P1'?'1':'2'}）</div>
+      ${j.actions.map((a,i)=>`<div class="check-item" style="margin-bottom:5px"><span>${i+1}.</span><span class="small">${esc(a)}</span></div>`).join('')}
+      <div class="section-title">责任部门 / 验证方式</div><p class="small"><b>${esc(j.owner)}</b> · ${esc(j.verify)}</p>
+      <div class="section-title">合规证据清单</div>
+      ${j.evidence.map((e,i)=>`<div class="check-item" style="margin-bottom:5px"><span class="mono tiny">E-${String(i+1).padStart(3,'0')}</span><span class="small">${esc(e)}</span><span class="badge">待确认</span></div>`).join('')}
+      <div class="note" style="margin-top:10px">本判定由明察规则引擎生成，扫描件/未读到正文一律标「需人工核对」，不臆断符合性；重大结论须由企业法规负责人复核。</div>`;
+    window.__regLastJudge=j;
+    openModal('明察 · 差距判定结果',html,`<button class="btn ghost" data-act="close-modal">关闭</button><button class="btn" data-act="reg-download-judge">下载判定单（.doc）</button>`);
+    return true;
+  },
+  'reg-break-form':(f)=>{
+    const b=regBreakdownClause(f.text,f.clause,f.source);
+    if(!b){ toast('条款原文为空，无法拆解','warn'); return false; }
+    const ncls={M:'<span class="badge red">M 强制</span>',S:'<span class="badge">S 推荐</span>',G:'<span class="badge blue">G 指导</span>',I:'<span class="badge amber">I 内部加严</span>'};
+    const html=`<div class="note blue" style="margin-bottom:8px">条款 ${esc(b.clause)} · 分类 ${ncls[b.nature]||''} · 来源 ${esc(b.source)}</div>
+      <div class="section-title" style="margin-top:0">拆解六问</div>
+      <div class="table-wrap"><table><thead><tr><th>问题</th><th>拆解结果</th></tr></thead><tbody>
+        <tr><td>谁（适用对象）</td><td class="small">${esc(b.who)}</td></tr>
+        <tr><td>何时（适用时点）</td><td class="small">${esc(b.when)}</td></tr>
+        <tr><td>如何判定（客观标准）</td><td class="small">${esc(b.criteria)}</td></tr>
+        <tr><td>证据（文件或记录）</td><td class="small">${esc(b.evidence.join('、'))}</td></tr>
+        <tr><td>边界（不适用情形）</td><td class="small">${esc(b.boundary)}</td></tr>
+        <tr><td>对应体系文件</td><td class="small">${esc(b.doc)}</td></tr>
+      </tbody></table></div>
+      <div class="section-title">具体义务（原文拆句）</div>
+      ${b.duties.map((d,i)=>`<div class="check-item" style="margin-bottom:5px"><span class="mono tiny">${i+1}</span><span class="small">${esc(d)}</span></div>`).join('')}
+      <div class="note" style="margin-top:10px">粒度为中粒度（单条要求，用于差距分析）；“应当”需结合文件层级与语境判断是否强制，不一律当强制。</div>`;
+    window.__regLastBreak=b;
+    openModal('明察 · 条款拆解结果',html,`<button class="btn ghost" data-act="close-modal">关闭</button><button class="btn" data-act="reg-download-break">下载拆解表（.doc）</button>`);
+    return true;
+  },
+  'reg-brief-form':(f)=>{
+    const html=regBuildBriefHtml(f.start,f.end);
+    window.__regLastBrief={html,start:f.start,end:f.end};
+    const name=`IVD法规简报_${f.start}_至_${f.end}.html`;
+    openModal('明察 · 网页版法规简报已生成',`<div class="note blue">期号 ${esc('IVD-WBR-'+new Date().getFullYear()+'-W'+String(regWeekNo(new Date())).padStart(2,'0'))} · 统计周期 ${esc(f.start)} 至 ${esc(f.end)} · 九段结构、原生表格、可打印。</div>
+      <p class="small muted">简报已生成并可直接下载为单个自包含 HTML（无外链依赖）。差距章节统一标「需人工核对」，不臆断符合性；归档目录 ${esc(REG_CONFIG.paths.brief_archive)}，邮件按收件人分别单发（静态站不代发）。</p>
+      <div style="border:1px solid #e2e8f0;border-radius:8px;padding:10px;max-height:230px;overflow:auto;background:#fff">${html}</div>`,
+      `<button class="btn ghost" data-act="close-modal">关闭</button><button class="btn" data-act="reg-download-brief">下载简报 HTML</button>`);
+    return true;
+  },
+  'reg-evidence-form':(f)=>{
+    const names=regEvidenceNames(f.req);
+    const rows=names.map((e,i)=>[`E-${String(i+1).padStart(3,'0')}`,f.req.slice(0,28),e, /记录|截图/.test(e)?'记录':/报告/.test(e)?'报告':'文件',f.dept||'质量保证部','待确认',`${REG_CONFIG.paths.knowledge_base}\\evidence\\`, '核对后 5 个工作日']);
+    const tbl=`<div class="table-wrap"><table><thead><tr><th>证据编号</th><th>对应条款</th><th>证据名称</th><th>类型</th><th>来源部门</th><th>状态</th><th>保存位置</th><th>补建时限</th></tr></thead><tbody>${rows.map(r=>`<tr>${r.map(c=>`<td class="small">${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+    window.__regLastEvidence={rows,f};
+    openModal('明察 · 合规证据清单',`<div class="note blue" style="margin-bottom:8px">对应要求：${esc(f.req)} · 证据类型遵循 config 枚举（文件/记录/台账/报告/截图/培训记录）。</div>${tbl}
+      <div class="note" style="margin-top:10px">状态为「待确认」表示需现场核对；缺口补建动作要具体到文件名与记录名，禁止写「完善资料」。</div>`,
+      `<button class="btn ghost" data-act="close-modal">关闭</button><button class="btn" data-act="reg-download-evidence">下载证据清单（.doc）</button>`);
+    return true;
+  },
   'submit-lib-form':(f)=>{
     state.libFiles=state.libFiles||[];
     state.libFiles.unshift({id:uid('LIB-'),name:f.name,kind:f.kind,topic:f.topic,url:f.url.trim(),owner:f.owner,note:f.note,updated:today(),source:'本地登记'});

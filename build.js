@@ -57,6 +57,9 @@ ${read('core.js')}
 ${read('agents.js')}
   </script>
   <script>
+${read('regintel.js')}
+  </script>
+  <script>
 ${read('views.js')}
   </script>
   <script>

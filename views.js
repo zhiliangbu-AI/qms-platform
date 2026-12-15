@@ -57,6 +57,8 @@ VIEWS.regulatory = function(){
         <div class="todo-item"><span class="dot" style="color:#c0392b"></span><div class="todo-main"><b>电子审计追踪未复核</b><div class="todo-meta">关键数据修改应在批记录审核时逐条复核</div></div></div>
         <div class="todo-item"><span class="dot" style="color:#b45309"></span><div class="todo-main"><b>原始记录未留存</b><div class="todo-meta">作废草稿不得覆盖原始数据</div></div></div>
       </div></div>`;
+  } else if(tab==='法规智能体·明察'){
+    body=regAgentView();
   } else {
     /* ---- 文件修订：依据合规审核结论修订文件，保留修订痕迹 ---- */
     const revs=state.docRevisions;
@@ -113,7 +115,7 @@ VIEWS.regulatory = function(){
         <td>${r.status==='待接受'?btn('accept-rev','接受',r.id,'btn btn-sm'):(r.status==='已接受'?`${btn('view-doc','查看',docOf(r).id,'soft btn-sm')} ${btn('download-doc','下载',docOf(r).id,'ghost btn-sm')}`:btn('view-doc','查看',docOf(r).id,'ghost btn-sm'))}</td></tr>`))}`;
   }
   return pageHead('REGULATORY & QMS','法规与体系','IVD 法规情报追踪（NMPA / CMDE 指导原则 · 医保与集采 · IVDR / FDA）、SOP 全生命周期、合规审核结论驱动的文件修订与痕迹管理。')
-    + tabBar('regulatory',['法规情报','体系文件','合规审核','文件修订'],tab) + body;
+    + tabBar('regulatory',['法规情报','体系文件','合规审核','文件修订','法规智能体·明察'],tab) + body;
 };
 
 /* ---------------- 检验与数据 ---------------- */
