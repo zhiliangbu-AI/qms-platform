@@ -27,10 +27,12 @@ VIEWS.regulatory = function(){
         <td><span class="tagline">${esc(r.domain||'—')}</span></td><td class="small">${esc(r.impact)}</td><td>${statusBadge(r.status)}<span class="sub">${esc(r.owner)}</span></td>
         <td><div class="table-actions">${btn('assess-reg','影响评估',r.id,'soft btn-sm')}${btn('transform-reg','转化任务',r.id,'ghost btn-sm')}</div></td></tr>`))}`;
   } else if(tab==='体系文件'){
-    body=`<div class="filter-bar"><span class="small muted">文件全生命周期：起草 → 审核 → 批准 → 受控 → 修订 / 归档</span><div style="flex:1"></div>${btn('open-doc-form','AI 起草 SOP','','soft btn-sm')}</div>
-      ${table(['文件编号','文件名称','归口部门','版本','状态','更新日期','负责人','操作'],
-        state.docs.map(d=>`<tr class="clickable" data-act="detail" data-kind="doc" data-id="${d.id}" title="点击查看文件内容"><td class="mono small">${esc(d.id)}</td><td><b>${esc(d.title)}</b></td><td>${esc(d.dept)}</td><td class="mono">${esc(d.version)}</td>
-        <td>${statusBadge(d.status)}</td><td class="small">${esc(d.updated)}</td><td>${esc(d.owner)}</td>
+    const srcBadge=d=>d.source==='uploaded'?'<span class="badge blue">上传</span>':'<span class="badge gray">AI 起草</span>';
+    body=`<div class="filter-bar"><span class="small muted">文件全生命周期：起草 / 上传 → 审核 → 批准 → 受控 → 修订 / 归档</span><div style="flex:1"></div>${btn('open-upload-doc-form','＋ 上传文件','','btn btn-sm')}${btn('open-doc-form','AI 起草 SOP','','soft btn-sm')}</div>
+      <div class="note blue" style="margin-bottom:12px">支持两种方式新增体系文件：<b>上传文件</b>（Word 自动提取正文，PDF / 旧版 .doc 登记元数据）与 <b>AI 起草 SOP</b>。上传文件保留原文，可查看、下载、发起修订并纳入合规审核。</div>
+      ${table(['文件编号','文件名称','归口部门','版本','状态 / 来源','更新日期','负责人','操作'],
+        state.docs.map(d=>`<tr class="clickable" data-act="detail" data-kind="doc" data-id="${d.id}" title="点击查看文件内容"><td class="mono small">${esc(d.id)}</td><td><b>${esc(d.title)}</b>${d.uploadFile?`<span class="sub">📎 ${esc(d.uploadFile.name)}</span>`:''}</td><td>${esc(d.dept)}</td><td class="mono">${esc(d.version)}</td>
+        <td>${statusBadge(d.status)}<span class="sub">${srcBadge(d)}</span></td><td class="small">${esc(d.updated)}</td><td>${esc(d.owner)}</td>
         <td><div class="table-actions">${btn('view-doc','查看',d.id,'soft btn-sm')}${btn('revise-doc','发起修订',d.id,'ghost btn-sm')}</div></td></tr>`))}`;
   } else if(tab==='合规审核'){
     const done=state.complianceItems.filter(i=>i.checked).length;

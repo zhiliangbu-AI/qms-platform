@@ -1977,10 +1977,12 @@ VIEWS.regulatory = function(){
         <td><span class="tagline">${esc(r.domain||'—')}</span></td><td class="small">${esc(r.impact)}</td><td>${statusBadge(r.status)}<span class="sub">${esc(r.owner)}</span></td>
         <td><div class="table-actions">${btn('assess-reg','影响评估',r.id,'soft btn-sm')}${btn('transform-reg','转化任务',r.id,'ghost btn-sm')}</div></td></tr>`))}`;
   } else if(tab==='体系文件'){
-    body=`<div class="filter-bar"><span class="small muted">文件全生命周期：起草 → 审核 → 批准 → 受控 → 修订 / 归档</span><div style="flex:1"></div>${btn('open-doc-form','AI 起草 SOP','','soft btn-sm')}</div>
-      ${table(['文件编号','文件名称','归口部门','版本','状态','更新日期','负责人','操作'],
-        state.docs.map(d=>`<tr class="clickable" data-act="detail" data-kind="doc" data-id="${d.id}" title="点击查看文件内容"><td class="mono small">${esc(d.id)}</td><td><b>${esc(d.title)}</b></td><td>${esc(d.dept)}</td><td class="mono">${esc(d.version)}</td>
-        <td>${statusBadge(d.status)}</td><td class="small">${esc(d.updated)}</td><td>${esc(d.owner)}</td>
+    const srcBadge=d=>d.source==='uploaded'?'<span class="badge blue">上传</span>':'<span class="badge gray">AI 起草</span>';
+    body=`<div class="filter-bar"><span class="small muted">文件全生命周期：起草 / 上传 → 审核 → 批准 → 受控 → 修订 / 归档</span><div style="flex:1"></div>${btn('open-upload-doc-form','＋ 上传文件','','btn btn-sm')}${btn('open-doc-form','AI 起草 SOP','','soft btn-sm')}</div>
+      <div class="note blue" style="margin-bottom:12px">支持两种方式新增体系文件：<b>上传文件</b>（Word 自动提取正文，PDF / 旧版 .doc 登记元数据）与 <b>AI 起草 SOP</b>。上传文件保留原文，可查看、下载、发起修订并纳入合规审核。</div>
+      ${table(['文件编号','文件名称','归口部门','版本','状态 / 来源','更新日期','负责人','操作'],
+        state.docs.map(d=>`<tr class="clickable" data-act="detail" data-kind="doc" data-id="${d.id}" title="点击查看文件内容"><td class="mono small">${esc(d.id)}</td><td><b>${esc(d.title)}</b>${d.uploadFile?`<span class="sub">📎 ${esc(d.uploadFile.name)}</span>`:''}</td><td>${esc(d.dept)}</td><td class="mono">${esc(d.version)}</td>
+        <td>${statusBadge(d.status)}<span class="sub">${srcBadge(d)}</span></td><td class="small">${esc(d.updated)}</td><td>${esc(d.owner)}</td>
         <td><div class="table-actions">${btn('view-doc','查看',d.id,'soft btn-sm')}${btn('revise-doc','发起修订',d.id,'ghost btn-sm')}</div></td></tr>`))}`;
   } else if(tab==='合规审核'){
     const done=state.complianceItems.filter(i=>i.checked).length;
@@ -2754,6 +2756,50 @@ function extractSpecsFromSources(d){
   }));
   return {rows:rows.slice(0,24),methods:methods.slice(0,12),sourceCount:sources.length};
 }
+/* ===== 上传体系文件：把浏览器端解析出的 docx 原文还原为可查看 HTML，保留原文，不经过 AI 生成器 ===== */
+function buildUploadedDocContent(name, parsed){
+  const blocks=(parsed&&parsed.blocks)||[];
+  const txt=(parsed&&parsed.text)||'';
+  let h=`<div class="sop-meta">
+    <div><span>文件名称</span><b>${esc(name)}</b></div>
+    <div><span>正文来源</span><b>上传文件原文（浏览器本地解析）</b></div>
+    <div><span>内容块数</span><b>${blocks.length}</b></div>
+    <div><span>提取字数</span><b>${txt.length}</b></div>
+  </div>
+  <div class="note blue" style="margin-bottom:12px">以下为从上传的 Word 文件中提取的<b>原文内容</b>，未经 AI 改写。平台保留原文用于在线查看、下载与修订比对。</div>`;
+  blocks.forEach(b=>{
+    if(b.type==='table'){
+      const rows=b.rows||[]; if(!rows.length) return;
+      const width=Math.max.apply(null,rows.map(r=>r.length));
+      const head=rows[0].length===width?rows[0]:null;
+      const bodyRows=head?rows.slice(1):rows;
+      h+='<table class="sop-tbl">';
+      if(head) h+=`<thead><tr>${head.map(c=>`<th>${esc(c)}</th>`).join('')}</tr></thead>`;
+      h+=`<tbody>${bodyRows.map(r=>`<tr>${Array.from({length:width},(_,i)=>`<td>${esc(r[i]||'')}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+    } else {
+      const t=String(b.text||'').trim(); if(!t) return;
+      h+=isSopHeading(t)?`<h3 class="sop-h">${esc(t)}</h3>`:`<p class="sop-p">${esc(t)}</p>`;
+    }
+  });
+  return h;
+}
+/* PDF / 旧版 .doc：仅登记元数据，正文提示在本地打开 */
+function uploadedMetaOnlyContent(u){
+  const kind=/\.pdf$/i.test(u.name)?'PDF':'旧版 .doc';
+  return `<div class="sop-meta">
+    <div><span>文件名称</span><b>${esc(u.name)}</b></div>
+    <div><span>文件类型</span><b>${esc(u.type||kind)}</b></div>
+    <div><span>文件大小</span><b>${(Number(u.size||0)/1024).toFixed(1)} KB</b></div>
+    <div><span>正文来源</span><b>仅登记元数据</b></div>
+  </div>
+  <div class="note blue" style="margin:14px 0">本文件为 <b>${kind}</b> 格式，当前浏览器端不解析正文，仅登记文件名与元数据用于台账管理、版本控制与修订追踪。<b>请在本地打开原文件查看正文</b>；如需在线查看或修订比对，请另存为 .docx 后重新上传。</div>`;
+}
+/* 正文基底：上传文件用其原文基底，AI 起草文件才调用生成器（避免修订/下载时冲掉上传原文） */
+function docBaseContent(d){
+  if(!d) return '';
+  if(d.source==='uploaded'&&d.originalContent) return d.originalContent;
+  return buildSopContent(d);
+}
 /* 生成完整 SOP 正文（HTML 片段），内容随用户填写的名称/部门/依据/模板动态变化 */
 function buildSopContent(d){
   d=d||{};
@@ -2874,10 +2920,11 @@ function buildSopContent(d){
 }
 /* 生成可独立打开/打印/另存为 Word 的完整 HTML 文档 */
 function sopFullHtml(d){
-  if(!d.content) d.content=buildSopContent(d);
+  if(!d.content) d.content=docBaseContent(d);
   const title=d.title||'标准操作规程';
   const version=d.version||'V1.0';
   const dept=d.dept||'质量保证部';
+  const isUp=d.source==='uploaded';
   return `<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><title>${esc(title)} ${esc(version)}</title>
   <style>
     @page{size:A4;margin:2cm}
@@ -2911,15 +2958,15 @@ function sopFullHtml(d){
     @media print{.doc-foot{display:none}}
   </style></head><body>
   <h1 class="doc-title">${esc(title)}</h1>
-  <div class="doc-subtitle">${esc(dept)} · ${esc(version)} · 文件编号 ${esc(d.id||'—')} · AI 辅助起草草稿</div>
+  <div class="doc-subtitle">${esc(dept)} · ${esc(version)} · 文件编号 ${esc(d.id||'—')} · ${isUp?'上传文件（原文保留）':'AI 辅助起草草稿'}</div>
   ${d.content}
-  <div class="doc-foot">本文件由质启 QMS 平台 AI 起草生成，正式发布前须经审核、批准与受控发放。</div>
+  <div class="doc-foot">${isUp?'本文件由用户上传至质启 QMS 平台，正文为原文提取，平台仅做台账与版本管理。':'本文件由质启 QMS 平台 AI 起草生成，正式发布前须经审核、批准与受控发放。'}</div>
   </body></html>`;
 }
 /* 下载 SOP 为 Word（HTML 兼容 .doc，Word/WPS 可直接打开） */
 function downloadSopDoc(id){
   const d=state.docs.find(x=>x.id===id); if(!d) return;
-  if(!d.content){ d.content=buildSopContent(d); saveState(); }
+  if(!d.content){ d.content=docBaseContent(d); saveState(); }
   const acc=state.docRevisions.filter(r=>r.docId===d.id&&r.status==='已接受');
   if(acc.length && d.content.indexOf('REVAPPLY:start')<0){ applyRevisionToDoc(d); saveState(); }
   try{
@@ -2935,7 +2982,7 @@ function downloadSopDoc(id){
 /* 打印 / 另存为 PDF */
 function printSopDoc(id){
   const d=state.docs.find(x=>x.id===id); if(!d) return;
-  if(!d.content){ d.content=buildSopContent(d); saveState(); }
+  if(!d.content){ d.content=docBaseContent(d); saveState(); }
   const acc=state.docRevisions.filter(r=>r.docId===d.id&&r.status==='已接受');
   if(acc.length && d.content.indexOf('REVAPPLY:start')<0){ applyRevisionToDoc(d); saveState(); }
   const w=window.open('','_blank');
@@ -2997,8 +3044,8 @@ function applyRevisionToDoc(d){
     fresh.forEach(r=>{ r.applied=true; r.appliedVersion=d.version; });
   }
 
-  /* 全量重建正文，保证版本历史、条款位置一致；再插入所有已接受修订块 */
-  let html=buildSopContent(d);
+  /* 重建正文基底：上传文件用其原文基底，AI 起草文件用生成器；再插入所有已接受修订块 */
+  let html=docBaseContent(d);
   acc.forEach(r=>{
     if(!r.appliedVersion) r.appliedVersion=d.version;
     html=insertRevBlock(html,r.clause,revApplyBlock(r));
@@ -3220,6 +3267,30 @@ const ACTIONS = {
       {name:'priority',label:'优先级',type:'select',value:'中',options:['高','中','低']}
     ],'submit-regtask-form','创建任务');
   },
+  /* ---- 体系文件上传：保留原文，纳入全生命周期 ---- */
+  'open-upload-doc-form':()=>{
+    window.__uploadDocFile=null;
+    openModal('上传体系文件',`
+      <form data-form="submit-upload-doc"><div class="form-grid">
+        <div class="field full"><label>选择文件（.docx 自动提取正文；.doc / .pdf 登记元数据）</label>
+          <label class="doc-upload"><input type="file" data-act="upload-doc-file" accept=".doc,.docx,.pdf" style="display:none">
+            <span>📎 点击选择 .doc / .docx / .pdf 文件</span><div class="tiny muted" id="uploadDocFileName">未选择文件</div></label></div>
+        <div class="field full"><label>文件名称</label><input name="title" required placeholder="留空时自动取文件名"></div>
+        <div class="field"><label>文件编号</label><input name="id" placeholder="留空自动生成，如 SOP-QA-xxxx"></div>
+        <div class="field"><label>归口部门</label>
+          ${smallSelect(['质量保证部','质量控制部','生产部','研发部','采购部','IT 组','注册部','市场准入'],'质量保证部','', 'name="dept"')}</div>
+        <div class="field"><label>文件类型</label>
+          ${smallSelect(['管理规程','操作规程','记录模板','技术标准','质量协议','验证方案','其他'],'管理规程','', 'name="type"')}</div>
+        <div class="field"><label>版本号</label><input name="version" value="V1.0"></div>
+        <div class="field"><label>状态</label>
+          ${smallSelect(['草稿','受控','修订中','待审核'],'草稿','', 'name="status"')}</div>
+        <div class="field"><label>负责人</label><input name="owner" value="张工"></div>
+      </div>
+      <div class="tiny muted" style="margin-top:10px;line-height:1.7">Word（.docx）将自动提取正文用于在线查看、下载与修订比对；PDF 与旧版 .doc 暂不解析正文，仅登记文件名与元数据，可在本地打开。所有文件均纳入编号、版本与修订台账管理。</div>
+      <div class="row" style="margin-top:14px;justify-content:flex-end">
+        <button type="button" class="btn ghost" data-act="close-modal">取消</button>
+        <button type="submit" class="btn">上传并登记</button></div></form>`);
+  },
   'open-doc-form':()=>{
     window.__docTemplate=null; window.__docBasisFiles=[];
     openModal('AI 起草 SOP',`
@@ -3247,24 +3318,32 @@ const ACTIONS = {
   },
   'view-doc':(el)=>{
     const d=state.docs.find(x=>x.id===el.dataset.id); if(!d) return;
-    /* 旧草稿自动升级：无正文，或正文缺少「性能指标/检验方法」新结构时，按最新生成器刷新 */
+    const isUp=d.source==='uploaded';
+    /* AI 起草旧草稿自动升级：无正文，或正文缺少「性能指标/检验方法」新结构时，按最新生成器刷新。上传文件不重建，保留原文。 */
     const accRevs=state.docRevisions.filter(r=>r.docId===d.id&&r.status==='已接受');
     let rebuilt=false;
-    if(!d.content || d.content.indexOf('性能指标与质量标准')<0 || d.content.indexOf('检验方法')<0){ d.content=buildSopContent(d); rebuilt=true; }
+    if(!isUp && (!d.content || d.content.indexOf('性能指标与质量标准')<0 || d.content.indexOf('检验方法')<0)){ d.content=buildSopContent(d); rebuilt=true; }
+    if(isUp && !d.content){ d.content=d.originalContent||uploadedMetaOnlyContent(d.uploadFile||{name:d.title,size:0}); }
     /* 已有已接受修订但正文里没有写回痕迹（旧数据）→ 补齐写回，确保看到的是修订后文本 */
     if(accRevs.length && (rebuilt || d.content.indexOf('REVAPPLY:start')<0)){
       applyRevisionToDoc(d);
     }
     saveState();
     const revNote=accRevs.length?`<div class="note blue" style="margin-bottom:8px">本文件含 <b>${accRevs.length}</b> 条已接受修订（${accRevs.map(r=>esc(r.id)).join('、')}），修订后内容已写入对应条款，修订前后痕迹保留。</div>`:'';
-    const attHtml=(d.template||d.basis||(d.basisFiles&&d.basisFiles.length))?`<div class="sop-source">
-      <div class="section-title" style="margin-top:0">起草依据与模板</div>
-      ${d.template?`<div class="row small"><span class="muted">起草模板</span><span class="badge blue">📄 ${esc(d.template.name)}</span></div>`:''}
-      ${d.basis?`<div class="row small" style="margin-top:4px"><span class="muted">编制依据</span><span>${esc(d.basis)}</span></div>`:''}
-      ${(d.basisFiles||[]).map(f=>`<div class="row small" style="margin-top:4px"><span class="muted">依据文件</span><span class="badge gray">📎 ${esc(f.name)} · ${(f.size/1024).toFixed(0)} KB</span></div>`).join('')}
-      <div class="tiny muted" style="margin-top:6px">正文已按以上信息自动生成，可直接查看、下载或打印；如需让 AI 深度提取上传文件的原文内容，可在接入文档解析服务后进一步增强。</div></div>`:'';
+    const attHtml=isUp
+      ?`<div class="sop-source"><div class="section-title" style="margin-top:0">上传文件信息</div>
+        <div class="row small"><span class="muted">原始文件</span><span class="badge blue">📎 ${esc((d.uploadFile||{}).name||d.title)}</span></div>
+        ${(d.uploadFile&&d.uploadFile.size)?`<div class="row small" style="margin-top:4px"><span class="muted">文件大小</span><span>${(d.uploadFile.size/1024).toFixed(1)} KB</span></div>`:''}
+        <div class="tiny muted" style="margin-top:6px">${d.parseError?'该文件正文解析失败（'+esc(d.parseError)+'），已登记元数据。':d.parsed?'正文已从 Word 原文提取，未经 AI 改写，可直接查看、下载或发起修订。':'PDF / 旧版 .doc 未解析正文，仅登记元数据，请在本地打开原文。'}</div></div>`
+      :((d.template||d.basis||(d.basisFiles&&d.basisFiles.length))?`<div class="sop-source">
+        <div class="section-title" style="margin-top:0">起草依据与模板</div>
+        ${d.template?`<div class="row small"><span class="muted">起草模板</span><span class="badge blue">📄 ${esc(d.template.name)}</span></div>`:''}
+        ${d.basis?`<div class="row small" style="margin-top:4px"><span class="muted">编制依据</span><span>${esc(d.basis)}</span></div>`:''}
+        ${(d.basisFiles||[]).map(f=>`<div class="row small" style="margin-top:4px"><span class="muted">依据文件</span><span class="badge gray">📎 ${esc(f.name)} · ${(f.size/1024).toFixed(0)} KB</span></div>`).join('')}
+        <div class="tiny muted" style="margin-top:6px">正文已按以上信息自动生成，可直接查看、下载或打印；如需让 AI 深度提取上传文件的原文内容，可在接入文档解析服务后进一步增强。</div></div>`:'');
+    const regenBtn=isUp?'':`<button class="btn ghost" data-act="regen-doc" data-id="${esc(d.id)}" title="按当前结构重新生成正文（保留模板与依据信息）">↻ 重新生成正文</button>`;
     const footer=`<button class="btn ghost" data-act="close-modal">关闭</button>
-      <button class="btn ghost" data-act="regen-doc" data-id="${esc(d.id)}" title="按当前结构重新生成正文（保留模板与依据信息）">↻ 重新生成正文</button>
+      ${regenBtn}
       <button class="btn soft" data-act="print-doc" data-id="${esc(d.id)}">🖨 打印 / 存 PDF</button>
       <button class="btn" data-act="download-doc" data-id="${esc(d.id)}">⬇ 下载 Word（.doc）</button>`;
     openModal(d.id+' · '+esc(d.title),`<div class="row"><span class="badge blue">${esc(d.version)}</span>${statusBadge(d.status)}<span class="small muted">${esc(d.dept)} · ${esc(d.owner)} · 更新于 ${esc(d.updated)}</span></div>
@@ -3277,6 +3356,7 @@ const ACTIONS = {
   'print-doc':(el)=>printSopDoc(el.dataset.id),
   'regen-doc':(el)=>{
     const d=state.docs.find(x=>x.id===el.dataset.id); if(!d) return;
+    if(d.source==='uploaded'){ toast('上传文件保留原文，不支持 AI 重新生成正文','warn'); return; }
     const acc=state.docRevisions.filter(r=>r.docId===d.id&&r.status==='已接受');
     if(acc.length){
       /* 重建基础正文后再把已接受修订写回，避免重新生成时丢失修订结果 */
@@ -3943,6 +4023,26 @@ const FORMS = {
     saveState(); closeModal(); navigate('regulatory','体系文件');
     toast('已生成 SOP 草稿 '+code+(usedTpl?'（已套用模板条款）':'')+'，含质量标准与检验方法，点击「查看」可下载/打印','success'); return true;
   },
+  'submit-upload-doc':(f)=>{
+    const up=window.__uploadDocFile;
+    if(!up){ toast('请先选择要上传的文件','warn'); return false; }
+    const dept=f.dept||'质量保证部';
+    const code=(f.id||'').trim()||uid('SOP-'+dept.slice(0,2)+'-');
+    if(state.docs.some(d=>d.id===code)){ toast('文件编号 '+code+' 已存在，请更换后重试','warn'); return false; }
+    const title=(f.title||'').trim()||up.name.replace(/\.(doc|docx|pdf)$/i,'');
+    const hasParsed=!!(up.content&&up.parsed&&!up.parseError);
+    const doc={id:code,title:title,dept:dept,type:f.type||'管理规程',version:(f.version||'V1.0'),
+      status:f.status||'草稿',updated:today(),owner:(f.owner||'张工').trim()||'张工',
+      source:'uploaded',uploadFile:{name:up.name,size:up.size,type:up.type},
+      parsed:up.parsed||null,parseError:up.parseError||''};
+    /* 原文基底：docx 解析成功用提取正文，PDF/旧版 .doc 用元数据说明；originalContent 固定保留，修订/下载均基于它 */
+    doc.originalContent=hasParsed?up.content:uploadedMetaOnlyContent(up);
+    doc.content=doc.originalContent;
+    state.docs.unshift(doc);
+    window.__uploadDocFile=null;
+    saveState(); closeModal(); navigate('regulatory','体系文件');
+    toast('已上传并登记 '+code+'（'+(hasParsed?'正文已提取，可在线查看 / 下载 / 发起修订':'已登记元数据，正文请在本地打开')+'）','success'); return true;
+  },
   'submit-revise-form':(f)=>{
     const d=state.docs.find(x=>x.id===window.__reviseDocId); if(!d){ toast('未找到目标文件','warn'); return false; }
     state.docRevisions.unshift({id:uid('REV-'),docId:d.id,
@@ -4052,6 +4152,32 @@ document.addEventListener('change',(e)=>{
     } else {
       if(n) n.textContent='已选 '+file.name+'（旧版 .doc 无法在浏览器解析，建议另存为 .docx；仍按平台结构起草）';
       toast('旧版 .doc 请另存为 .docx 以启用模板解析','warn');
+    }
+    return;
+  }
+  if(act==='upload-doc-file'){
+    const file=el.files&&el.files[0]; if(!file) return;
+    if(!/\.(doc|docx|pdf)$/i.test(file.name)){ toast('体系文件仅支持 Word / PDF 格式（.doc / .docx / .pdf）','warn'); return; }
+    window.__uploadDocFile={name:file.name,size:file.size,type:file.type};
+    const n=document.getElementById('uploadDocFileName');
+    const titleInput=document.querySelector('form[data-form="submit-upload-doc"] input[name="title"]');
+    if(titleInput&&!titleInput.value) titleInput.value=file.name.replace(/\.(doc|docx|pdf)$/i,'');
+    if(/\.docx$/i.test(file.name)){
+      if(n) n.textContent='正在解析 '+file.name+' …';
+      readDocxText(file).then(r=>{
+        if(r.error){ window.__uploadDocFile.parseError=r.error;
+          if(n) n.textContent='✓ 已选 '+file.name+'（正文解析失败：'+r.error+'，仍可登记）';
+        } else {
+          window.__uploadDocFile.content=buildUploadedDocContent(file.name,r);
+          window.__uploadDocFile.parsed=r;
+          const hc=(r.blocks||[]).filter(b=>b.type==='p'&&isSopHeading(b.text)).length;
+          if(n) n.textContent='✓ 已解析 '+file.name+'：'+(r.blocks||[]).length+' 个内容块 / '+hc+' 个条款 · '+r.text.length+' 字';
+          toast('正文已提取，共 '+r.text.length+' 字，可在线查看与下载','success');
+        }
+      });
+    } else {
+      if(n) n.textContent='✓ 已选 '+file.name+(/\.pdf$/i.test(file.name)?'（PDF 仅登记元数据，正文请在本地打开）':'（旧版 .doc 请另存为 .docx 以提取正文）');
+      toast('文件已就绪（'+file.name+'），登记后可纳入修订台账','success');
     }
     return;
   }
