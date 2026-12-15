@@ -102,6 +102,13 @@ const SEED = {
     { id:'REG-007', title:'医疗服务项目医保支付调整与 DRG/DIP 病组支付标准更新', source:'国家医保局', date:'2026-11-08', level:'中', domain:'支付与集采', impact:'检验类项目收费与成本核算需重新测算，关注医保编码映射', url:'https://www.nhsa.gov.cn/', status:'待评估', owner:'市场准入 / 财务', due:'2026-12-25' },
     { id:'REG-008', title:'FDA LDT 最终规则过渡安排通报', source:'FDA', date:'2026-09-22', level:'低', domain:'国际法规', impact:'美国 LDT 业务合规路径转向 IVD 器械申报，评估市场策略', url:'https://www.fda.gov/medical-devices', status:'已关闭', owner:'国际注册', due:'2026-10-31' }
   ],
+  /* 法规转化任务：由「法规情报→转化任务」生成，落在质量体系行动项台账 */
+  regTasks: [
+    { id:'TRF-2026-001', regId:'REG-004', regTitle:'欧盟 IVDR（EU 2017/746）过渡期延长公告与 EUDAMED 提交要求', title:'更新 CE 证书转换计划至新过渡期节点', action:'按延长后的过渡期重排 IVDR 转换里程碑，更新注册台账并报管理层批准', owner:'国际注册', due:'2026-12-20', priority:'高', status:'进行中', created:'2026-11-30', source:'法规情报转化' },
+    { id:'TRF-2026-002', regId:'REG-004', regTitle:'欧盟 IVDR（EU 2017/746）过渡期延长公告与 EUDAMED 提交要求', title:'按新格式改版性能评估报告（PER）模板', action:'依据 IVDR 新格式修订 PER 模板，选取 1 个代表产品试填并复核', owner:'注册部 / QA', due:'2026-12-28', priority:'高', status:'待执行', created:'2026-11-30', source:'法规情报转化' },
+    { id:'TRF-2026-003', regId:'REG-005', regTitle:'医疗器械唯一标识（UDI）第三批产品目录实施要求', title:'LIMS 新增 UDI-DI 字段并验证', action:'在 LIMS 试剂主数据新增 UDI-DI 字段，完成数据迁移与接口联调验证', owner:'IT 组', due:'2026-12-15', priority:'中', status:'已完成', created:'2026-10-20', source:'法规情报转化' },
+    { id:'TRF-2026-004', regId:'REG-005', regTitle:'医疗器械唯一标识（UDI）第三批产品目录实施要求', title:'IVD 试剂 UDI 赋码并上传数据库', action:'完成第三批目录内 IVD 试剂的 UDI-DI 赋码，按国家药监局要求上传数据库并留存回执', owner:'注册部 / QA', due:'2026-12-22', priority:'中', status:'进行中', created:'2026-10-20', source:'法规情报转化' }
+  ],
   docs: [
     { id:'SOP-QA-001', title:'偏差管理标准操作规程', dept:'质量保证部', version:'V3.2', status:'受控', updated:'2026-10-12', owner:'张工' },
     { id:'SOP-QC-014', title:'OOS/OOT 结果调查规程', dept:'质量控制部', version:'V2.1', status:'受控', updated:'2026-09-28', owner:'李工' },

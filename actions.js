@@ -684,13 +684,64 @@ const ACTIONS = {
     openModal('法规影响评估 · '+r.id,`<div class="row"><b>${esc(r.title)}</b>${levelBadge(level)}</div>
       <p class="small muted" style="margin-top:8px">${esc(r.impact)}</p><div class="divider"></div>
       <div class="section-title" style="margin-top:0">建议行动项</div>
-      ${actions.map((a,i)=>`<div class="check-item" style="margin-bottom:6px"><span>${i+1}.</span><span>${esc(a)}</span></div>`).join('')}`,
+      ${actions.map((a,i)=>`<div class="check-item" style="margin-bottom:6px"><span>${i+1}.</span><span>${esc(a)}</span></div>`).join('')}
+      <div class="tiny muted" style="margin-top:10px">点击「生成转化任务」后，任务将落入「转化任务」页签，可在那里查看、指派、标记完成并追溯来源法规。</div>`,
       `<button class="btn ghost" data-act="close-modal">关闭</button><button class="btn" data-act="transform-reg" data-id="${r.id}">生成转化任务</button>`);
   },
   'transform-reg':(el)=>{
     const r=state.regulations.find(x=>x.id===el.dataset.id); if(!r) return;
-    r.status='评估中'; r.due=today(); saveState(); closeModal(); render();
-    toast('已为 '+r.id+' 生成转化任务并指派 '+r.owner,'success');
+    /* 幂等：同一法规再次点击不重复生成任务，直接跳到任务页查看 */
+    const existing=(state.regTasks||[]).filter(t=>t.regId===r.id);
+    if(existing.length){
+      r.status='评估中'; saveState(); closeModal(); navigate('regulatory','转化任务'); render();
+      toast(r.id+' 已有 '+existing.length+' 条转化任务，已打开任务台账（未重复生成）','warn');
+      return;
+    }
+    const tasks=buildRegTasks(r);
+    state.regTasks=(state.regTasks||[]).concat(tasks);
+    r.status='评估中'; r.due=today(); saveState(); closeModal(); navigate('regulatory','转化任务'); render();
+    toast('已为 '+r.id+' 生成 '+tasks.length+' 条转化任务，可在「转化任务」页查看与跟踪','success');
+  },
+  /* ---- 法规转化任务：查看 / 状态流转 / 删除 / 新增 ---- */
+  'view-regtask':(el)=>{
+    const t=(state.regTasks||[]).find(x=>x.id===el.dataset.id); if(!t) return;
+    const r=state.regulations.find(x=>x.id===t.regId);
+    const sb=s=>s==='已完成'?'<span class="badge green">已完成</span>':s==='进行中'?'<span class="badge blue">进行中</span>':'<span class="badge">待执行</span>';
+    openModal('转化任务详情 · '+t.id,
+      `<div class="row"><b>${esc(t.title)}</b>${sb(t.status)}</div>
+       <div class="divider"></div>
+       <div class="section-title" style="margin-top:0">来源法规</div>
+       <p class="small"><b>${esc(t.regId)}</b> · ${esc(t.regTitle)}${r&&r.url?`<br><a href="${esc(r.url)}" data-act="reg-link" data-url="${esc(r.url)}" class="reg-link">官方原文 ↗</a>`:''}</p>
+       <div class="section-title">任务内容</div><p class="small muted">${esc(t.action||t.title)}</p>
+       <div class="section-title">责任部门 / 时限</div><p class="small"><b>${esc(t.owner)}</b> · 截止 ${esc(t.due)} · 优先级 ${esc(t.priority)} · 状态 ${sb(t.status)}</p>
+       <div class="tiny muted">生成于 ${esc(t.created)} · 来源：${esc(t.source||'法规情报转化')}</div>`,
+      `<button class="btn ghost" data-act="close-modal">关闭</button>
+       ${t.status!=='已完成'?`<button class="btn soft" data-act="rt-status" data-id="${t.id}" data-status="进行中">标记进行中</button><button class="btn" data-act="rt-status" data-id="${t.id}" data-status="已完成">标记完成</button>`:`<button class="btn soft" data-act="rt-status" data-id="${t.id}" data-status="待执行">重新打开</button>`}
+       ${btn('del-regtask','删除',t.id,'ghost btn-sm')}`);
+  },
+  'rt-status':(el)=>{
+    const t=(state.regTasks||[]).find(x=>x.id===el.dataset.id); if(!t) return;
+    t.status=el.dataset.status; t.doneAt=t.status==='已完成'?today():'';
+    saveState(); closeModal(); render();
+    toast(t.id+' 状态已更新为「'+t.status+'」','success');
+  },
+  'del-regtask':(el)=>{
+    const t=(state.regTasks||[]).find(x=>x.id===el.dataset.id); if(!t) return;
+    confirmAction('删除转化任务','确认删除任务「'+t.title+'」（'+t.id+'）？此操作不可撤销。',()=>{
+      state.regTasks=(state.regTasks||[]).filter(x=>x.id!==t.id);
+      saveState(); closeModal(); render(); toast('转化任务已删除','warn');
+    });
+  },
+  'open-regtask-form':()=>{
+    const regOpts=(state.regulations||[]).map(r=>[r.id,r.id+' · '+r.title]);
+    showFormModal('新增法规转化任务',[
+      {name:'regId',label:'来源法规',type:'select',value:(state.regulations[0]||{}).id,options:regOpts},
+      {name:'title',label:'任务名称',required:true,full:true,placeholder:'如 修订说明书预期用途表述'},
+      {name:'action',label:'任务内容',type:'textarea',full:true,placeholder:'具体动作与交付物'},
+      {name:'owner',label:'责任部门',value:'质量保证部'},
+      {name:'due',label:'完成时限',type:'date',value:today()},
+      {name:'priority',label:'优先级',type:'select',value:'中',options:['高','中','低']}
+    ],'submit-regtask-form','创建任务');
   },
   'open-doc-form':()=>{
     window.__docTemplate=null; window.__docBasisFiles=[];
@@ -1219,6 +1270,37 @@ function sopWrapDoc(title, body){
     table{border-collapse:collapse;width:100%;font-size:12px}th,td{border:1px solid #cbd5e1;padding:6px 8px;text-align:left}th{background:#f1f5f9}
     </style></head><body>${body}</body></html>`;
 }
+/* 依据法规影响级别，把一条法规转化为若干可执行的体系任务 */
+function buildRegTasks(r){
+  if(!r) return [];
+  const lv=r.level||'中';
+  const base={regId:r.id,regTitle:r.title,created:today(),source:'法规情报转化'};
+  let defs=[];
+  if(lv==='高'){
+    defs=[
+      ['立即启动影响评估并通报管理层','3 个工作日内完成法规影响评估，形成书面评估报告并通报质量负责人与相关部门',r.owner||'质量保证部','高',3],
+      ['识别受影响 SOP / 记录并发起变更','对照法规要求梳理受影响体系文件与记录表单，逐份发起变更或修订并保留痕迹',r.owner||'质量保证部','高',7],
+      ['组织相关部门培训与考核','对涉及岗位开展法规与修订文件培训，留存签到与考核记录',r.owner||'质量保证部','中',12]
+    ];
+  } else if(lv==='中'){
+    defs=[
+      ['纳入季度法规评审计划','登记到季度法规评审台账，明确评审时间与责任人',r.owner||'质量保证部','中',10],
+      ['评估文件与流程影响并更新清单','核对受影响 SOP 与流程，更新法规清单与影响评估结论',r.owner||'质量保证部','中',15]
+    ];
+  } else {
+    defs=[['登记备案并纳入年度法规复核','在法规清单登记该动态，纳入年度合规评审统一复核',r.owner||'质量保证部','低',30]];
+  }
+  const seq=(state.regTasks||[]).length+1;
+  return defs.map((d,i)=>{
+    const due=new Date(); due.setDate(due.getDate()+d[4]);
+    const dueStr=due.getFullYear()+'-'+String(due.getMonth()+1).padStart(2,'0')+'-'+String(due.getDate()).padStart(2,'0');
+    return Object.assign({},base,{
+      id:uid('TRF-'+new Date().getFullYear()+'-'),
+      title:d[0],action:d[1],owner:d[2],priority:d[3],due:d[4]<=3?today():dueStr,
+      status:'待执行'
+    });
+  });
+}
 /* 下载通用文本/HTML 文件 */
 function downloadText(name, content, mime){
   try{
@@ -1232,6 +1314,17 @@ function downloadText(name, content, mime){
 }
 
 const FORMS = {
+  'submit-regtask-form':(f)=>{
+    const r=state.regulations.find(x=>x.id===f.regId);
+    state.regTasks=state.regTasks||[];
+    state.regTasks.unshift({
+      id:uid('TRF-'+new Date().getFullYear()+'-'),
+      regId:f.regId,regTitle:r?r.title:'—',
+      title:f.title.trim(),action:(f.action||'').trim(),owner:f.owner||'质量保证部',
+      due:f.due||today(),priority:f.priority||'中',status:'待执行',created:today(),source:'手动新增'
+    });
+    saveState(); closeModal(); render(); toast('转化任务已创建：'+f.title.trim(),'success'); return true;
+  },
   'reg-judge-form':(f)=>{
     const j=regJudgeOne(f);
     const badge=j.priority==='P0'?'<span class="badge red">P0</span>':j.priority==='P1'?'<span class="badge amber">P1</span>':'<span class="badge">P2</span>';

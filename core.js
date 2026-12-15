@@ -36,13 +36,17 @@ function loadState(){
   if (!st.auditDocId && Array.isArray(st.docs) && st.docs.length) {
     st.auditDocId=(st.docs.find(d=>d.id==='SOP-QA-033')||st.docs[0]).id;
   }
+  /* 迁移：法规转化任务台账——旧数据补空数组，并按已转化法规回填种子任务 */
+  if (!Array.isArray(st.regTasks)) {
+    st.regTasks = (typeof SEED!=='undefined' && Array.isArray(SEED.regTasks)) ? DEEP_COPY(SEED.regTasks) : [];
+  }
   return st;
 }
 function saveState(){
   try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch(e) { /* 忽略存储失败 */ }
 }
 function resetData(){
-  state = Object.assign({ route:state.route, tabs:{}, chat:[], libFiles:DEEP_COPY(LIBRARY_SEED) }, DEEP_COPY(SEED));
+  state = Object.assign({ route:state.route, tabs:{}, chat:[], libFiles:DEEP_COPY(LIBRARY_SEED), regTasks:DEEP_COPY(SEED.regTasks||[]) }, DEEP_COPY(SEED));
   saveState(); render(); toast('演示数据已恢复到初始状态', 'success');
 }
 

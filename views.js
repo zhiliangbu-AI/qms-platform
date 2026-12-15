@@ -59,6 +59,30 @@ VIEWS.regulatory = function(){
       </div></div>`;
   } else if(tab==='法规智能体·明察'){
     body=regAgentView();
+  } else if(tab==='转化任务'){
+    /* ---- 法规转化任务：法规影响评估后落地的体系行动项台账 ---- */
+    const tasks=state.regTasks||[];
+    const todo=tasks.filter(t=>t.status==='待执行');
+    const doing=tasks.filter(t=>t.status==='进行中');
+    const done=tasks.filter(t=>t.status==='已完成');
+    const over=tasks.filter(t=>t.status!=='已完成'&&t.due&&t.due<today());
+    const prioBadge=p=>p==='高'?'<span class="badge red">高</span>':p==='中'?'<span class="badge amber">中</span>':'<span class="badge">低</span>';
+    const stBadge=s=>s==='已完成'?'<span class="badge green">已完成</span>':s==='进行中'?'<span class="badge blue">进行中</span>':'<span class="badge">待执行</span>';
+    body=`<div class="grid g4" style="margin-bottom:14px">
+      <div class="kpi ${todo.length?'warn':''}"><div class="k-label">待执行</div><div class="k-value">${todo.length}</div><div class="k-foot">待责任人启动</div></div>
+      <div class="kpi"><div class="k-label">进行中</div><div class="k-value">${doing.length}</div><div class="k-foot">跟踪落实中</div></div>
+      <div class="kpi"><div class="k-label">已完成</div><div class="k-value">${done.length}</div><div class="k-foot">已闭环</div></div>
+      <div class="kpi ${over.length?'warn':''}"><div class="k-label">已逾期</div><div class="k-value">${over.length}</div><div class="k-foot">超过完成时限</div></div></div>
+      <div class="note blue" style="margin-bottom:14px">在「法规情报」页对法规点击<b>影响评估 → 生成转化任务</b>后，任务会落在下方台账（可查看、标记进行中/完成、删除）。任务按法规影响级别自动生成，并保留来源法规与官方原文链接，实现法规到体系行动项的闭环追溯。</div>
+      <div class="filter-bar"><span class="small muted">共 ${tasks.length} 条转化任务 · 来自 ${new Set(tasks.map(t=>t.regId)).size} 条法规</span><div style="flex:1"></div>${btn('open-regtask-form','＋ 新增任务','','soft btn-sm')}</div>
+      ${table(['任务编号','任务 / 来源法规','责任部门','优先级','时限','状态','操作'],
+        tasks.map(t=>`<tr class="clickable" data-act="view-regtask" data-id="${t.id}" title="点击查看任务详情">
+          <td class="mono small">${esc(t.id)}<span class="sub">${esc(t.source||'')}</span></td>
+          <td><b class="small">${esc(t.title)}</b><span class="sub">${esc(t.regId)} · ${esc(t.regTitle)}</span></td>
+          <td class="small">${esc(t.owner)}</td><td>${prioBadge(t.priority)}</td>
+          <td class="small ${t.status!=='已完成'&&t.due&&t.due<today()?'':''}">${esc(t.due)}${t.status!=='已完成'&&t.due&&t.due<today()?'<span class="badge red">逾期</span>':''}</td>
+          <td>${stBadge(t.status)}</td>
+          <td><div class="table-actions">${btn('view-regtask','详情',t.id,'soft btn-sm')}${t.status!=='已完成'?btn('rt-status','完成',t.id,'ghost btn-sm',`data-status="已完成"`):''}</div></td></tr>`))}`;
   } else {
     /* ---- 文件修订：依据合规审核结论修订文件，保留修订痕迹 ---- */
     const revs=state.docRevisions;
@@ -115,7 +139,7 @@ VIEWS.regulatory = function(){
         <td>${r.status==='待接受'?btn('accept-rev','接受',r.id,'btn btn-sm'):(r.status==='已接受'?`${btn('view-doc','查看',docOf(r).id,'soft btn-sm')} ${btn('download-doc','下载',docOf(r).id,'ghost btn-sm')}`:btn('view-doc','查看',docOf(r).id,'ghost btn-sm'))}</td></tr>`))}`;
   }
   return pageHead('REGULATORY & QMS','法规与体系','IVD 法规情报追踪（NMPA / CMDE 指导原则 · 医保与集采 · IVDR / FDA）、SOP 全生命周期、合规审核结论驱动的文件修订与痕迹管理。')
-    + tabBar('regulatory',['法规情报','体系文件','合规审核','文件修订','法规智能体·明察'],tab) + body;
+    + tabBar('regulatory',['法规情报','转化任务','体系文件','合规审核','文件修订','法规智能体·明察'],tab) + body;
 };
 
 /* ---------------- 检验与数据 ---------------- */
