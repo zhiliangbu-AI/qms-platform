@@ -363,6 +363,12 @@ tbody tr.clickable:hover{box-shadow:inset 2px 0 0 var(--primary)}
 .ra-cap-n{flex:0 0 22px;height:22px;border-radius:50%;background:#ccfbf1;color:#0f766e;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center}
 .ra-cap b{font-size:12.5px;color:#134e4a}
 @media(max-width:640px){.ra-caps{grid-template-columns:1fr}}
+/* ---- 法规影响评估：可编辑 + 逐项勾选转任务 ---- */
+.assess-item{display:flex;gap:10px;align-items:center;margin-bottom:8px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:7px 10px}
+.assess-pick{display:flex;align-items:center;gap:5px;flex:0 0 auto;font-size:11.5px;color:#0f766e;cursor:pointer;white-space:nowrap}
+.assess-pick input{width:auto;margin:0;accent-color:#0d9488}
+.assess-item-text{flex:1;border:1px solid #cbd5e1;border-radius:6px;padding:6px 9px;font-size:12.5px;color:#334155;background:#fff;min-width:0}
+.assess-item-text:focus{outline:none;border-color:#0d9488;box-shadow:0 0 0 2px rgba(13,148,136,.15)}
 
   </style>
 </head>
@@ -3142,12 +3148,22 @@ const ACTIONS = {
     const r=state.regulations.find(x=>x.id===el.dataset.id); if(!r) return;
     const level=r.level; const actions=level==='高'?['立即启动影响评估（3 个工作日内）','识别受影响 SOP 与记录模板','必要时发起变更控制','组织相关部门培训']:
       level==='中'?['纳入季度法规评审计划','评估文件与流程影响','更新法规清单并跟踪']:['登记备案，年度复核'];
-    openModal('法规影响评估 · '+r.id,`<div class="row"><b>${esc(r.title)}</b>${levelBadge(level)}</div>
-      <p class="small muted" style="margin-top:8px">${esc(r.impact)}</p><div class="divider"></div>
-      <div class="section-title" style="margin-top:0">建议行动项</div>
-      ${actions.map((a,i)=>`<div class="check-item" style="margin-bottom:6px"><span>${i+1}.</span><span>${esc(a)}</span></div>`).join('')}
-      <div class="tiny muted" style="margin-top:10px">点击「生成转化任务」后，任务将落入「转化任务」页签，可在那里查看、指派、标记完成并追溯来源法规。</div>`,
-      `<button class="btn ghost" data-act="close-modal">关闭</button><button class="btn" data-act="transform-reg" data-id="${r.id}">生成转化任务</button>`);
+    const impactText=(r.impact||'').trim()||'评估该法规对注册、生产、质量体系、标签说明书与上市后监管的影响，识别需修订的体系文件与记录。';
+    const itemsHtml=actions.map((a,i)=>`<div class="assess-item">
+      <label class="assess-pick"><input type="checkbox" name="conv_${i}" checked><span>转任务</span></label>
+      <input class="assess-item-text" name="item_${i}" value="${esc(a)}" placeholder="可修改该行动项内容"></div>`).join('');
+    openModal('法规影响评估 · '+r.id,`<form data-form="save-reg-assessment">
+      <input type="hidden" name="regId" value="${esc(r.id)}">
+      <div class="row"><b>${esc(r.title)}</b>${levelBadge(level)}</div>
+      <div class="section-title" style="margin-top:14px">影响评估内容（可直接修改）</div>
+      <textarea name="assessmentText" style="width:100%;min-height:86px;line-height:1.7">${esc(impactText)}</textarea>
+      <div class="section-title" style="margin-top:14px">行动项（勾选要转化为任务的项，内容可直接修改）</div>
+      ${itemsHtml}
+      <div class="tiny muted" style="margin-top:8px">取消勾选的项不会生成任务；保存后到「转化任务」页查看与跟踪，来源法规可追溯。</div>
+      <div class="row" style="margin-top:16px;justify-content:flex-end">
+        <button type="button" class="btn ghost" data-act="close-modal">取消</button>
+        <button type="submit" class="btn">保存评估</button></div>
+    </form>`);
   },
   'transform-reg':(el)=>{
     const r=state.regulations.find(x=>x.id===el.dataset.id); if(!r) return;
@@ -3775,6 +3791,36 @@ function downloadText(name, content, mime){
 }
 
 const FORMS = {
+  'save-reg-assessment':(f,form)=>{
+    const r=state.regulations.find(x=>x.id===f.regId); if(!r) return false;
+    /* 1) 保存用户可编辑的影响评估内容 */
+    if(f.assessmentText) r.impact=f.assessmentText;
+    /* 2) 逐项读取勾选状态与可编辑行动项（FormData 同名 checkbox 只保留勾选值） */
+    const checked=new Set(); new FormData(form).forEach((v,k)=>{ if(k.indexOf('conv_')===0) checked.add(k.slice(5)); });
+    const items=[]; Object.keys(f).forEach(k=>{ if(k.indexOf('item_')===0) items.push({idx:k.slice(5),text:f[k]}); });
+    items.sort((a,b)=>Number(a.idx)-Number(b.idx));
+    const chosen=items.filter(x=>checked.has(x.idx)&&x.text);
+    /* 3) 按勾选生成任务；同法规同标题已存在则不重复生成 */
+    const created=[];
+    chosen.forEach(x=>{
+      const dup=(state.regTasks||[]).some(t=>t.regId===r.id&&t.title===x.text);
+      if(dup) return;
+      const due=new Date(); due.setDate(due.getDate()+(r.level==='高'?7:r.level==='中'?15:30));
+      const dueStr=due.getFullYear()+'-'+String(due.getMonth()+1).padStart(2,'0')+'-'+String(due.getDate()).padStart(2,'0');
+      state.regTasks=state.regTasks||[];
+      const t={id:uid('TRF-'+new Date().getFullYear()+'-'),regId:r.id,regTitle:r.title,
+        title:x.text,action:x.text,owner:r.owner||'质量保证部',due:dueStr,
+        priority:r.level==='高'?'高':r.level==='中'?'中':'低',status:'待执行',created:today(),source:'影响评估转化'};
+      state.regTasks.unshift(t); created.push(t);
+    });
+    /* 4) 法规状态更新 */
+    r.status='评估中'; r.due=r.due||today();
+    saveState(); closeModal(); render();
+    toast(chosen.length
+      ? `评估已保存${created.length?`，生成 ${created.length} 条转化任务（勾选 ${chosen.length} 项）`:''}，可在「转化任务」页查看`
+      : '评估已保存，本次未勾选任何行动项，未生成任务', chosen.length?'success':'warn');
+    return true;
+  },
   'submit-regtask-form':(f)=>{
     const r=state.regulations.find(x=>x.id===f.regId);
     state.regTasks=state.regTasks||[];
